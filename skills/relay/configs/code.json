@@ -1,0 +1,14 @@
+{
+  "type": "code",
+  "name": "",
+  "reviewers": ["r-reviewer"],
+  "evaluation_dimensions": {
+    "correctness": 0.35,
+    "tests": 0.25,
+    "reproducibility": 0.20,
+    "documentation": 0.20
+  },
+  "defense_lines": ["tests-pass", "no-hardcoded-paths", "documented"],
+  "task_structure": "Functional modules (e.g., UI components, data processing, API endpoints, testing)",
+  "templates": {}
+}

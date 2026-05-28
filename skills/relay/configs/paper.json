@@ -1,0 +1,14 @@
+{
+  "type": "paper",
+  "name": "",
+  "reviewers": ["domain-reviewer", "r-reviewer", "proofreader"],
+  "evaluation_dimensions": {
+    "methods_compliance": 0.35,
+    "statistical_correctness": 0.30,
+    "reproducibility": 0.20,
+    "writing_quality": 0.15
+  },
+  "defense_lines": ["code-runnable", "results-reproducible", "STROBE-checked", "documented"],
+  "task_structure": "IMRAD sections + analysis items (e.g., primary analysis, sensitivity analyses, supplementary tables/figures)",
+  "templates": {}
+}

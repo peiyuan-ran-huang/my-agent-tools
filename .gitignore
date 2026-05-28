@@ -1,0 +1,29 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temp
+*.tmp
+*.bak
+*_backup*
+
+# Credentials & env (defense in depth — none currently in tree)
+.env
+.env.*
+*.key
+*.pem
+credentials*
+
+# Logs
+*.log
+
+# Local-only trash (defense-in-depth — moved files awaiting permanent removal)
+_trash/

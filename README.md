@@ -1,0 +1,70 @@
+# my-agent-tools
+
+Reusable tools (e.g., skills and commands) for AI agents (e.g., Claude Code), synced across devices.
+
+## Structure
+
+```
+skills/
+  <skill-name>/
+    SKILL.md      ← skill prompt template (EN)
+
+commands/
+  work.md         ← slash command (/work)
+  handoff.md      ← session handoff generator (/handoff)
+  rus.md          ← lightweight self-review "r u sure?" (/rus)
+  prompt.md       ← session continuation prompt (/prompt)
+  pre-compact.md  ← context backup before /compact (/pre-compact)
+  necess.md       ← 5-gate necessity review of Claude's own proposals (/necess)
+  brief.md        ← enhanced Decision Brief generator (/brief)
+  days.md         ← execute my last recommended option (/days)
+  explain.md      ← plain-language translator (/explain)
+  meta-think.md   ← step-back strategic meta-review (/meta-think)
+```
+
+## First-time setup (new device)
+
+```bash
+git clone https://github.com/peiyuan-ran-huang/my-agent-tools.git ~/my-agent-tools
+bash ~/my-agent-tools/sync.sh
+```
+
+## Update (existing device)
+
+```bash
+bash ~/my-agent-tools/sync.sh
+```
+
+## Skills
+
+| Skill | Trigger | Description |
+|-------|---------|-------------|
+| qc | `---qc [target] [criteria] [--loop [N]] [--sub]` | Five-dimensional QC review (correctness / completeness / optimality / consistency / standards). Supports loop mode and subagent counterfactual. EN + ZH bilingual. |
+| audit | `---audit [target] [--focus X] [--out path] [--lang zh/en] [--lite]` | Multi-round deep audit with parallel subagents across 3 phases: plan → dispatch → merge. Supports focus areas, output path, language override, and lite mode. EN + ZH bilingual. |
+| sharingan | `---sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]` | Self-optimization via external resources. 10-phase workflow to extract insights from URLs, repos, or local files and apply them to Claude Code config. Dual EXIT POINTs, built-in QC, security preflight. EN + ZH bilingual. |
+| relay | `---relay <init / status / work / done / log>` | Cross-session project state manager for multi-session academic projects. File-based state (`.relay/` directory) tracks tasks, contracts, and decisions across sessions. Supports paper / revision / analysis / proposal / code project types with config-driven domain adaptation. |
+
+## Commands
+
+Lightweight single-file tools that complement the skills above.
+
+| Tool | Trigger | Description |
+|------|---------|-------------|
+| work | `/work` | Read-only session summary: completed, pending, remaining items |
+| handoff | `/handoff [path]` | 4-phase session handoff document generator with QC review |
+| rus | `/rus [--N]` | Critical self-review ("r u sure?") of last response — angle rotation + 3-dim check + optional N-pass counterfactual aggregation (v1.4.0) |
+| prompt | `/prompt [desc] [--file [path]]` | Session continuation prompt generator (v0.1.0) |
+| necess | `/necess [--N]` | 5-gate necessity review of Claude's own proposals — guards against action bias and drilldown trap, with optional N-pass counterfactual (v1.1.0) |
+| pre-compact | `/pre-compact` | Pre-compaction context backup — extracts critical context-only content before `/compact` to prevent loss (v0.1.0) |
+| brief | `/brief [target] [--N]` | Enhanced Decision Brief generator — detects explicit/implicit decision points, self-reviews with `/rus`-style multi-pass (default 3, set via `--N`), and translates to plain language; outputs a Brief you can act on without reading the full analysis (v0.1.6) |
+| days | `/days ["" \| A \| 1 \| caveat]` | "Do-as-you-suggest" shortcut — affirms and executes the recommended option from the last Decision Brief (empty arg), a specified option (letter/number), or the recommendation with an inline caveat (freeform text). Not a QC-depth bypass (v0.1.0) |
+| explain | `/explain [target]` | Plain-language re-explanation of technical output — preserves every number/path/term, swaps jargon for analogies; does not add claims, shift stance, or translate between languages (v1.0.0) |
+| meta-think | `/meta-think [hint] [--deep] [--multi]` | Step back from in-flight tunnel-vision — a senior-reviewer persona runs a first-principles meta-review of project/goal/plan/execution and outputs ROI-ranked recommendations. `--deep` = multi-turn Q&A; `--multi` = 3-perspective synthesis (v0.2.1) |
+
+## Assumptions & known characteristics
+
+These tools were authored for a bilingual (English/Chinese) Claude Code power user. They work out of the box, but a few features assume personal-config conventions and degrade gracefully without them:
+
+- **Verification-depth ladder** — `/brief`'s L4 auto-escalation references the author's personal `~/.claude/CLAUDE.md` workflow ladder (loaded at session start — no file read needed), while `/meta-think`'s per-recommendation L-level mappings additionally reference a `ref_verification_depth_ladder.md` memory file. Without those, these features simply don't fire, and the `<YOUR_CLAUDE_PROJECT_SLUG>` path shown in `/meta-think` output is a placeholder for your own memory directory — use your own judgment for the suggested verification depth.
+- **Decision-Brief box language** — `/brief` and `/meta-think` render the Decision-Brief *box* in your **session language** (English session → English box; Chinese session → Chinese box), matching the surrounding analysis. (The author's own local copy keeps the box always-Chinese as a personal convention; this published version follows the session language so it works naturally for colleagues working in English.)
+- **Session-language messages** — edge-case degradation and fallback messages follow your session language per each tool's Language rules (an English session yields English).

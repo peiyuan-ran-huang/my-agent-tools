@@ -1,0 +1,14 @@
+{
+  "type": "proposal",
+  "name": "",
+  "reviewers": ["proofreader"],
+  "evaluation_dimensions": {
+    "significance": 0.30,
+    "innovation": 0.25,
+    "approach": 0.30,
+    "feasibility": 0.15
+  },
+  "defense_lines": ["word-limit", "budget-justified", "timeline-realistic", "documented"],
+  "task_structure": "Funder review criteria sections (e.g., Specific Aims, Background, Research Strategy, Budget Justification)",
+  "templates": {}
+}

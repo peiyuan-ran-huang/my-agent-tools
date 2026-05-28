@@ -1,0 +1,14 @@
+{
+  "type": "analysis",
+  "name": "",
+  "reviewers": ["r-reviewer"],
+  "evaluation_dimensions": {
+    "correctness": 0.35,
+    "reproducibility": 0.30,
+    "sensitivity_coverage": 0.20,
+    "documentation": 0.15
+  },
+  "defense_lines": ["code-runnable", "seed-set", "raw-processed-separated"],
+  "task_structure": "Analysis pipeline steps (e.g., data extraction, cleaning, descriptive stats, primary analysis, sensitivity analyses, figure/table generation)",
+  "templates": {}
+}

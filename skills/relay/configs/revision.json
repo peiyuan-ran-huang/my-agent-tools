@@ -1,0 +1,14 @@
+{
+  "type": "revision",
+  "name": "",
+  "reviewers": ["domain-reviewer", "proofreader"],
+  "evaluation_dimensions": {
+    "response_completeness": 0.35,
+    "evidence_support": 0.30,
+    "consistency": 0.20,
+    "tone": 0.15
+  },
+  "defense_lines": ["point-by-point-complete", "track-changes-match", "no-orphan-comments"],
+  "task_structure": "Per reviewer comment (R1Q1, R1Q2, R2Q1, ...). Each task = one comment to address. Include manuscript_ref extension field for modification locations.",
+  "templates": {}
+}
