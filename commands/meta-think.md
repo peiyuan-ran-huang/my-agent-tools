@@ -149,7 +149,7 @@ Phase 8: a "主持人" (moderator) persona synthesises the three roles' findings
 
 ## Output
 
-Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box **follows the session language** (English session → English box; Chinese → Chinese box; mixed → majority — mirror whatever language the user is working in); the analysis below likewise mirrors the user's current conversation language (per § Language). Box labels and section headings in the analysis adapt accordingly — the template below shows them in Chinese to match a Chinese-language session; in English sessions, render the box labels in English (🔴 Decision Brief / 📍 Context / 🎚️ Level / ⚖️ Core trade-off / 🎯 Options / 💡 Recommendation / ❓ Decision needed) and headings as `### Phase 3: Goal restatement (first principles)`, etc.
+Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box **follows the session language** (English session → English box; Chinese → Chinese box; mixed → majority — mirror whatever language the user is working in); the analysis below likewise mirrors the user's current conversation language (per CLAUDE.md § Language). Box labels and section headings in the analysis adapt accordingly — the template below shows them in Chinese to match a Chinese-language session; in English sessions, render the box labels in English (🔴 Decision Brief / 📍 Context / 🎚️ Level / ⚖️ Core trade-off / 🎯 Options / 💡 Recommendation / ❓ Decision needed) and headings as `### Phase 3: Goal restatement (first principles)`, etc.
 
 ```
 **🔴 决策简报** ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -222,7 +222,7 @@ When `.relay/` exists in the working directory **and `relay` is among the curren
 
 | Decision point | Default | Override |
 |---|---|---|
-| Output language | Brief box and analysis both mirror the user's current conversation language (per § Language; English session → English box). | User explicitly asks for all-Chinese / all-English |
+| Output language | Brief box and analysis both mirror the user's current conversation language (per CLAUDE.md § Language; English session → English box). | User explicitly asks for all-Chinese / all-English |
 | Relay integration | Opt-in (final y/n prompt only when `.relay/` directory exists AND `relay` skill is available — see § Output above for the orphan-skip rationale) | User asks for auto-write |
 | Proactive activation | None — pure manual trigger; no `rules/meta-think-activation.md` | If usage frequency justifies it later, add a rule |
 | Auto-context detection | Conversation history + Read of CLAUDE.md / `.relay/` directory contents / plan files + Bash git status / diff / log | User passes a positional topic hint → narrow auto-detect to the hint's scope |
