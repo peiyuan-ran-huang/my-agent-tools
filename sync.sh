@@ -6,7 +6,9 @@
 set -e
 shopt -s nullglob
 
-REPO_DIR="$HOME/my-agent-tools"
+# Resolve the repo directory from this script's own location, so sync.sh
+# works regardless of where the repo is cloned (no hardcoded path).
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_DIR="$HOME/.claude/skills"
 
 echo "Pulling latest from GitHub..."
