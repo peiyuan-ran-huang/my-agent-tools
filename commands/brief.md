@@ -2,7 +2,9 @@
 description: "Enhanced Decision Brief — detect explicit or implicit decision-points, self-review with /rus-style multi-pass (default 3, configurable via --N), and translate to plain language; outputs a Brief the user can decide on painlessly"
 allowed-tools: ""
 ---
-<!-- version: 0.1.6 (2026-05-09) — surgical follow-up to v0.1.5 subagent counterfactual review (feature-dev:code-reviewer). Two issues folded in: (a) Q3b position swap (confidence 82, deferred in v0.1.5 for scope cascading) — §Phase 3 splice mechanism subsection moved from after §Negative-assertion scope-evidence check to immediately after §Three-dimension check, before §Factual-assertion hard-gate, mirroring its semantic role as the primary "what to do with findings" mechanism rather than a tail addendum after Correctness sub-checks; (b) below-threshold (A) L4 hard-override / splice timing orthogonality (confidence 78) — explicit note appended to §Phase 3 splice mechanism clarifying the two operate on orthogonal axes (pass count vs field content) and may co-emit annotations without interaction. v0.2.0 still reserved for TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder) pending real-world frequency data.
+<!-- version: 0.1.7 (2026-06-01) — TODO cleanup + /explain inline-drift reconciliation (user /brief --5 → /days A). (1) Removed stale TODO #1 (drift-management for inline-replicated /rus + /explain): its v0.2.0 candidate mitigation — an audit-cross-file.py dimension comparing the version-pinned anchor here vs upstream — ALREADY SHIPPED as Dim 10 (`dim_brief_inline_drift`, implemented 2026-05-08), so the marker was a resolved orphan. (2) Reconciled /explain inline drift: canonical /explain.md advanced v1.0.0 → v1.0.1 (2026-06-01); ported its 2 additions into Phase 4 — a §Post-rewrite fidelity-check item "No silent error correction" (operationalizes the existing §Core-principle rule) + a §Style-rules bullet on keeping code/commands verbatim with adjacent gloss — and bumped the inline pin /explain.md@v1.0.0 → @v1.0.1 (content-honest, not number-only). (3) Repointed the 2 orphaned "see top-of-file TODO marker" references (Phase 3 /rus note + Phase 4 /explain note) to audit-cross-file.py Dim 10, the live mitigation. (4) /rus.md pin unchanged @v1.4.0 (verified no upstream drift). TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder) KEPT — intentional roadmap markers, real-world frequency data still pending. L4 edit; verified ---qc --loop --sub against on-disk file.
+
+version: 0.1.6 (2026-05-09) — surgical follow-up to v0.1.5 subagent counterfactual review (feature-dev:code-reviewer). Two issues folded in: (a) Q3b position swap (confidence 82, deferred in v0.1.5 for scope cascading) — §Phase 3 splice mechanism subsection moved from after §Negative-assertion scope-evidence check to immediately after §Three-dimension check, before §Factual-assertion hard-gate, mirroring its semantic role as the primary "what to do with findings" mechanism rather than a tail addendum after Correctness sub-checks; (b) below-threshold (A) L4 hard-override / splice timing orthogonality (confidence 78) — explicit note appended to §Phase 3 splice mechanism clarifying the two operate on orthogonal axes (pass count vs field content) and may co-emit annotations without interaction. v0.2.0 still reserved for TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder) pending real-world frequency data.
 
 version: 0.1.5 (2026-05-09) — Tests 4(1)/4(2)/5/6 fresh-session canonicalize Phase 3 splice mechanism. Three n≥3 / boundary-safety findings packaged: (a) "Phase 3 splice" named as canonical extension of v0.1.0's implicit "Phase 3 augments fields" right — observed across Tests 4(1)/4(2)/5 splicing into 🎯 (do-nothing option, mixed-strategy option), ❓ (necessity-question follow-up), and 🎚️ (escalation-path correction); two sub-mechanisms (新增内容 / 修正现有内容). (b) Detection-scoped boundary — splice does NOT fire on zero-decision context (Test 6 confirmed model emits Degradation row 1 string verbatim, no synthesis). (c) Layer B suppression caveat — splice-synthesized superior options can suppress letter-level divergence (Test 5: A/B/C → splice D → 3-pass converge on D); by-design but spec now explicitly notes substantive trade-offs should remain visible in ⚖️ 核心权衡. v0.2.0 still reserved for TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder).
 
@@ -17,17 +19,6 @@ version: 0.1.1 (2026-05-08) — patch bump applying 3 hardening edits identified
 v0.1.0 (2026-05-08) — initial release; combines Decision Brief format + /rus --N self-review (inline-replicated) + /explain plain-language pass (inline-replicated). Three failure modes targeted: (1) implicit decision points, (2) execution drift, (3) Brief too cryptic. Choice C v0.1.0: TODO markers below; v1.0.0 promotion after 1-2 week real-world testing. -->
 
 <!--
-TODO (v0.2.0): drift management for inline-replicated /rus and /explain protocols.
-  Current: this file inlines /rus.md@v1.4.0 (angle rotation + 3-dim + 五问 mantra +
-  scope-evidence + Strategy A strict aggregation) and /explain.md@v1.0.0 (jargon-gloss
-  rules + style rules; the absolute Word Cap below replaces /explain.md's "match
-  original density" length guide — deliberate, since /brief adds 等级 gloss + 自审分歧
-  footnote not present in /explain output).
-  Risk: upstream /rus.md or /explain.md updates will NOT auto-propagate.
-  v0.2.0 candidate mitigation: audit-cross-file.py dimension comparing the
-  version-pinned anchor here vs upstream actual version.
-  Deferred pending 1-2 week real-world observation of upstream change frequency.
-
 TODO (v0.2.0): -N out-of-range UX (e.g., `/brief -10` when only 3 decision-points
   exist; `/brief -0`; mixed `-2 --3` partial-validity).
   v0.1.0 behavior: refuse with `上下文中只检测到 N 个决策点` message.
@@ -166,7 +157,7 @@ The Draft uses the Decision Brief format from `~/.claude/CLAUDE.md` § Workflow,
 
 ### Phase 3 — Multi-pass self-review (inline-replicated from `/rus --N`)
 
-> **Source-of-truth note**: This phase inlines the `/rus.md@v1.4.0` protocol. If `/rus.md` is updated upstream, this section may drift — see top-of-file TODO marker. Any divergence reported by users → `/rus.md` is canonical; reconcile here.
+> **Source-of-truth note**: This phase inlines the `/rus.md@v1.4.0` protocol. If `/rus.md` is updated upstream, this section may drift — drift between this pin and the canonical file is detected by `audit-cross-file.py` Dim 10 (version-pin vs canonical comparison). Any divergence reported by users → `/rus.md` is canonical; reconcile here.
 
 #### N selection
 
@@ -284,7 +275,7 @@ Two layers, applied independently across N passes.
 
 ### Phase 4 — Plain-language pass (inline-replicated from `/explain`)
 
-> **Source-of-truth note**: This phase inlines the `/explain.md@v1.0.0` protocol. If `/explain.md` is updated upstream, this section may drift — see top-of-file TODO marker.
+> **Source-of-truth note**: This phase inlines the `/explain.md@v1.0.1` protocol. If `/explain.md` is updated upstream, this section may drift — drift between this pin and the canonical file is detected by `audit-cross-file.py` Dim 10 (version-pin vs canonical comparison).
 
 #### Core principle — Translate, Don't Transform
 
@@ -309,6 +300,7 @@ Two layers, applied independently across N passes.
 
 - First use of a technical term: `matcher（针对某类操作的拦截规则）` — plain-language gloss in parentheses; subsequent uses keep the technical term.
 - Analogies must be precise — avoid tautological translations like "hook 是钩子". Use: `hook = "每次执行某类动作时自动跑的一段小脚本，类似邮件过滤规则"`.
+- Code / commands: keep the literal code or command verbatim and place its plain-language gloss immediately adjacent (interleaved, or right after the block), not in a separate distant paragraph — the reader sees code and meaning together (e.g., `` `/days A`（动作：执行建议选项） ``). (ported from `/explain.md` v1.0.1 Style rules)
 - Each slot: 3–5 lines of dense content max. Do NOT inflate.
 
 #### Post-rewrite fidelity check (internal, not output)
@@ -318,6 +310,7 @@ After plain-language rewriting of each field, verify:
 - No L-tier renaming (L3 stays L3, never collapses to "中等风险")
 - No recommendation letter substitution (Phase 4 cannot change the letter — Phase 3 owns that)
 - No 等级 stakes type swap
+- **No silent error correction** (ported from `/explain.md` v1.0.1 Phase 4 post-check): did I silently fix or rewrite an apparent error while translating, instead of leaving it for Phase 3's 审查摘要? If yes, revert — Phase 4 only translates; error surfacing belongs to Phase 3 (per §Core principle "No silent error correction"). Phase 4 may flag, never patch.
 - **First-use term gloss self-check** (锚定 v0.1.1): re-scan 📍背景 / ⚖️核心权衡 / 🎯选项 / 💡建议 fields. For every technical term that appears for the first time in the Brief output (terms a non-specialist reader might not know — e.g., `session`, `matcher`, `hook`, `inline-replicate`, `audit dim`, etc.), verify it has a parenthetical gloss on first use per §Style rules. Missed glosses: append the gloss inline. **This check is mandatory because LLM execution drift on §Style rules is an observed v0.1.0 failure mode** (the 2026-05-08 verification fixture run surfaced it in the same response that was *delivering* a Brief — n=1 within that session, but the failure pattern is intrinsic to the LLM honoring conditional textual rules without explicit checkpoints). Do not skip even when the term feels common.
 
 If a gloss fails the check, **revert that field** to original wording with a parenthetical-only gloss for the most jargon-heavy term.
@@ -431,6 +424,8 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 - Want truly-isolated review (3-pass divergence persistent, or self-review bias is the dominant concern) → `---qc --loop --sub`
 
 ## Version
+
+`v0.1.7 (2026-06-01)` — TODO cleanup + /explain drift reconciliation (user /brief --5 → /days A): removed stale TODO #1 (its mitigation shipped as audit-cross-file.py Dim 10, 2026-05-08); ported /explain v1.0.1's 2 additions into Phase 4 + bumped inline pin v1.0.0 → v1.0.1; repointed 2 orphaned TODO references to Dim 10; /rus pin unchanged @v1.4.0; TODO #2/#3 kept. See top-of-file version comment for details.
 
 `v0.1.6 (2026-05-09)` — surgical follow-up to v0.1.5 subagent counterfactual review: Q3b position swap (splice subsection moved to follow Three-dimension check, before Correctness conditionals) + (A) L4 hard-override / splice timing orthogonality explicit note (two orthogonal axes, co-emit-safe). No new spec rules; both fixes are clarifications of v0.1.5 mechanism. See top-of-file version comment for details.
 

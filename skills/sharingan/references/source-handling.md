@@ -12,15 +12,15 @@ Choose tools based on source type and rendering requirements. Prefer tools that 
 | Bilibili / YouTube | agent-reach | ctx_fetch_and_index |
 | GitHub repo URL | `git clone --depth 1` to temp dir → selective Read | abort (no URL fallback) |
 | Local file (.md/.json/.R/.py/.txt) | Read | — |
-| Remote PDF (.pdf URL) | `curl -sLo /tmp/<name>.pdf <url>` → Read (pages param) | ctx_fetch_and_index |
-| Local PDF | Read (pages param) | PDF_Viewer MCP |
+| Remote PDF (.pdf URL) | user runs `curl -sLo C:/tmp/<name>.pdf <url>` → AI Read (pages param); AI cannot run curl (hook-denied) | `ctx_fetch_and_index` only when the URL serves HTML/text — it does not parse binary PDFs (indexes them as unusable bytes) |
+| Local PDF | Read (pages param) | PDF_Viewer MCP (visual/rendered display only; if unavailable, Read already covers text + page images) |
 | Screenshot (.png/.jpg) | Read (multimodal) | — |
 
 ## GitHub Repo Special Handling
 
 ### Clone Convention
 Verify `git` is available (`which git`) before cloning — unavailable → abort with guidance.
-Clone to `/tmp/` as `sharingan_repo_YYYYMMDD_HHMMSS/`.
+Clone to `C:/tmp/` as `sharingan_repo_YYYYMMDD_HHMMSS/`.
 
 ### Post-Clone Security Scan (MANDATORY before any Read)
 1. Check `.git/hooks/` for files without `.sample` extension — any found → abort

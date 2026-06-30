@@ -9,7 +9,7 @@ parent_skill: qc
 
 This is the detail reference for the `qc` skill's `--sub` (Subagent Counterfactual Mode). The `qc/SKILL.md` body contains the per-round behavioral rules (dispatch if/else, confirmed/reopened blockquotes, Subagent Specification, Degradation, Output Format Change). This file contains the quasi-static content extracted from SKILL.md v1.6 to reduce per-load token cost:
 
-- **Post-Dispatch Logic** — full pseudocode (WNF protection, cross-check, reopen handling)
+- **Post-Dispatch Logic** — verdict retrieval (file transport) + full pseudocode (WNF protection, cross-check, reopen handling)
 - **Canonical Subagent Prompt Template** — verbatim template the main agent must use
 - **Fill-in Field Definitions** — the 5 `{{...}}` placeholders
 - **Additional Context Constraint** — rules for optional main-agent context section
@@ -17,6 +17,8 @@ This is the detail reference for the `qc` skill's `--sub` (Subagent Counterfactu
 ## Post-Dispatch Logic
 
 The simplified dispatch if/else remains in `qc/SKILL.md` § Subagent Counterfactual Mode → Dispatch Logic. After `dispatch_subagent_counterfactual()` returns, the main agent executes this post-dispatch full pseudocode:
+
+> **Verdict retrieval (file transport, v1.11.0)**: `dispatch_subagent_counterfactual()` "returns" when the subagent's turn ends. The main agent then **Reads `QC_SUB_DIR`/`verdict_temp.json` and parses it as `result`** — the subagent's final chat message (expected to be exactly `done`) is NOT a verdict channel and is ignored regardless of content. Read the verdict file BEFORE the per-round Cleanup wipe (`qc/SKILL.md` § Subagent Specification → Cleanup deletes it). File missing, unreadable, unparseable, missing required fields, or markdown-wrapped content *inside the file* → degraded per `qc/SKILL.md` § Degradation (`[degraded: subagent JSON invalid]`, no retry; do NOT salvage a verdict from the final chat message). Rationale: final-message transport was empirically unreliable — prose-preamble and fence-wrap violations persisted despite strengthened byte-level anchors (pitfalls.md "Subagent JSON markdown-wrap despite explicit fence-ban" entry, main + preamble variant; 2026-06-10 evidence: 4/4 message-transport violations across two L4 loops in one session vs 2/2 file-transport compliance) — the file channel decouples the verdict from the first-byte position that the chat message's narrative impulse contends for.
 
 ```python
 # After dispatch_subagent_counterfactual() returns:
@@ -43,6 +45,10 @@ if result.source == "subagent":  # source is synthesized by the main-agent wrapp
             result.verdict = "confirmed"
             # consecutive_passes NOT reset — WNF-only reopen is a false alarm
 ```
+
+> **Lite carve-out (`--lite` active)**: in the `if result.verdict == "reopened":` branch above, before applying `consecutive_passes = 0`, inspect the severity of the surviving `new_findings` (after the WNF cross-check). If they are **all Minor**, do NOT reset the counter and do NOT recalculate to a gating rating — log each as `Deferred (lite)` and leave `consecutive_passes` (i.e., `consecutive_qualifying`) untouched so the round stays qualifying. Reset the counter and recalculate the overall rating **only** when a surviving new finding is Critical or Major. (Standard, non-lite mode is unchanged: any surviving new finding resets.)
+
+> **Model attestation cross-check (every dispatch)**: after retrieving `result`, compare `result.verifier_model` to the requested model (`qc/SKILL.md` § Model Resolution). Claude path — the subagent self-reports it; GPT path — corroborate with the Codex `model:` header line (authoritative). Match → record the attested model in the Counterfactual source tag (`[subagent:<m>]` / `[gpt:<m>]`). Mismatch → `[model drift: requested X, attested Y]` per `qc/SKILL.md` § Degradation (a GPT mismatch additionally degrades to inline — a non-GPT verdict is not a cross-model check; a Claude mismatch keeps the verdict but reports the attested model). Never record the requested model as the one used.
 
 The four edge-case blockquotes (`Confirmed + severity_adjustments`, `Confirmed + wnf_reidentified`, `Confirmed + new_findings`, `Anti-downgrade self-check`) remain in `qc/SKILL.md` body as per-round rule statements.
 
@@ -90,11 +96,12 @@ You must:
 - **Major**: significant functional gap or risk
 - **Minor**: style, edge case, or non-blocking improvement
 
-## Output Format (subagent response)
-Respond with a JSON object ONLY — no markdown wrapping (do NOT surround your response with triple-backtick fences), no commentary outside JSON. Expected schema (this is shown unfenced intentionally — your output must also be unfenced raw JSON):
+## Output Format (subagent verdict — file transport)
+Do NOT put your verdict in your final chat message. Instead, **Write your verdict to the file `{{QC_SUB_DIR}}/verdict_temp.json`** using the Write tool (use the path exactly as given — do not reformat it). The file content must be a single raw JSON object — no markdown wrapping (do NOT surround the JSON with triple-backtick fences), no commentary before or after the JSON. Expected schema (shown unfenced intentionally — the file content must also be unfenced raw JSON):
 
 {
   "verdict": "confirmed | reopened",
+  "verifier_model": "[the exact model you are actually running as — read it from your system context's 'You are powered by the model named X' line. This is a model-routing attestation; do NOT guess or omit.]",
   "area_examined": "[MUST cite specific locations: file:line, code snippets, logic paths. Generic statements are INVALID.]",
   "reasoning": "[MUST provide detailed reasoning with specific references. 'Looks good' or 'no issues' is INVALID.]",
   "severity_adjustments": [
@@ -107,7 +114,11 @@ Respond with a JSON object ONLY — no markdown wrapping (do NOT surround your r
     {"wnf_ref": "WNF-N", "dimension": "...", "evidence": "...", "note": "still present but acknowledged as won't-fix"}
   ]
 }
+
+After writing the file, end your turn with the final message `done` — nothing else. The main agent reads ONLY `verdict_temp.json`; any analysis, summary, or JSON placed in your final chat message is ignored.
 ````
+
+> **GPT cross-model variant (`--gpt`)**: for the Codex/GPT dispatch path the verdict travels via **stdout, not the file** (Codex runs read-only and cannot Write). The main agent replaces the "Output Format" section above with the stdout contract from `qc/SKILL.md` § GPT Cross-Model Dispatch — print a `MODEL=<name>` line, then the same JSON schema (including `verifier_model`) between `QC_VERDICT_BEGIN` / `QC_VERDICT_END` on their own lines, nothing after. All other template sections (Target Information, Cross-validation, Your Task, Severity Definitions, the schema fields) are used **verbatim**.
 
 ## Fill-in Field Definitions
 

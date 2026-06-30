@@ -2,7 +2,10 @@
 description: "Generate a session handoff document for seamless work continuity across sessions"
 allowed-tools: Read, Write, Bash, Grep, Glob, TaskList, Skill
 ---
-<!-- version: 0.1.0 (2026-03-29) — converted from skill to slash command -->
+<!-- version: 0.2.2 (2026-06-02) — user-requested QC-depth upgrade: handoff reclassified L1 → L2. Phase 4 `---qc --loop 2` (L1) → `---qc --loop` (L2, 3 consecutive passes); Phase 4 description + self-review note updated; high-stakes manual-escalation pointer bumped `---qc --loop 2 --sub` (L3) → `---qc --loop --sub` (L4) to stay strictly above the new L2 base. Rationale: handoff governs cross-session continuity — one extra self-review pass is low-cost vs the downstream cost of a wrong "blocker / next-step" leading the inheriting session astray. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md version pointers). L4 edit; verified `---qc --loop --sub`.
+     0.2.1 (2026-06-01) — darwin v2.0 pass: align Phase 4 QC depth to the verification-depth ladder (handoff = L1 meta-workflow artifact): `---qc --loop --sub` (L4, over-spec) → `---qc --loop 2` (L1); rewrite the orphaned self-review note that referenced the removed `--sub`; add a Phase 2 content-safety note (the handoff is a persistent, potentially-synced/shared artifact).
+     0.2.0 (2026-05-30) — add §8 Suggested Skills for Next Session + Phase 2 "Reference, don't duplicate" rule (borrowed from mattpocock/skills handoff, MIT); fix pre-existing non-C drive example D:/→C:/ per research-data-policy (QC R2 catch)
+     0.1.0 (2026-03-29) — converted from skill to slash command -->
 
 # Session Handoff
 
@@ -26,7 +29,7 @@ Syntax: `/handoff [output path]`
 
 2. **With arguments**: the argument is the output path.
    - Paths containing spaces **must be double-quoted**
-     (e.g., `/handoff "D:/My Projects/notes/"`)
+     (e.g., `/handoff "C:/My Projects/notes/"`)
    - **Path type detection**:
      - Path exists on disk: use its actual type (file or directory)
      - Path does not exist: trailing `/` or no file extension → directory;
@@ -56,7 +59,7 @@ Gather session information from the following sources:
 
 ### Phase 2: Generate Document
 
-Produce a Markdown document with the following 7 sections. Write in the
+Produce a Markdown document with the following 8 sections. Write in the
 **session's conversation language** (if the session was in Chinese, write in
 Chinese; if English, write in English). For mixed-language sessions, use the
 language of the majority of substantive discussion; if roughly equal, default
@@ -107,11 +110,30 @@ Prioritized TODO list for the inheriting session:
 - [ ] Medium priority items
 - [ ] Low priority / nice-to-have items
 Suggest what the next session should do first.
+
+## 8. Suggested Skills for Next Session
+Skills, slash commands, or agents the inheriting session should invoke to
+continue this work. For each, state when and why to use it:
+- `/skill-or-command` — its role in the pending work
+List only items genuinely relevant to the Action Items above; if none apply,
+write "None". The next session should confirm each item still exists before
+relying on it.
 ```
 
 Ensure every section is substantive. If the session had very little work, still
 generate all sections but note "minimal activity" in the overview and simplify
 content accordingly.
+
+**Reference, don't duplicate**: where content is already captured in a durable
+artifact (project CLAUDE.md, plan/analysis docs, memory files, GitHub issues,
+commits, diffs), link to it by path or URL instead of restating it. This keeps
+the handoff lean and avoids stale duplicate copies.
+
+**Content safety**: the handoff is a persistent file that may be synced (e.g.,
+OneDrive) or read by another person or session. Do not transcribe credentials,
+API tokens, `.env` contents, passwords, or other secrets into it — reference
+their location instead (e.g., "API key stored in project `.env`"). Per
+`~/.claude/rules/security.md` § Data Protection.
 
 ### Phase 3: Write File
 
@@ -119,17 +141,18 @@ content accordingly.
 2. Write the document using the Write tool
 3. **Verify the write**: Read the file back and confirm:
    - File is non-empty
-   - All 7 section headings (`## 1` through `## 7`) are present
+   - All 8 section headings (`## 1` through `## 8`) are present
    - If content appears truncated → retry Write once
    - If still failing → report `[degraded: write verification mismatch]`
      and proceed to Phase 4
 
 ### Phase 4: QC Review
 
-Invoke the qc skill for rigorous review of the handoff document:
+Invoke the qc skill to review the handoff document at its calibrated depth
+(L2 — handoff is a meta-workflow artifact per the verification-depth ladder):
 
 ```
-Skill(qc, "--loop --sub \"<generated file path>\"")
+Skill(qc, "--loop \"<generated file path>\"")
 ```
 
 The Skill tool loads qc by name, bypassing the `---qc` sentinel trigger (which
@@ -145,15 +168,19 @@ After QC completes, report to the user:
 - File location (full path)
 - Any degradation notes
 
-**Self-review bias note**: QC is performed by the same agent that generated the
-document. The `--sub` flag (subagent counterfactual) partially mitigates this
-by introducing an independent reviewer.
+**Self-review note**: QC here runs in the same agent that generated the
+document. A handoff is an L2 meta-workflow artifact (it governs cross-session
+continuity), so `--loop` (three consecutive self-review passes) plus the
+Phase 3 structural write-verification is the calibrated depth. For a
+particularly high-stakes handoff where you want an independent counterfactual,
+escalate manually to `---qc --loop --sub` (adds subagent isolation on top of
+the three passes).
 
 ## Degradation Paths
 
 | Failure | Behavior |
 |---------|----------|
-| qc skill unavailable | Perform inline lightweight checks: (1) verify all 7 sections are non-empty and correspond to session content, (2) Read-verify all file paths mentioned in the document, (3) compare against TaskList and conversation records for omissions. Report `[degraded: inline QC fallback]` |
+| qc skill unavailable | Perform inline lightweight checks: (1) verify all 8 sections are non-empty and correspond to session content, (2) Read-verify all file paths mentioned in the document, (3) compare against TaskList and conversation records for omissions. Report `[degraded: inline QC fallback]` |
 | Skill tool unavailable | Same as "qc skill unavailable" above |
 | Write tool failure | Report the error with the attempted path; suggest the user create the file manually or specify an alternative path |
 | Bash unavailable | Use day-level timestamp from known date; skip `mkdir -p` and prompt the user to confirm the directory exists |

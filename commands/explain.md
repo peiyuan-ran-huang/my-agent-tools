@@ -2,7 +2,8 @@
 description: "Plain-language re-explanation of technical Claude output for non-technical audiences — preserves all substance, swaps jargon for everyday terms"
 allowed-tools: ""
 ---
-<!-- version: 1.0.0 (2026-04-22) — initial release; default target = last substantive response; 4 arg types (concept / quoted snippet / relative pointer / ordinal item) -->
+<!-- version: 1.0.1 (2026-06-01) — darwin v2.0 pass: (1) add a Phase 4 post-check item enforcing the "No silent correction" rule from § Core Principle (surface errors in the ⚠️ slot, never rewrite) — closes an intra-file gap where the rule was stated but not re-verified at the checkpoint; (2) add a Style rule for interleaving code/command blocks with their plain-language gloss.
+     1.0.0 (2026-04-22) — initial release; default target = last substantive response; 4 arg types (concept / quoted snippet / relative pointer / ordinal item) -->
 
 # /explain — Plain-language translator
 
@@ -79,6 +80,7 @@ allowed-tools: ""
 - Each slot: 3–5 lines of dense content max. `/explain` must NOT inflate a 200-word original into 800 words.
 - First use of a technical term: `matcher（针对某类操作的拦截规则）` — plain-language gloss in parentheses.
 - Analogies must be precise: e.g., `hook = "每次执行某类动作时自动跑的一段小脚本，类似邮件过滤规则"` (avoid tautological translations like "hook 是钩子" — gives the reader nothing).
+- Code / commands: keep the literal code or command verbatim, and place its plain-language gloss immediately adjacent (interleaved line-by-line, or right after the block) — not in a separate distant paragraph. The reader should see the code and its meaning together.
 
 ### Length guide
 
@@ -95,6 +97,7 @@ Match the original's information density. Original 3 bullets → 3–4 short par
 - **Phase 4 — Post-check** (internal self-review, not output):
   - Did I drop any numbers / paths / filenames from the original? If yes, restore them.
   - Did I introduce any claim not in the original? If yes, remove.
+  - Did I silently fix or rewrite an apparent error in the original instead of flagging it? If yes, move it to the `⚠️ 原文注意事项` slot — error correction is `/rus`'s job, not `/explain`'s (per § Core Principle "No silent correction").
   - If the user needs to make a decision, is the `❓ 需要你做什么` slot explicit?
 
 ## Degradation Paths

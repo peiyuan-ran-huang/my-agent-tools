@@ -266,7 +266,7 @@ Default: assume cwd = project root (VSCode/Claude Code default). Check `.relay/c
 
 ## Principles
 
-- State in files, not in conversation memory
+- State in files, not in conversation memory -- so on resume, re-read the on-disk state (`tasks.json` / `log.md`) rather than the conversation, which may be stale after compaction
 - Infrastructure only -- no domain knowledge in SKILL.md; domain wisdom in config + reviewer agents
 - Contract before execution -- never start without confirmed contract
 - Defense checks at `done` are lightweight confirmations; they complement (not replace) orchestrator review

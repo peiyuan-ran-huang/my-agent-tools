@@ -20,6 +20,7 @@ commands/
   days.md         ← execute my last recommended option (/days)
   explain.md      ← plain-language translator (/explain)
   meta-think.md   ← step-back strategic meta-review (/meta-think)
+  auto-run.md     ← autonomous task completion with safety bounds (/auto-run)
 ```
 
 ## First-time setup (new device)
@@ -39,7 +40,7 @@ bash ~/my-agent-tools/sync.sh
 
 | Skill | Trigger | Description |
 |-------|---------|-------------|
-| qc | `---qc [target] [criteria] [--loop [N]] [--sub]` | Five-dimensional QC review (correctness / completeness / optimality / consistency / standards). Supports loop mode and subagent counterfactual. EN + ZH bilingual. |
+| qc | `---qc [target] [criteria] [--loop [N]] [--sub] [--lite] [--sonnet\|--haiku\|--gpt]` | Five-dimensional QC review (correctness / completeness / optimality / consistency / standards). Supports loop mode, subagent counterfactual, lite mode, and cross-model (GPT) verification. EN + ZH bilingual. |
 | audit | `---audit [target] [--focus X] [--out path] [--lang zh/en] [--lite]` | Multi-round deep audit with parallel subagents across 3 phases: plan → dispatch → merge. Supports focus areas, output path, language override, and lite mode. EN + ZH bilingual. |
 | sharingan | `---sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]` | Self-optimization via external resources. 10-phase workflow to extract insights from URLs, repos, or local files and apply them to Claude Code config. Dual EXIT POINTs, built-in QC, security preflight. EN + ZH bilingual. |
 | relay | `---relay <init / status / work / done / log>` | Cross-session project state manager for multi-session academic projects. File-based state (`.relay/` directory) tracks tasks, contracts, and decisions across sessions. Supports paper / revision / analysis / proposal / code project types with config-driven domain adaptation. |
@@ -53,13 +54,14 @@ Lightweight single-file tools that complement the skills above.
 | work | `/work` | Read-only session summary: completed, pending, remaining items |
 | handoff | `/handoff [path]` | 4-phase session handoff document generator with QC review |
 | rus | `/rus [--N]` | Critical self-review ("r u sure?") of last response — angle rotation + 3-dim check + optional N-pass counterfactual aggregation (v1.4.0) |
-| prompt | `/prompt [desc] [--file [path]]` | Session continuation prompt generator (v0.1.0) |
+| prompt | `/prompt [desc] [--file [path]]` | Session continuation prompt generator (v0.2.0) |
 | necess | `/necess [--N]` | 5-gate necessity review of Claude's own proposals — guards against action bias and drilldown trap, with optional N-pass counterfactual (v1.1.0) |
-| pre-compact | `/pre-compact` | Pre-compaction context backup — extracts critical context-only content before `/compact` to prevent loss (v0.1.0) |
-| brief | `/brief [target] [--N]` | Enhanced Decision Brief generator — detects explicit/implicit decision points, self-reviews with `/rus`-style multi-pass (default 3, set via `--N`), and translates to plain language; outputs a Brief you can act on without reading the full analysis (v0.1.6) |
+| pre-compact | `/pre-compact` | Pre-compaction context backup — extracts critical context-only content before `/compact` to prevent loss (v0.1.1) |
+| brief | `/brief [target] [--N]` | Enhanced Decision Brief generator — detects explicit/implicit decision points, self-reviews with `/rus`-style multi-pass (default 3, set via `--N`), and translates to plain language; outputs a Brief you can act on without reading the full analysis (v0.1.7) |
 | days | `/days ["" \| A \| 1 \| caveat]` | "Do-as-you-suggest" shortcut — affirms and executes the recommended option from the last Decision Brief (empty arg), a specified option (letter/number), or the recommendation with an inline caveat (freeform text). Not a QC-depth bypass (v0.1.0) |
-| explain | `/explain [target]` | Plain-language re-explanation of technical output — preserves every number/path/term, swaps jargon for analogies; does not add claims, shift stance, or translate between languages (v1.0.0) |
-| meta-think | `/meta-think [hint] [--deep] [--multi]` | Step back from in-flight tunnel-vision — a senior-reviewer persona runs a first-principles meta-review of project/goal/plan/execution and outputs ROI-ranked recommendations. `--deep` = multi-turn Q&A; `--multi` = 3-perspective synthesis (v0.2.1) |
+| explain | `/explain [target]` | Plain-language re-explanation of technical output — preserves every number/path/term, swaps jargon for analogies; does not add claims, shift stance, or translate between languages (v1.0.1) |
+| meta-think | `/meta-think [hint] [--deep] [--multi]` | Step back from in-flight tunnel-vision — a senior-reviewer persona runs a first-principles meta-review of project/goal/plan/execution and outputs ROI-ranked recommendations. `--deep` = multi-turn Q&A; `--multi` = 3-perspective synthesis (v0.3.2) |
+| auto-run | `/auto-run [--notify] [--lite] [scope]` | Autonomous task completion — runs the current in-session task to the end with safety-bounded decision autonomy: deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail. `--notify` pings on completion; `--lite` routes the completion judge to a lighter model (v1.5.1) |
 
 ## Assumptions & known characteristics
 

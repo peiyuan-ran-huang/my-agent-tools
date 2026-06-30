@@ -1,7 +1,7 @@
 # QC: Five-Dimensional Deep Review / 五维深度审查
 
-**Version**: v1.7.10
-**Last Updated**: 2026-05-07
+**Version**: v1.14.0
+**Last Updated**: 2026-06-25
 
 ---
 
@@ -13,7 +13,7 @@ A lightweight prompt template that runs five-dimensional structured review (Corr
 
 ### Changelog / 版本历史
 
-Key features: Blast Radius Scan (v0.3), Pitfalls (v0.4), Evolution Protocol (v0.6), Loop Mode (v0.8), Subagent Counterfactual (v0.9), Anti-Drift Hardening (v1.0), WNF Register (v1.3). Full history: `CHANGELOG.md`.
+Key features: Blast Radius Scan (v0.3), Pitfalls (v0.4), Evolution Protocol (v0.6), Loop Mode (v0.8), Subagent Counterfactual (v0.9), Anti-Drift Hardening (v1.0), WNF Register (v1.3), Lite Mode (v1.9), Round-Effectiveness Logging (v1.10), File-Transport Verdict (v1.11), Reviewer-prompt integrity (v1.12), Subagent Model Override (v1.13). Full history: `CHANGELOG.md`.
 
 ## Why? / 为什么做这个？
 
@@ -48,10 +48,14 @@ I'm a biomedical researcher, not a programmer — this is prompt engineering wit
 ## Trigger / 触发方式
 
 ```
----qc [target] [criteria] [--loop [N]] [--sub]
+---qc [target] [criteria] [--loop [N]] [--sub] [--lite] [--sonnet|--haiku|--gpt]
 ```
 
 `---qc` must be **first token**; paths with spaces need double quotes (`---qc "path/file.R"`); natural language (review/check/审查) won't trigger. Target: word, quoted phrase, or file path.
+
+**`--lite` / `--省流`** — token-economical "make-do" mode: the `--sub` reviewer drops to sonnet, the loop exits on "consecutive rounds with no Critical/Major" (Minors reported but deferred, not fixed), the isolated subagent check fires only once at the exit round under `--loop --sub`, and the Evolution Protocol is skipped. You control when to use it; `--loop [N]` and the round cap are unchanged.
+
+**`--sonnet` / `--haiku` / `--gpt`** — subagent model override (only with `--sub`): `--sonnet`/`--haiku` run the isolated counterfactual on that Claude model instead of opus; `--gpt` routes it to a real **GPT** model via the Codex CLI — a genuine cross-model second opinion, not an in-harness Claude. Every dispatch **attests** the model actually used (the subagent's `verifier_model`; the GPT path adds the external Codex `model:` header) and flags `[model drift: …]` if it differs from the request — so a fall-back to the default is *surfaced, not silent* (Claude paths: self-report-based detection; GPT: a stronger external check). At most one model flag; it overrides `--lite`'s implicit sonnet.
 
 ## Example Output / 输出示例
 

@@ -2,7 +2,8 @@
 description: "Preserve critical context-only content before running /compact"
 allowed-tools: Read, Write, Bash, TaskList, Glob
 ---
-<!-- version: 0.1.0 (2026-04-16) -->
+<!-- version: 0.1.1 (2026-06-01) — darwin v2.0 pass: add a credentials/secrets line to the Phase 1 Exclusion filter (never extract API tokens / passwords / .env contents into the backup, per security.md § Data Protection). Scope deliberately limited to secrets — non-C paths and raw-data filenames are legitimate recovery context (mirror M3/M4 references) and stay extractable.
+     0.1.0 (2026-04-16) -->
 
 # Pre-Compact Context Preservation
 
@@ -55,6 +56,7 @@ Classify into these categories (include only non-empty categories):
 - General discussion, greetings, meta-conversation
 - Information quickly re-derivable from reading existing files
 - Verbatim file contents already on disk
+- **Credentials & secrets** — API tokens, passwords, `.env` contents, SSH keys, cookies: never transcribe these into the backup (it is a persistent `C:/tmp/` file). Preserve a pointer to their location instead (e.g., "token in project `.env`"). Per `~/.claude/rules/security.md` § Data Protection. (Non-C paths and raw-data filenames are NOT excluded — they are legitimate recovery context.)
 
 ### Phase 2: Extract & Structure
 

@@ -1,8 +1,9 @@
 ---
 description: "Generate a session continuation prompt for the next Claude Code session"
-allowed-tools: Read, Write, Bash, TaskList, Glob
+allowed-tools: Read, Write, Bash, TaskList, Glob, Skill
 ---
-<!-- version: 0.1.0 (2026-03-29) -->
+<!-- version: 0.2.0 (2026-06-02) — user-requested QC-depth upgrade: /prompt output reclassified L0/L1 → L2 (parity with /handoff). Phase 4 now runs a real qc-skill review of the generated prompt at `---qc --loop` (L2, 3 consecutive passes), mirroring handoff Phase 4. Structural adaptation for the conversation-only default (no `--file`): the prompt is written to a transient temp file `C:/tmp/prompt_qc_<ts>.md` so the file-based qc skill has a target, QC'd, then the temp file is deleted (conversation output unchanged); `--file` mode QC's the user's real file (kept). `Skill` added to allowed-tools; Phase 3 reworked to always write a QC-target file; Phase 4 "Lightweight Verification" → "Verify, QC & Present"; "QC Rationale" (which argued full QC was omitted) rewritten to "QC Policy"; inline semantic self-review demoted to the qc-unavailable degradation fallback. Rationale: a continuation prompt is a synthesized, directly-actionable cross-session artifact — a wrong success-criterion/constraint misdirects a context-blind next session; "short" ≠ "low stakes"; structured qc resists the execution-drift inline self-review suffers. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md pointers). L4 edit; verified `---qc --loop --sub`.
+     0.1.0 (2026-03-29) -->
 
 # Session Continuation Prompt Generator
 
@@ -102,46 +103,81 @@ primarily goal-oriented):
 - Eliminate vague language: "继续完善" → "在 methods section 第 3 段后添加
   sensitivity analysis 描述，包含 leave-one-out 和 MR-PRESSO 结果"
 
-### Phase 3: Output
+### Phase 3: Write the QC-target file
 
-1. **Conversation output** (always): wrap the generated prompt in a markdown
-   code fence for easy copy-paste.
+The generated prompt is always written to a file first, so that Phase 4's qc
+skill (a file reviewer) has a concrete target — even in the default
+conversation-only mode. The conversation copy is presented in Phase 4, after
+QC, so the user sees the QC-approved version.
 
-2. **File output** (only when `--file` is present):
-   a. Determine output path:
-      - No path argument → default: `C:/tmp/prompt_<timestamp>.md`
-      - Directory path → generate `prompt_<timestamp>.md` inside it
-      - `.md` file path → use directly
-      - Other extension → prompt user to confirm
-      - Paths containing spaces **must be double-quoted**
-   b. Generate `<timestamp>` via Bash: `date +%Y-%m-%d_%H%M%S`
-   c. Ensure output directory exists: `mkdir -p "<directory>"`
-   d. Write the file using the Write tool
-   e. **Verify**: Read the file back and confirm:
-      - File is non-empty
-      - All 5 expected section headings are present (Task, Context, Current
-        State, Task Specification, Key Files — Notes is optional)
-      - If verification fails → retry Write once; if still failing, report
-        `[degraded: write verification failed]`
+1. **Resolve the QC-target path** (generate `<timestamp>` via Bash:
+   `date +%Y-%m-%d_%H%M%S`):
+   - **`--file` present** → resolve the user's output path; this file is
+     **kept**:
+     - No path argument → default: `C:/tmp/prompt_<timestamp>.md`
+     - Directory path → generate `prompt_<timestamp>.md` inside it
+     - `.md` file path → use directly
+     - Other extension → prompt user to confirm
+     - Paths containing spaces **must be double-quoted**
+   - **No `--file`** (conversation-only default) → use a transient target
+     `C:/tmp/prompt_qc_<timestamp>.md`; this file exists only to give the qc
+     skill a target and is **deleted** after Phase 4 QC.
 
-### Phase 4: Lightweight Verification
+2. **Ensure the directory exists**: `mkdir -p "<directory>"`.
 
-After generating the prompt, perform these checks:
+3. **Write the prompt** to the resolved path using the Write tool.
+
+4. **Verify the write**: Read the file back and confirm:
+   - File is non-empty
+   - All 5 expected section headings are present (Task, Context, Current
+     State, Task Specification, Key Files — Notes is optional)
+   - If verification fails → retry Write once; if still failing, note
+     `[degraded: write verification failed]` and proceed to Phase 4.
+
+### Phase 4: Verify, QC & Present
 
 1. **Path verification**: for each file listed in Key Files, check if it exists
-   on disk (Glob). Non-existent paths → annotate with `[unverified: file not
-   found on disk]` in the output.
+   on disk (Glob). Non-existent paths → annotate the prompt with
+   `[unverified: file not found on disk]`, and update the written QC-target
+   file so the QC pass reviews the annotated version.
 
-2. **Semantic self-review**: re-read the generated prompt as if receiving it
-   cold in a new session. Check:
-   - Does the Task Specification accurately reflect what was discussed?
-   - Are the Key Files roles correct?
-   - Could the next session start working with only this prompt?
-   If issues found, fix them in-place before presenting to the user.
-   (Note: this self-review is performed by the same agent that generated the
-   prompt. For independent verification, use `/rus` or `---qc --sub`.)
+2. **QC Review** — invoke the qc skill on the QC-target file at its calibrated
+   depth (L2 — a continuation prompt is a synthesized cross-session
+   meta-workflow artifact per the verification-depth ladder):
 
-3. **File verification** (`--file` only): already handled in Phase 3 step 2e.
+   ```
+   Skill(qc, "--loop \"<QC-target path>\"")
+   ```
+
+   The Skill tool loads qc by name, bypassing the `---qc` sentinel trigger
+   (which is a user-message guard). Arguments are parsed by qc's Parameter
+   Parsing rules.
+
+   **Safety fallback**: if qc does not activate with the above invocation,
+   retry with `---qc` prepended to the args. If path parsing fails due to
+   nested quotes, qc's auto-detect mechanism will find the most recently
+   written file (which is the QC-target) — this is acceptable.
+
+3. **Present** (always): re-read the QC-target file (QC may have edited it) and
+   output its final content in a markdown code fence for easy copy-paste — the
+   conversation copy must match what QC approved. In `--file` mode, also state
+   the saved file path.
+
+4. **Cleanup** (conversation-only mode): after presenting, delete the transient
+   QC-target file: `rm "C:/tmp/prompt_qc_<timestamp>.md"`. In `--file` mode,
+   keep the user's file. If cleanup fails, note `[note: temp QC file left at
+   <path>]` non-fatally — do not block.
+
+5. **Report**: the final QC rating, the saved file location (`--file` mode
+   only), and any degradation notes.
+
+**Self-review note**: QC here runs in the same agent that generated the
+prompt. A continuation prompt is an L2 cross-session meta-workflow artifact
+(the next session acts on it directly), so `--loop` (three consecutive
+self-review passes) plus the Phase 3 structural write-verification is the
+calibrated depth. For a particularly high-stakes prompt where you want an
+independent counterfactual, escalate manually to `---qc --loop --sub` (adds
+subagent isolation on top of the three passes).
 
 ## Degradation Paths
 
@@ -151,15 +187,25 @@ After generating the prompt, perform these checks:
 | Long session after compaction | Generate from available context, note `[note: early session details may be incomplete]` |
 | No clear next task identified | Prompt user: "No clear follow-up task identified. Please describe what the next session should do." |
 | No substantive work in session | Prompt user: "No substantive work was performed this session. Consider starting fresh in a new session." |
-| Write tool unavailable | Output to conversation only, note `[degraded: file write unavailable]` |
+| qc skill / Skill tool unavailable | Skip the qc-skill call; fall back to inline semantic self-review: re-read the generated prompt cold — (1) does the Task Specification reflect what was discussed? (2) are the Key Files roles correct? (3) could the next session start with only this prompt? Fix issues in place. Note `[degraded: inline QC fallback]` |
+| Write tool unavailable | No QC-target file can be written → output to conversation only and fall back to the inline semantic self-review above. Note `[degraded: file write unavailable — inline QC fallback]` |
+| Temp QC-file cleanup failed (conversation-only mode) | Non-fatal: note `[note: temp QC file left at <path>]` and proceed |
 | File system lock | Retry Write once; if still failing, suggest system temp directory as alternative |
 | Bash unavailable for timestamp | Use day-level precision from known date (e.g., `prompt_2026-03-29.md`) |
 | TaskList unavailable | Skip task collection, proceed normally |
 | Not a git repository | Skip git information collection, proceed normally |
 
-## QC Rationale
+## QC Policy
 
-Full QC (e.g., `/qc --sub`) is intentionally omitted: `/prompt` generates a
-short, forward-looking task prompt, not a retrospective document. The
-lightweight verification in Phase 4 is sufficient. For rigorous review, the
-user can run `/rus` or `---qc` on the output.
+The generated prompt is reviewed at **L2** (`---qc --loop`, three consecutive
+self-review passes) via the qc skill in Phase 4 — the same treatment as
+`/handoff` output. Although a continuation prompt is short, it is a synthesized,
+directly-actionable cross-session artifact: a wrong success criterion or
+constraint misdirects a context-blind next session that cannot easily detect
+the error. Structured qc also resists the execution-drift that ad-hoc inline
+self-review is prone to. (History: pre-v0.2.0, full QC was intentionally omitted
+on the rationale that the prompt was "short and forward-looking"; v0.2.0
+reclassifies it to L2 for parity with handoff — "short" does not mean "low
+stakes" for a cross-session instruction.) For a particularly high-stakes prompt,
+escalate manually to `---qc --loop --sub` (L4); to review without re-running
+generation, run `/rus` or `---qc` on the output file.

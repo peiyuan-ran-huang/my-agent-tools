@@ -6,6 +6,20 @@ Dates represent when the version was committed, not when development started.
 
 本文件记录所有重要变更。0.1 及以上的版本增量有独立标题。日期为提交时间，非开发开始时间。
 
+## [v1.1.0] — 2026-06-01
+
+### Added
+
+- **Necessity gate (`/necess --3`)**: inserted after the Phase 5 Proposal Format block (before the Phase 6 QC loop). Each proposal in the set passes a 3-pass 5-gate necessity self-review before being forwarded to Phase 6 — KEEP keep it / REFINE replace with the revised version / RETRACT drop it from the set / mixed-verdict surface necess's divergence report to the user (per necess Strategy A, no majority vote). A necessity/action-bias lens distinct from the Phase 4 Self-Review and the Phase 6 QC loop. Runs once, no re-gate. Per the cross-tool necess-proposal-gate rollout across 5 owned self-evolution tools (see `feedback_necess_proposal_gate.md`).
+- **(v1.1.1 patch, 2026-06-01) Outcome tag (auditability)**: each surviving proposal passed to Phase 6 (KEEP/REFINE) must carry a one-line `necess --3: KEEP` / `necess --3: REFINE` tag; a *missing* tag is the visible signal that the gate was skipped (RETRACT drops the proposal, mixed-verdict surfaces the divergence report — neither needs an extra tag). Closes the verification-loop dimension; subject to the announce-trap limitation (soft instruction, not a hard hook).
+- **(v1.1.2 patch, 2026-06-01, darwin v2.0 pass) Pressure-valve determinism** (dim5 actionable specificity): the Context Management pressure valve "top-5 Insights" → "top-5 Insights by Priority (High > Medium > Low; ties broken by extraction order — the Insight numbering in Phase 3)". Grounded in the existing Phase 3 Insight `Priority` field and the file's existing "ties by …-order" convention (Hard Limits primary-source row). Additive specification; no behavior added. darwin paired re-eval 87.1 → 87.8 (noise-region — dim5 was already 9/10, so a single-line fallback-path fix is sub-threshold for a full-point move).
+- **(v1.1.3 patch, 2026-06-12) Remote-PDF / clone-path / Local-PDF corrections in `references/source-handling.md`**: (1) the Remote PDF row was rewritten to an honest actor-split — the `curl -sLo C:/tmp/<name>.pdf <url>` fetch is **user-run** (the AI cannot run curl — `block-dangerous.sh` hook-denies curl/wget), then AI Read (pages param); `ctx_fetch_and_index` demoted to a fallback caveated "only when the URL serves HTML/text — it does not parse binary PDFs". Does NOT reintroduce WebFetch (preserves the earlier `WebFetch download` → `curl -sLo` correction in this CHANGELOG's v-era cleanup section, since WebFetch returns text not binary). (2) GitHub-repo clone target `/tmp/` → `C:/tmp/` for AI-Read path resolvability + parity with the Remote-PDF row. (3) Local-PDF fallback `PDF_Viewer MCP` annotated as visual/rendered display, with Read covering text + page images if unavailable. Reference-file content fix; no SKILL.md workflow behavior changed.
+
+### Verification
+
+- Part of the 5-tool L4 `---qc --loop --sub` rollout arc. Version bump v1.0.0 → v1.1.0 (necessity gate) → v1.1.1 (outcome tag) → v1.1.2 (darwin v2.0 pressure-valve determinism), synced across `SKILL.md` header changelog comment + `plugin-details.md` L111 + this CHANGELOG.md + `README.md`. The v1.1.0→v1.1.1 CHANGELOG.md + README.md sync was a Round-4 subagent blast-radius finding (the v1.1.0 entry had been omitted by the original change); the v1.1.2 sync recurred the same pattern (Round-2 `---qc --loop --sub` blast-radius catch) and its heading-vs-patch-bullet placement was a Round-4 convention catch.
+- **(v1.1.3, 2026-06-12)** Reference-file content correction (`references/source-handling.md` Remote-PDF / clone-path / Local-PDF rows), synced across `SKILL.md` header changelog comment + `README.md` (v1.1.2 → v1.1.3, Last Updated 2026-06-12) + `plugin-details.md` L111 + this CHANGELOG.md. Version ceremony was deferred when the Remote-PDF fix was first applied in the prior thread; now completed. L4 `---qc --loop --sub` verified against the on-disk files.
+
 ## [v1.0.0] — 2026-04-25
 
 ### Added
