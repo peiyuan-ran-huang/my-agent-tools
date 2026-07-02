@@ -21,6 +21,7 @@ commands/
   explain.md      ← plain-language translator (/explain)
   meta-think.md   ← step-back strategic meta-review (/meta-think)
   auto-run.md     ← autonomous task completion with safety bounds (/auto-run)
+  checkpoint.md   ← checkpoint before a manual /compact (/checkpoint)
 ```
 
 ## First-time setup (new device)
@@ -62,6 +63,7 @@ Lightweight single-file tools that complement the skills above.
 | explain | `/explain [target]` | Plain-language re-explanation of technical output — preserves every number/path/term, swaps jargon for analogies; does not add claims, shift stance, or translate between languages (v1.0.1) |
 | meta-think | `/meta-think [hint] [--deep] [--multi]` | Step back from in-flight tunnel-vision — a senior-reviewer persona runs a first-principles meta-review of project/goal/plan/execution and outputs ROI-ranked recommendations. `--deep` = multi-turn Q&A; `--multi` = 3-perspective synthesis (v0.3.2) |
 | auto-run | `/auto-run [--notify] [--lite] [scope]` | Autonomous task completion — runs the current in-session task to the end with safety-bounded decision autonomy: deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail. `--notify` pings on completion; `--lite` routes the completion judge to a lighter model (v1.5.1) |
+| checkpoint | `/checkpoint [focus note]` | Checkpoint before a manual `/compact` — captures session state, drafts a focused `/compact` command, and leaves a resume breadcrumb so work continues cleanly after compaction. Read-only capture; hands the manual `/compact` + continue steps back to you (v1.0.0) |
 
 ## Assumptions & known characteristics
 
