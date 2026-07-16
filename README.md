@@ -39,12 +39,15 @@ bash ~/my-agent-tools/sync.sh
 
 ## Skills
 
+Trigger prefixes differ by generation: the four original skills document a `---name` sentinel; newer skills (know-unknowns onward) use the `/name` slash form.
+
 | Skill | Trigger | Description |
 |-------|---------|-------------|
 | qc | `---qc [target] [criteria] [--loop [N]] [--sub] [--lite] [--sonnet\|--haiku\|--gpt]` | Five-dimensional QC review (correctness / completeness / optimality / consistency / standards). Supports loop mode, subagent counterfactual, lite mode, and cross-model (GPT) verification. EN + ZH bilingual. |
 | audit | `---audit [target] [--focus X] [--out path] [--lang zh/en] [--lite]` | Multi-round deep audit with parallel subagents across 3 phases: plan → dispatch → merge. Supports focus areas, output path, language override, and lite mode. EN + ZH bilingual. |
 | sharingan | `---sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]` | Self-optimization via external resources. 10-phase workflow to extract insights from URLs, repos, or local files and apply them to Claude Code config. Dual EXIT POINTs, built-in QC, security preflight. EN + ZH bilingual. |
 | relay | `---relay <init / status / work / done / log>` | Cross-session project state manager for multi-session academic projects. File-based state (`.relay/` directory) tracks tasks, contracts, and decisions across sessions. Supports paper / revision / analysis / proposal / code project types with config-driven domain adaptation. |
+| know-unknowns | `/know-unknowns [target] [--<coverage%>] [--focus "<topic>"] [--save] [--verify]` | Quiz-based blindspot diagnosis on a work artifact you specify — finds what you don't know you don't know, explains each gap, and flags suspicious points in the artifact as a by-product (a QC aid, not a QC replacement). Grows a user-local pitfalls calibration file via a user-approved Evolution protocol. EN core; quiz prose follows the session language. |
 
 ## Commands
 
