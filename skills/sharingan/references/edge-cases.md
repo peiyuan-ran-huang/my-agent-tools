@@ -12,7 +12,7 @@
 | 变更违反 deny list | Phase 5 标记；从执行中排除 |
 | QC 振荡 | 检测到 2 次循环后停止，展示两版本供用户选择 |
 | 目标文件只读/锁定 | 跳过该文件，报告中注明，建议手动操作 |
-| 多次 `---sharingan` 同 session | 各自独立；警告如有前次未 QC 的改动 |
+| 多次 `/sharingan` 同 session | 各自独立；警告如有前次未 QC 的改动 |
 | 源文件为空（0 bytes）或目录为空 | Phase 1 报告无内容，abort |
 | GitHub clone 失败（private/auth/rate limit） | 报告具体错误，abort（不 fallback 到 URL fetch） |
 | 恶意 repo 内容 / prompt injection in insights | 立即 abort + 向 changelog.md 写入持久日志 |

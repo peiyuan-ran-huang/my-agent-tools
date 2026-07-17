@@ -1,14 +1,14 @@
 ---
 name: audit
-description: Use when the user explicitly invokes ---audit for a high-stakes paper, codebase, plan, data analysis, or mixed multi-component target where missed issues would be costly. Do not use for routine scans (prefer ---qc) or when the task is to fix rather than audit.
+description: Use when the user explicitly invokes /audit for a high-stakes paper, codebase, plan, data analysis, or mixed multi-component target where missed issues would be costly. Do not use for routine scans (prefer /qc) or when the task is to fix rather than audit.
 ---
 
 # AUDIT
 
 ## Trigger
 
-Activate only when the user explicitly invokes `---audit` in any letter case.
-Tokenization ignores leading whitespace and blank lines before the sentinel. Unicode dash variants (em-dash `—`, en-dash `–`, Chinese full-width dashes `——` / `―`) do NOT match the ASCII `---` sentinel — they're literal text, not triggers.
+Activate only when the user explicitly invokes `/audit` in any letter case.
+Tokenization ignores leading whitespace and blank lines before the sentinel.
 
 Do not activate on:
 - `检查`
@@ -27,12 +27,12 @@ Use for high-stakes deliverables where missing issues would be costly, such as:
 - major plans or decision documents
 - consequential data analyses
 
-If the user is unsure whether a deep audit is necessary, a lighter pre-scan such as `---qc` is often a better first step.
+If the user is unsure whether a deep audit is necessary, a lighter pre-scan such as `/qc` is often a better first step.
 
 ## When Not To Use
 
 Do not use when:
-- the user did not explicitly trigger `---audit`
+- the user did not explicitly trigger `/audit`
 - a quick lightweight scan is sufficient
 - the task is to modify or fix the target rather than audit it
 
@@ -47,15 +47,15 @@ This skill uses a parallel subagent architecture.
 
 ## Parameter Parsing
 
-Read arguments after `---audit`.
+Read arguments after `/audit`.
 
 - First capture arguments with quote-aware grouping. Any substring enclosed in matching quotes is one raw argument before further interpretation.
-- When quoted arguments are present or path parsing is ambiguous, you must feed the raw args after `---audit` to `python scripts/parse-audit-args.py` via stdin or a single string argument, then treat its JSON output as the canonical parse before further heuristics.
+- When quoted arguments are present or path parsing is ambiguous, you must feed the raw args after `/audit` to `python scripts/parse-audit-args.py` via stdin or a single string argument, then treat its JSON output as the canonical parse before further heuristics.
 - The first token may identify the audit target, a target type, or a file path.
 - If the first token matches both a type keyword and an existing file path, file path takes priority.
 - Quoted target paths that contain spaces must remain a single path argument during target identification.
 - If a type keyword is followed by a quoted path, strip only the outer quotes and validate the full path string; do not probe internal fragments such as `C:/Users/jdoe/OneDrive` as standalone targets.
-- Example: `---audit paper "C:/Users/jdoe/OneDrive - Example Org/Desktop/paper_target.md"` means `paper` is the type and the full quoted string is the single target path.
+- Example: `/audit paper "C:/Users/jdoe/OneDrive - Example Org/Desktop/paper_target.md"` means `paper` is the type and the full quoted string is the single target path.
 - The exact raw substring inside those quotes is the authoritative target path; do not rewrite it to a shorter existing prefix directory during validation.
 - For any quoted target or output path containing spaces, emit a short parse preflight line before target validation, for example: `Parsed Args: type=paper | target=C:/.../paper_target.md | out=C:/.../paper_report.md`.
 - If that parse preflight does not preserve the exact quoted target substring, stop and re-parse instead of diagnosing path fragments.

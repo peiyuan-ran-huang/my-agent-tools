@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically parse the raw argument string that follows ---audit."""
+"""Deterministically parse the raw argument string that follows /audit."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ def main() -> int:
                 json.dumps(
                     {
                         "ok": False,
-                        "error": "usage: parse-audit-args.py \"[raw args after ---audit]\" or pipe raw args on stdin",
+                        "error": "usage: parse-audit-args.py \"[raw args after /audit]\" or pipe raw args on stdin",
                     },
                     ensure_ascii=False,
                 )
@@ -29,7 +29,7 @@ def main() -> int:
             json.dumps(
                 {
                     "ok": False,
-                    "error": "usage: parse-audit-args.py \"[raw args after ---audit]\" or pipe raw args on stdin",
+                    "error": "usage: parse-audit-args.py \"[raw args after /audit]\" or pipe raw args on stdin",
                 },
                 ensure_ascii=False,
             )

@@ -11,7 +11,7 @@ allowed-tools: ""
 - `/necess` — single-pass review (default)
 - `/necess --N` where N ∈ {2, 3, 4, 5} — run N independent counterfactual passes, then aggregate
 - `/necess --1` — equivalent to bare `/necess` (single-pass; does not fire the counterfactual self-deception prompt)
-- `/necess --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to `---qc --loop --sub`
+- `/necess --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to `/qc --loop --sub`
 - **Arg format rule**: only `--<digit>` (e.g., `--3`) is accepted; positional `3` / single-dash `-3` / equals-form `--N=3` are malformed. Text following a valid `--N` (e.g., `/necess --3 side note`) is ignored as user annotation.
 
 ## What To Do
@@ -85,7 +85,7 @@ Each pass independently decides whether conditional triggers fire based on its o
 
 Pass k receives only: the original user question + the Claude proposal text. Do **not** feed prior-pass verdicts into later passes. Aggregation happens only after all N passes complete.
 
-**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`---qc --loop --sub`).
+**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`/qc --loop --sub`).
 
 ### Aggregation rules (Strategy A — strict conservative, no auto-majority-vote)
 
@@ -140,7 +140,7 @@ Pass k receives only: the original user question + the Claude proposal text. Do 
 
 ## Escalation
 
-For high-stakes proposals, meta-tool proposals (including /necess's own design), or persistent divergence → use `---qc --loop --sub` for a truly-isolated subagent counterfactual. `/necess --N` runs N passes in the same context (counterfactual-prompt approximation); `---qc --sub` provides actual context isolation.
+For high-stakes proposals, meta-tool proposals (including /necess's own design), or persistent divergence → use `/qc --loop --sub` for a truly-isolated subagent counterfactual. `/necess --N` runs N passes in the same context (counterfactual-prompt approximation); `/qc --sub` provides actual context isolation.
 
 If the previous response contains no proposals (pure fact-recall, direct answer, bare tool output) → state "no proposals to evaluate, skipping" and exit. If context has been cleared or compacted, review whatever substantive content remains and note the scope limitation.
 

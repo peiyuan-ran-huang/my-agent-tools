@@ -21,7 +21,7 @@ canonical_map_row	| `scripts/config-optimal-values.sh` | Single source of truth 
 canonical_map_row	| `scripts/config-check.sh` | Canonical source for raw config-check output shape only; Phase 0 detect-and-guide behaviour belongs to `SKILL.md` plus `references/phase-0-planning.md` |
 canonical_map_row	| `scripts/config-optimize.sh` | Canonical source for backup-and-apply config optimisation behaviour and its output contract |
 canonical_map_row	| `scripts/config-restore.sh` | Canonical source for audit-field restore behaviour, restore fallback branches, and restore output contract |
-canonical_map_row	| `scripts/parse-audit-args.py` | Canonical source for deterministic quote-aware argument parsing of the raw `---audit` argument string |
+canonical_map_row	| `scripts/parse-audit-args.py` | Canonical source for deterministic quote-aware argument parsing of the raw `/audit` argument string |
 
 coverage_item_literal	- trigger boundary
 coverage_item_literal	- config `OK`

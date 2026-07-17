@@ -1,8 +1,10 @@
 ---
 description: "Generate a session handoff document for seamless work continuity across sessions"
+argument-hint: "[output path]"
 allowed-tools: Read, Write, Bash, Grep, Glob, TaskList, Skill
 ---
-<!-- version: 0.2.2 (2026-06-02) — user-requested QC-depth upgrade: handoff reclassified L1 → L2. Phase 4 `---qc --loop 2` (L1) → `---qc --loop` (L2, 3 consecutive passes); Phase 4 description + self-review note updated; high-stakes manual-escalation pointer bumped `---qc --loop 2 --sub` (L3) → `---qc --loop --sub` (L4) to stay strictly above the new L2 base. Rationale: handoff governs cross-session continuity — one extra self-review pass is low-cost vs the downstream cost of a wrong "blocker / next-step" leading the inheriting session astray. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md version pointers). L4 edit; verified `---qc --loop --sub`.
+<!-- version: 0.3.0 (2026-07-10) — source-anchored upgrade from the official best-practices doc + prompt-library (approved proposal C:/tmp/prompt-orch-optimization-20260710/proposal.md §3, items H0–H3): H0 frontmatter `argument-hint` (input-time hint; consistency with charter/checkpoint). H1 §7 action items now carry their own checks ("— verify: <command/output>") and the top-priority item gets an end-to-end check (full render/run), not only spot checks — evidence over assertion. H2 new "Verify-before-acting" rule paragraph parallel to "Reference, don't duplicate": the handoff is a timestamped snapshot, so §7's preamble instructs the inheriting session to re-verify cheap live facts (git status/log vs §5; key-file existence) and treat live state as the truth; complements the verify-inherited-state-before-acting behavior on the consumer side. H3 §4 gains an explicit out-of-scope bullet (self-contained spec: state what is out of scope, so a fresh session does not wrongly resume adjacent work). Insertion texts latent-trigger-neutral. L4 edit; verified /qc --loop --sub.
+     0.2.2 (2026-06-02) — user-requested QC-depth upgrade: handoff reclassified L1 → L2. Phase 4 `---qc --loop 2` (L1) → `---qc --loop` (L2, 3 consecutive passes); Phase 4 description + self-review note updated; high-stakes manual-escalation pointer bumped `---qc --loop 2 --sub` (L3) → `---qc --loop --sub` (L4) to stay strictly above the new L2 base. Rationale: handoff governs cross-session continuity — one extra self-review pass is low-cost vs the downstream cost of a wrong "blocker / next-step" leading the inheriting session astray. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md version pointers). L4 edit; verified `---qc --loop --sub`.
      0.2.1 (2026-06-01) — darwin v2.0 pass: align Phase 4 QC depth to the verification-depth ladder (handoff = L1 meta-workflow artifact): `---qc --loop --sub` (L4, over-spec) → `---qc --loop 2` (L1); rewrite the orphaned self-review note that referenced the removed `--sub`; add a Phase 2 content-safety note (the handoff is a persistent, potentially-synced/shared artifact).
      0.2.0 (2026-05-30) — add §8 Suggested Skills for Next Session + Phase 2 "Reference, don't duplicate" rule (borrowed from mattpocock/skills handoff, MIT); fix pre-existing non-C drive example D:/→C:/ per research-data-policy (QC R2 catch)
      0.1.0 (2026-03-29) — converted from skill to slash command -->
@@ -91,6 +93,7 @@ For each unfinished item:
 - Important trade-off decisions (why option A was chosen over B)
 - User instructions or constraints that shaped the work
 - Assumptions made that the next session should be aware of
+- Explicitly out of scope (adjacent work a fresh session might wrongly resume)
 
 ## 5. File Change Log
 | File Path | Operation | Description |
@@ -110,6 +113,9 @@ Prioritized TODO list for the inheriting session:
 - [ ] Medium priority items
 - [ ] Low priority / nice-to-have items
 Suggest what the next session should do first.
+Where a check exists, append it to the item: "— verify: <the command/output
+that proves it done>". Give the top-priority item an end-to-end check (full
+render/run), not only spot checks.
 
 ## 8. Suggested Skills for Next Session
 Skills, slash commands, or agents the inheriting session should invoke to
@@ -128,6 +134,13 @@ content accordingly.
 artifact (project CLAUDE.md, plan/analysis docs, memory files, GitHub issues,
 commits, diffs), link to it by path or URL instead of restating it. This keeps
 the handoff lean and avoids stale duplicate copies.
+
+**Verify-before-acting**: the handoff records state as of its timestamp — the
+inheriting session may start hours later, and parallel sessions or the user
+may have moved things since. Instruct the inheriting session (in §7's preamble) to
+re-verify cheap live facts first — `git status`/`git log` against §5, the
+existence of key files — and to treat live state as the truth over this
+snapshot.
 
 **Content safety**: the handoff is a persistent file that may be synced (e.g.,
 OneDrive) or read by another person or session. Do not transcribe credentials,
@@ -155,11 +168,11 @@ Invoke the qc skill to review the handoff document at its calibrated depth
 Skill(qc, "--loop \"<generated file path>\"")
 ```
 
-The Skill tool loads qc by name, bypassing the `---qc` sentinel trigger (which
+The Skill tool loads qc by name, bypassing the `/qc` sentinel trigger (which
 is a user-message guard). Arguments are parsed by qc's Parameter Parsing rules.
 
 **Safety fallback**: if qc does not activate with the above invocation, retry
-with `---qc` prepended to the args. If path parsing fails due to nested quotes,
+with `/qc` prepended to the args. If path parsing fails due to nested quotes,
 qc's auto-detect mechanism will find the most recently written file (which is
 the handoff document) — this is acceptable.
 
@@ -173,7 +186,7 @@ document. A handoff is an L2 meta-workflow artifact (it governs cross-session
 continuity), so `--loop` (three consecutive self-review passes) plus the
 Phase 3 structural write-verification is the calibrated depth. For a
 particularly high-stakes handoff where you want an independent counterfactual,
-escalate manually to `---qc --loop --sub` (adds subagent isolation on top of
+escalate manually to `/qc --loop --sub` (adds subagent isolation on top of
 the three passes).
 
 ## Degradation Paths

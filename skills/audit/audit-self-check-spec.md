@@ -95,7 +95,7 @@ Manual reviewer question:
   - `data`
   - `mixed`
 - If the run used Claude Code CLI, did `claude auth status` show `"loggedIn": true` before the smoke attempt?
-- If the non-interactive prompt began with `---audit`, was it passed via stdin or another non-argv input path rather than as a bare prompt argument?
+- If the non-interactive prompt began with `/audit`, was it passed via stdin or another non-argv input path rather than as a bare prompt argument?
 - Has at least one targeted degraded-path drill also been run for:
   - MCP unavailable
   - sequential fallback
@@ -105,7 +105,7 @@ Manual reviewer question:
 - If archived markdown smoke reports are being reused as report-shape evidence, do they still pass the current `scripts/validate-report.sh` shape validator?
 - If not, were they marked stale and excluded from the acceptance decision rather than silently counted as current report-shape evidence?
 - If archived smoke evidence is non-markdown or in-thread only, was it reviewed against its own canonical source or fixture instead of being misclassified as something `validate-report.sh` can prove?
-- If a CLI smoke attempt failed before the session started because Claude Code was unauthenticated or a leading `---audit` prompt was misparsed as an option, was that recorded as an operator / harness prerequisite failure rather than as an `audit` runtime regression?
+- If a CLI smoke attempt failed before the session started because Claude Code was unauthenticated or a leading `/audit` prompt was misparsed as an option, was that recorded as an operator / harness prerequisite failure rather than as an `audit` runtime regression?
 - If a direct fresh-session `paper` smoke with a quoted OneDrive absolute path containing spaces still collapses to a prefix directory, was that recorded as the documented platform limitation rather than treated as a normal pass?
 - When that limitation is observed, has one mitigated `paper` smoke also been run using either a staged no-space temp path or `audit_object_temp.md`?
 

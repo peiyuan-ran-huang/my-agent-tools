@@ -1,6 +1,6 @@
 # Object-type lens prompts
 
-Type-specific scan prompts for Step 2's 8-lens enumeration. Pick the table by the pinned target_kind mapping in SKILL.md (prompt targets use the config/rule/skill table; directories apply each file's own table, cross-file relations go to lens ⑥; unknown kinds use the generic fallback). The 8 lenses themselves are defined in SKILL.md — these tables only sharpen what each lens looks for in each target type. Scan every lens even when its row here feels thin; the tables are prompts, not limits.
+Type-specific scan prompts for Step 2's 8-lens enumeration. Pick the table by the pinned target_kind mapping in SKILL.md (prompt targets use the config/rule/skill table; directories apply each file's own table, cross-file relations go to lens ⑥; change targets use the change/diff table alone, never per-file tables; unknown kinds use the generic fallback). The 8 lenses themselves are defined in SKILL.md — these tables only sharpen what each lens looks for in each target type. Scan every lens even when its row here feels thin; the tables are prompts, not limits.
 
 ## 1. Spec / plan
 
@@ -92,3 +92,16 @@ Type-specific scan prompts for Step 2's 8-lens enumeration. Pick the table by th
 | ⑥ Cross-file dependencies | Anything outside the artifact it references or requires. |
 | ⑦ Parameters/thresholds | Any literal values and their rationale. |
 | ⑧ Other | Anything testable that fits none of the above — state why in one sentence. |
+
+## 8. Change / diff
+
+| Lens | Type-specific prompts |
+|---|---|
+| ① AI-autonomous decisions | Why this change, this way — the motivation, the alternatives silently dropped, and what was deliberately left unchanged. |
+| ② Domain concepts | Concepts the change newly introduces or newly depends on — does the user know what they buy? |
+| ③ Key logic/data flow | The behavioral delta, before → after: what a given input produced then vs produces now; where the change rewires data flow or call order. |
+| ④ Implicit assumptions | What the change assumes about the code/text it did NOT touch — preconditions expected to keep holding around the hunks. |
+| ⑤ Risks/edge cases | The regression surface: which existing behaviors could this change break; boundary cases the delta creates or moves. |
+| ⑥ Cross-file dependencies | Interactions between changed and unchanged parts — much of the behavior still rides on existing code paths; which unchanged consumers read the changed pieces. |
+| ⑦ Parameters/thresholds | Every changed literal, old value → new value: why the new value, and what the old one did (the old value is a natural distractor). |
+| ⑧ Other | Commit-narrative consistency (does the stated intent match what actually changed), leftover debris, unintended hunks — still state in one sentence why it fits none of the first 7. |

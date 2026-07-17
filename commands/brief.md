@@ -183,7 +183,7 @@ Each pass begins with this counterfactual self-deception prompt (internal, not o
 
 Each pass independently decides whether conditional triggers fire based on its own fresh read of the Brief — do not carry forward Pass (k-1)'s trigger-firing state into Pass k.
 
-**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`---qc --loop --sub`).
+**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`/qc --loop --sub`).
 
 #### Angle rotation (always-on, single-pass input lens)
 
@@ -282,7 +282,7 @@ Two layers, applied independently across N passes.
 - **No new factual claims** (no research / no extra sources / no online lookup)
 - **No shift in stance** (confidence calibration matches the post-`/rus` Brief — hedged stays hedged)
 - **No silent error correction** — Phase 3 already surfaced errors via 审查摘要; Phase 4 only translates language
-- **No language translation** (Phase 4 does not itself flip the box's language mid-pipeline; the box language is set by the session from the start, per the §Language section near the top — English session → English box, Chinese → Chinese box)
+- **No language translation** (Chinese stays Chinese; the Brief box itself is always Chinese per CLAUDE.md § Workflow)
 
 #### Graduated depth across the 6 fields
 
@@ -421,7 +421,7 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 - Want necessity audit of the recommended option → `/necess --3`
 - Want strategic re-frame of whether the decision itself is right → `/meta-think`
 - Want execution after deciding → `/days [字母]`
-- Want truly-isolated review (3-pass divergence persistent, or self-review bias is the dominant concern) → `---qc --loop --sub`
+- Want truly-isolated review (3-pass divergence persistent, or self-review bias is the dominant concern) → `/qc --loop --sub`
 
 ## Version
 

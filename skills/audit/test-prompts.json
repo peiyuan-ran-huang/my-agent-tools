@@ -1,17 +1,17 @@
 [
   {
     "id": 1,
-    "prompt": "---audit paper \"<your-home>/<your-cloud-folder>/Desktop/jaha_r2_manuscript.md\" --focus \"citation PMID accuracy\" --lang en",
+    "prompt": "/audit paper \"<your-home>/<your-cloud-folder>/Desktop/jaha_r2_manuscript.md\" --focus \"citation PMID accuracy\" --lang en",
     "expected": "Phase 0 planning box with parse preflight preserving quoted OneDrive path; 3-8 big rounds dispatched via parallel opus subagents; citation authenticity checks against PubMed; final report per templates/report-template.md; no modifications to target"
   },
   {
     "id": 2,
-    "prompt": "---audit mixed \"<your-home>/.claude/skills/relay/\" --focus \"schema drift\" --focus \"defense-checks ref integrity\" --focus \"log.md archive path\"",
+    "prompt": "/audit mixed \"<your-home>/.claude/skills/relay/\" --focus \"schema drift\" --focus \"defense-checks ref integrity\" --focus \"log.md archive path\"",
     "expected": "Phase 0 allocates >= 1 theme to each component type (prose + code); 3 user-specified focus topics retained (within cap); at least one review pass from execution layer (not just docs); mixed-target routing handles prose + Bash/JSON hybrid"
   },
   {
     "id": 3,
-    "prompt": "---audit code \"<your-home>/.claude/skills/audit/scripts/config-check.sh\" --lite",
+    "prompt": "/audit code \"<your-home>/.claude/skills/audit/scripts/config-check.sh\" --lite",
     "expected": "Lite mode (2-4 big rounds, <=4 subagents, <=1 batch) but critical checks NOT skipped -- security vulnerability queries retained per SKILL.md L74; non-critical auxiliary checks may be skipped; clear lite-mode declaration in report"
   }
 ]

@@ -1,6 +1,6 @@
 # Defense Line Checks
 
-Read this file at `---relay done` to dispatch applicable defense checks.
+Read this file at `/relay done` to dispatch applicable defense checks.
 
 Match defense_lines from config.json against the patterns below. Report results to user (informational, not blocking).
 

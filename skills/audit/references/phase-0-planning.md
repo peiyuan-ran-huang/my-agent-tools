@@ -21,7 +21,7 @@ The parent `SKILL.md` remains the canonical summary for argument semantics. This
 - `{report_dir}` always refers to the parent directory of the final report path.
 - Under Windows OneDrive folder redirection, the default relative path can behave unreliably. Prefer an explicit absolute path, for example: `--out "C:/Users/jdoe/OneDrive - Example Org/audit_reports/audit_paper_20260314.md"`.
 - Quote-aware grouping must happen before type-vs-path heuristics and before any file/directory diagnosis.
-- When quoted arguments are present or path parsing is ambiguous, you must feed the raw args after `---audit` to `python scripts/parse-audit-args.py` via stdin or a single string argument and use its JSON output as the authoritative argument list before readability checks.
+- When quoted arguments are present or path parsing is ambiguous, you must feed the raw args after `/audit` to `python scripts/parse-audit-args.py` via stdin or a single string argument and use its JSON output as the authoritative argument list before readability checks.
 - A quoted target path containing spaces must remain a single target argument through parameter parsing, readability checks, and pre-planning target loading.
 - If a type keyword precedes that quoted path, validate only the full quoted path string; never probe internal fragments such as `C:/Users/jdoe/OneDrive` as if they were standalone targets.
 - The exact raw substring inside the quotes is the authoritative target path; do not rewrite it to a shorter existing prefix directory during readability diagnosis.
@@ -63,7 +63,7 @@ session start — modifying settings.json mid-session has no effect on the runni
 (GitHub Issues #30726, #13532).
 
 To use optimal configuration: close this session → modify ~/.claude/settings.json
-→ restart Claude Code → re-send ---audit.
+→ restart Claude Code → re-send /audit.
 
 The audit will proceed with the current configuration.
 ```

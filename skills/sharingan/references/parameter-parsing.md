@@ -3,7 +3,7 @@
 ## Syntax
 
 ```
----sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]
+/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]
 ```
 
 - `<source>` (required): the external resource to learn from
@@ -25,7 +25,7 @@
 
 ## Path Handling
 
-File paths containing spaces must be double-quoted. E.g., `---sharingan "C:\Users\<username>\OneDrive - <Organization>\notes.md"`. If an unquoted token contains both path separators and spaces, ask the user to re-invoke with quotes.
+File paths containing spaces must be double-quoted. E.g., `/sharingan "C:\Users\<username>\OneDrive - <Organization>\notes.md"`. If an unquoted token contains both path separators and spaces, ask the user to re-invoke with quotes.
 
 ## No Source Provided
 

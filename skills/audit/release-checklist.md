@@ -78,7 +78,7 @@ Severity: `Blocker`
   - `data`
   - `mixed`
 - [ ] The entry layer still exposes the key boundaries:
-  - explicit `---audit` trigger only
+  - explicit `/audit` trigger only
   - type/file-path priority rule
   - `--focus`
   - `--out`
@@ -324,7 +324,7 @@ In addition to target-family coverage, run at least one targeted degraded-path d
 For each smoke test, record:
 
 - [ ] if Claude Code CLI was used for the run, `claude auth status` showed `"loggedIn": true` before the smoke attempt
-- [ ] if the non-interactive prompt began with `---audit`, the run used stdin or another non-argv input path instead of a bare prompt argument
+- [ ] if the non-interactive prompt began with `/audit`, the run used stdin or another non-argv input path instead of a bare prompt argument
 - [ ] exact input command
 - [ ] resolved target or file path
 - [ ] resolved mode / type
@@ -342,7 +342,7 @@ For each smoke test, confirm with observable evidence:
 - [ ] any archived markdown smoke report being cited as report-shape evidence still passes the current `scripts/validate-report.sh` shape validator, or is explicitly marked stale and excluded from the acceptance decision
 - [ ] archived non-markdown or in-thread smoke evidence is reviewed against its own canonical source or fixture rather than being misclassified as something `validate-report.sh` can prove
 - [ ] archived markdown smoke reports generated against an older report shape are not silently counted as current release evidence
-- [ ] if a CLI smoke attempt failed before the session started because Claude Code was unauthenticated or a leading `---audit` prompt was misparsed as an option, that result is recorded as an operator / harness prerequisite failure rather than a runtime `audit` regression
+- [ ] if a CLI smoke attempt failed before the session started because Claude Code was unauthenticated or a leading `/audit` prompt was misparsed as an option, that result is recorded as an operator / harness prerequisite failure rather than a runtime `audit` regression
 - [ ] If the direct fresh-session `paper` smoke on a quoted OneDrive absolute path with spaces still collapses to a prefix directory, that result is recorded explicitly as the documented platform limitation rather than being misreported as a normal pass.
 - [ ] When that limitation is observed, at least one mitigated `paper` smoke has also been run using either a staged no-space temp path or `audit_object_temp.md`, and both the direct failure and the mitigated result are recorded.
 

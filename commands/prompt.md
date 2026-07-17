@@ -1,8 +1,10 @@
 ---
 description: "Generate a session continuation prompt for the next Claude Code session"
+argument-hint: "[task description] [--file [path]]"
 allowed-tools: Read, Write, Bash, TaskList, Glob, Skill
 ---
-<!-- version: 0.2.0 (2026-06-02) — user-requested QC-depth upgrade: /prompt output reclassified L0/L1 → L2 (parity with /handoff). Phase 4 now runs a real qc-skill review of the generated prompt at `---qc --loop` (L2, 3 consecutive passes), mirroring handoff Phase 4. Structural adaptation for the conversation-only default (no `--file`): the prompt is written to a transient temp file `C:/tmp/prompt_qc_<ts>.md` so the file-based qc skill has a target, QC'd, then the temp file is deleted (conversation output unchanged); `--file` mode QC's the user's real file (kept). `Skill` added to allowed-tools; Phase 3 reworked to always write a QC-target file; Phase 4 "Lightweight Verification" → "Verify, QC & Present"; "QC Rationale" (which argued full QC was omitted) rewritten to "QC Policy"; inline semantic self-review demoted to the qc-unavailable degradation fallback. Rationale: a continuation prompt is a synthesized, directly-actionable cross-session artifact — a wrong success-criterion/constraint misdirects a context-blind next session; "short" ≠ "low stakes"; structured qc resists the execution-drift inline self-review suffers. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md pointers). L4 edit; verified `---qc --loop --sub`.
+<!-- version: 0.3.0 (2026-07-10) — source-anchored upgrade from the official prompt-library + best-practices docs and the Anthropic-teams blog post (approved proposal C:/tmp/prompt-orch-optimization-20260710/proposal.md §3, items P0–P4): P0 frontmatter `argument-hint` (input-time hint; local consistency with charter/checkpoint). P1 template Task Specification gains a **Verify** element and the EARS principles gain a "Verification & evidence" quality rule (give the next session a way to check its own work in the same prompt; evidence over assertion). P2 Current State gains an as-of timestamp + cheap re-verify head line (self-contained spec; live state wins over the snapshot; complements the verify-inherited-state-before-acting skill on the consumer side). P3 new "Reference, don't duplicate" rule between the template and the EARS principles (context economy; parity with /handoff's existing rule). P4 Constraints bullet now states explicit out-of-scope, plus a new outcome-over-steps EARS-list principle. Insertion texts kept latent-trigger-neutral. L4 edit; verified /qc --loop --sub.
+     0.2.0 (2026-06-02) — user-requested QC-depth upgrade: /prompt output reclassified L0/L1 → L2 (parity with /handoff). Phase 4 now runs a real qc-skill review of the generated prompt at `---qc --loop` (L2, 3 consecutive passes), mirroring handoff Phase 4. Structural adaptation for the conversation-only default (no `--file`): the prompt is written to a transient temp file `C:/tmp/prompt_qc_<ts>.md` so the file-based qc skill has a target, QC'd, then the temp file is deleted (conversation output unchanged); `--file` mode QC's the user's real file (kept). `Skill` added to allowed-tools; Phase 3 reworked to always write a QC-target file; Phase 4 "Lightweight Verification" → "Verify, QC & Present"; "QC Rationale" (which argued full QC was omitted) rewritten to "QC Policy"; inline semantic self-review demoted to the qc-unavailable degradation fallback. Rationale: a continuation prompt is a synthesized, directly-actionable cross-session artifact — a wrong success-criterion/constraint misdirects a context-blind next session; "short" ≠ "low stakes"; structured qc resists the execution-drift inline self-review suffers. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md pointers). L4 edit; verified `---qc --loop --sub`.
      0.1.0 (2026-03-29) -->
 
 # Session Continuation Prompt Generator
@@ -76,6 +78,8 @@ Generate a prompt using this structure:
 - Background: [1-2 sentence project context]
 
 ## Current State
+- State captured at [timestamp] — re-verify cheap facts (git status; Key Files
+  still exist / unchanged) before acting; live state wins over this snapshot
 - [completed work, ordered by importance]
 - [key decisions and their rationale]
 
@@ -83,7 +87,10 @@ Generate a prompt using this structure:
 [Precise task description using EARS-inspired patterns]
 - **Goal**: [Ubiquitous] "The next session shall [specific action]"
 - **Success criteria**: [Conditional] "If [condition], the task is complete"
-- **Constraints**: [Unwanted] "Shall NOT [action] / If [situation], stop and ask"
+- **Constraints**: [Unwanted] "Shall NOT [action] / If [situation], stop and
+  ask"; state what is explicitly out of scope
+- **Verify**: [the concrete check the next session runs to prove completion — a
+  command, render, test, or diff review — pasting its output as evidence]
 
 ## Key Files
 | File path | Role |
@@ -94,6 +101,11 @@ Generate a prompt using this structure:
 - [special considerations, known pitfalls, dependencies]
 ```
 
+**Reference, don't duplicate**: where content already lives in a durable
+artifact (project CLAUDE.md, plan/analysis docs, memory files, commits), point
+to it by path instead of restating it — the prompt stays lean and cannot go
+stale against its source.
+
 **EARS quality principles** (3 of 5 EARS patterns applicable to task prompts;
 Event-driven and State-driven patterns are omitted as session prompts are
 primarily goal-oriented):
@@ -102,6 +114,12 @@ primarily goal-oriented):
 - **Constraints** → Unwanted behavior: "If [situation], shall NOT [action]"
 - Eliminate vague language: "继续完善" → "在 methods section 第 3 段后添加
   sensitivity analysis 描述，包含 leave-one-out 和 MR-PRESSO 结果"
+- **Verification & evidence** (quality rule, not an EARS pattern): name a
+  check the next session can actually run (run / test / compare / verify), and
+  require its output in the completion report — evidence over assertion
+- Prefer outcome over steps ("add rate limiting and make sure existing tests
+  still pass" beats a click-path); include ordered steps only when order is
+  load-bearing
 
 ### Phase 3: Write the QC-target file
 
@@ -149,12 +167,12 @@ QC, so the user sees the QC-approved version.
    Skill(qc, "--loop \"<QC-target path>\"")
    ```
 
-   The Skill tool loads qc by name, bypassing the `---qc` sentinel trigger
+   The Skill tool loads qc by name, bypassing the `/qc` sentinel trigger
    (which is a user-message guard). Arguments are parsed by qc's Parameter
    Parsing rules.
 
    **Safety fallback**: if qc does not activate with the above invocation,
-   retry with `---qc` prepended to the args. If path parsing fails due to
+   retry with `/qc` prepended to the args. If path parsing fails due to
    nested quotes, qc's auto-detect mechanism will find the most recently
    written file (which is the QC-target) — this is acceptable.
 
@@ -176,7 +194,7 @@ prompt. A continuation prompt is an L2 cross-session meta-workflow artifact
 (the next session acts on it directly), so `--loop` (three consecutive
 self-review passes) plus the Phase 3 structural write-verification is the
 calibrated depth. For a particularly high-stakes prompt where you want an
-independent counterfactual, escalate manually to `---qc --loop --sub` (adds
+independent counterfactual, escalate manually to `/qc --loop --sub` (adds
 subagent isolation on top of the three passes).
 
 ## Degradation Paths
@@ -197,7 +215,7 @@ subagent isolation on top of the three passes).
 
 ## QC Policy
 
-The generated prompt is reviewed at **L2** (`---qc --loop`, three consecutive
+The generated prompt is reviewed at **L2** (`/qc --loop`, three consecutive
 self-review passes) via the qc skill in Phase 4 — the same treatment as
 `/handoff` output. Although a continuation prompt is short, it is a synthesized,
 directly-actionable cross-session artifact: a wrong success criterion or
@@ -207,5 +225,5 @@ self-review is prone to. (History: pre-v0.2.0, full QC was intentionally omitted
 on the rationale that the prompt was "short and forward-looking"; v0.2.0
 reclassifies it to L2 for parity with handoff — "short" does not mean "low
 stakes" for a cross-session instruction.) For a particularly high-stakes prompt,
-escalate manually to `---qc --loop --sub` (L4); to review without re-running
-generation, run `/rus` or `---qc` on the output file.
+escalate manually to `/qc --loop --sub` (L4); to review without re-running
+generation, run `/rus` or `/qc` on the output file.

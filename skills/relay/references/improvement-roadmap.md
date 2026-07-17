@@ -7,7 +7,7 @@
 
 ### #1 Review command + type-aware evaluator
 - **Maps to**: Phase 2 `review` (SKILL.md L96-98)
-- **What**: Implement `---relay review` command that dispatches reviewer agents per `config.json` `reviewers[]`
+- **What**: Implement `/relay review` command that dispatches reviewer agents per `config.json` `reviewers[]`
 - **Type-aware**: Code/Analysis types use automated evaluator loops (r-reviewer; verifier if added to config). Paper/Revision/Proposal types use single-pass advisory review with user final decision
 - **evaluation_dimensions weights** (e.g., methods_compliance: 0.35) serve as attention allocation guides for reviewers, not quantitative scoring
 - **Prerequisite**: Add `verifier` to analysis.json and code.json `reviewers[]` arrays (currently absent from all 5 presets)
@@ -20,7 +20,7 @@
 
 ### #5 Reopen command
 - **Maps to**: New command
-- **What**: `---relay reopen <task-id>`: transition `done` → `in_progress`, log reason in log.md. Simple state transition for state machine completeness
+- **What**: `/relay reopen <task-id>`: transition `done` → `in_progress`, log reason in log.md. Simple state transition for state machine completeness
 
 ### #8 QC/reviewer agents integration
 - **Maps to**: Phase 2 `review` implementation detail
@@ -51,7 +51,7 @@
 
 ### #6 Switch command for blocked UX
 - **Maps to**: New command
-- **What**: `---relay switch` shortcut: block current `in_progress` task → auto-select next `pending` task. Optimizes blocked workflow without introducing concurrent slots (single `in_progress` limit preserved). Complements SKILL.md work step 0 `blocked` option
+- **What**: `/relay switch` shortcut: block current `in_progress` task → auto-select next `pending` task. Optimizes blocked workflow without introducing concurrent slots (single `in_progress` limit preserved). Complements SKILL.md work step 0 `blocked` option
 
 ### #9 Git light-touch integration
 - **Maps to**: Phase 1 enhancement

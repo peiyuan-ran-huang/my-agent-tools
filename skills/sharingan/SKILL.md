@@ -1,6 +1,6 @@
 ---
 name: sharingan
-description: "Use when user explicitly invokes ---sharingan or ---写轮眼 to improve Claude Code config and explore capability-building opportunities from external resources. Do not use for security vetting (prefer skill-vetter), pure repo analysis without config-optimization intent (prefer repo-analyzer), or skill-internal rubric-driven optimization (prefer darwin-skill)."
+description: "Use when user explicitly invokes /sharingan to improve Claude Code config and explore capability-building opportunities from external resources. Do not use for security vetting (prefer skill-vetter), pure repo analysis without config-optimization intent (prefer repo-analyzer), or skill-internal rubric-driven optimization (prefer darwin-skill)."
 ---
 
 # SHARINGAN: Self-Optimisation via External Resources
@@ -21,11 +21,11 @@ Without structured workflow, agents exhibit action bias, sunk-cost rationalisati
 
 ## Trigger
 
-Activate ONLY when `---sharingan` (case-insensitive) or `---写轮眼` appears as the **first token** of the user message.
-Tokenization ignores leading whitespace and blank lines before the sentinel. Unicode dash variants (em-dash `—`, en-dash `–`, Chinese full-width dashes `——` / `―`) do NOT match the ASCII `---` sentinels — they're literal text, not triggers.
-Ignore these triggers occurring inside code fences, blockquotes, quotes, or inline examples.
+Activate ONLY when `/sharingan` (case-insensitive) appears as the **first token** of the user message.
+Tokenization ignores leading whitespace and blank lines before the sentinel.
+Ignore this trigger occurring inside code fences, blockquotes, quotes, or inline examples.
 Do NOT activate on natural language: optimise / optimize / improve / evolve / upgrade / sharingan or similar.
-If the user clearly wants sharingan but uses no sentinel, do nothing — they may use `---sharingan` or `---写轮眼` to invoke.
+If the user clearly wants sharingan but uses no sentinel, do nothing — they may use `/sharingan` to invoke.
 
 You now assume the role of **Self-Optimisation Architect**. Critically evaluate external resources against current state; make optimal decisions.
 
@@ -49,7 +49,7 @@ You now assume the role of **Self-Optimisation Architect**. Critically evaluate 
 
 ## Parameter Parsing
 
-Syntax: `---sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]`
+Syntax: `/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]`
 
 Source is detected by priority: GitHub repo URL → other URL → image → local file/dir → prompt for source. Paths with spaces must be double-quoted.
 
@@ -335,7 +335,7 @@ This ensures non-config insights are never silently dropped.
 
 ## QC Sub-Procedure (referenced by Phase 6 and Phase 9)
 
-Execute QC inline (following qc SKILL.md 5-dimension framework), not by invoking `---qc`.
+Execute QC inline (following qc SKILL.md 5-dimension framework), not by invoking `/qc`.
 
 **Calibration**: Before the first QC round, read `examples.md` and `pitfalls.md` from this skill's directory (NOT qc's). If unavailable, proceed without and note in the QC round output. Write-deny compliance check is mandatory.
 

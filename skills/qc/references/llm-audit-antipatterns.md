@@ -1,9 +1,9 @@
 # LLM-Facing Skill/Prompt Audit Anti-Patterns
 
 > **Portable distillation — bundled with qc skill (ship-ready, cross-machine portable).**
-> Snapshot from user-private memory ref `ref_llm_audit_antipatterns.md` at 2026-04-30. The memory copy may accumulate additional audit notes over time; **this bundled copy is the canonical reference for qc skill operations** (e.g., `---qc --loop --sub` consulting Skill/Prompt target overlay). Two-source separation is by design: memory = user-private append-only audit log, qc/references = portable snapshot for ship/share. Re-snapshot when the memory file's substantive content drifts.
+> Snapshot from user-private memory ref `ref_llm_audit_antipatterns.md` at 2026-04-30. The memory copy may accumulate additional audit notes over time; **this bundled copy is the canonical reference for qc skill operations** (e.g., `/qc --loop --sub` consulting Skill/Prompt target overlay). Two-source separation is by design: memory = user-private append-only audit log, qc/references = portable snapshot for ship/share. Re-snapshot when the memory file's substantive content drifts.
 
-> **Use when**: auditing any skill/prompt/agent designed for LLM consumption, running `---qc --loop --sub` on skill quality, stress-testing skill design before release, or filling rubric gaps when other audit skills omit a failure mode.
+> **Use when**: auditing any skill/prompt/agent designed for LLM consumption, running `/qc --loop --sub` on skill quality, stress-testing skill design before release, or filling rubric gaps when other audit skills omit a failure mode.
 >
 > **Sources**: Section A/B distilled from `~/.claude/skills/skill-craft/references/quality-standards.md` (2026-04-19 snapshot); Section C codifies LLM-as-auditor-specific failure modes learned from the 2026-04-19 qc v1.6.0 `---qc --loop --sub` audit.
 
@@ -188,7 +188,7 @@ This file uses **content anchors** (markdown `§ heading` form) as the primary c
 
 Complementary references in the user's `~/.claude/` ecosystem:
 
-- `ref_verification_depth_ladder.md` — L0-L4 QC depth calibration (governs **WHEN** `---qc --loop --sub` fires on a target; this ref governs **WHAT** to check when it does)
+- `ref_verification_depth_ladder.md` — L0-L4 QC depth calibration (governs **WHEN** `/qc --loop --sub` fires on a target; this ref governs **WHAT** to check when it does)
 - `ref_skill_evaluation_gold_standard.md` — 7-dimension quantitative skill scoring framework (complementary at quantitative layer; this ref provides qualitative failure-mode catalog)
 - `rules/skill-evaluation-routing.md` §3-§5 — routing disambiguation when multiple skill-audit tools could apply (skill-vetter / skill-craft / skill-reviewer / darwin-skill / skill-creator)
 - `~/.claude/skills/qc/pitfalls.md` — concrete fail-case entries at skill-specific operational layer (complementary to this ref's cross-skill conceptual taxonomy; e.g., #40 canonical-site cascade, #48 count aggregation, #50/#52 subagent format issues surface here at meta-level as Meta-3)
@@ -199,7 +199,7 @@ Complementary references in the user's `~/.claude/` ecosystem:
 
 - Auditing any LLM-facing skill/prompt/agent (primary)
 - Stress-testing skill design before release
-- Running `---qc --loop --sub` on skill/prompt quality
+- Running `/qc --loop --sub` on skill/prompt quality
 - Evaluating whether target skill has all 3 completeness principles before production
 - Identifying which anti-patterns a skill is most vulnerable to (via defense/vulnerability indicator grep)
 - Filling rubric gaps when other audit frameworks (darwin-skill rubric / skill-reviewer compliance checklist) omit a failure mode

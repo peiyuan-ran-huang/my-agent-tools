@@ -115,7 +115,7 @@ Produce a ranked list of concrete, actionable recommendations, each with:
 - **Impact**: low / medium / high
 - **Reversibility**: easy / medium / hard
 
-Rank primarily by impact/effort, then prefer easier-to-reverse moves at the top of the list (cheap probes go first; irreversible bets go last). Then cross-reference `~/.claude/projects/<YOUR_CLAUDE_PROJECT_SLUG>/memory/ref_verification_depth_ladder.md` and recommend the appropriate L-level verification command for whichever recommendation the user accepts (common mappings: L1 → `---qc --loop 2` / L2 → `---qc --loop` / L3 → `---qc --loop 2 --sub` / L4 → `---qc --loop --sub`). When recommendations span multiple L-levels (e.g., a cheap probe at L1 alongside a near-final pivot at L3), emit per-recommendation mappings — one line per accepted recommendation in the report — rather than a single overall L-level. The user must see exactly which command applies to each accepted recommendation.
+Rank primarily by impact/effort, then prefer easier-to-reverse moves at the top of the list (cheap probes go first; irreversible bets go last). Then cross-reference `~/.claude/projects/<YOUR_CLAUDE_PROJECT_SLUG>/memory/ref_verification_depth_ladder.md` and recommend the appropriate L-level verification command for whichever recommendation the user accepts (common mappings: L1 → `/qc --loop 2` / L2 → `/qc --loop` / L3 → `/qc --loop 2 --sub` / L4 → `/qc --loop --sub`). When recommendations span multiple L-levels (e.g., a cheap probe at L1 alongside a near-final pivot at L3), emit per-recommendation mappings — one line per accepted recommendation in the report — rather than a single overall L-level. The user must see exactly which command applies to each accepted recommendation.
 
 ## --deep mode (multi-turn Q&A)
 
@@ -149,7 +149,7 @@ Phase 8: a "主持人" (moderator) persona synthesises the three roles' findings
 
 ## Output
 
-Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box **follows the session language** (English session → English box; Chinese → Chinese box; mixed → majority — mirror whatever language the user is working in); the analysis below likewise mirrors the user's current conversation language (per CLAUDE.md § Language). Box labels and section headings in the analysis adapt accordingly — the template below shows them in Chinese to match a Chinese-language session; in English sessions, render the box labels in English (🔴 Decision Brief / 📍 Context / 🎚️ Level / ⚖️ Core trade-off / 🎯 Options / 💡 Recommendation / ❓ Decision needed) and headings as `### Phase 3: Goal restatement (first principles)`, etc.
+Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box is **always Chinese** (per Decision Brief rule); the analysis below mirrors the user's current conversation language (per CLAUDE.md § Language). Section headings in the analysis adapt accordingly — the template below shows them in Chinese to match a Chinese-language session; in English sessions, render as `### Phase 3: Goal restatement (first principles)`, etc.
 
 ```
 **🔴 决策简报** ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -212,7 +212,7 @@ Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box **follo
 - 接受建议 N → `[推荐命令]` (L?)
 ```
 
-> **Internal design note** (not part of runtime output): default mode collapses Phase 1 + 2 into a single section because each runs internally without a user-facing artefact; `--deep` mode also keeps them merged. The Decision Brief box is mandatory and never abbreviated. Section content and the Brief box both adapt to the user's conversation language (see § Output above).
+> **Internal design note** (not part of runtime output): default mode collapses Phase 1 + 2 into a single section because each runs internally without a user-facing artefact; `--deep` mode also keeps them merged. The Decision Brief box is mandatory and never abbreviated. Section content adapts to the user's conversation language; only the Brief box is locked to Chinese.
 
 When `.relay/` exists in the working directory **and `relay` is among the currently available skills** (skip the prompt if `.relay/` is an orphan from an uninstalled `relay` — "Channel B note" is relay-specific terminology and is meaningless without the skill), append this final line to the analysis (in the user's conversation language). In `--deep` and `--deep --multi` modes, this prompt appears only at the end of the final Phase 8 output turn — never after the earlier Phase 3 / 4 / 5 / 7 confirmation pauses, since those mid-review turns have no "conclusion" to log yet:
 
@@ -222,22 +222,22 @@ When `.relay/` exists in the working directory **and `relay` is among the curren
 
 | Decision point | Default | Override |
 |---|---|---|
-| Output language | Brief box and analysis both mirror the user's current conversation language (per CLAUDE.md § Language; English session → English box). | User explicitly asks for all-Chinese / all-English |
+| Output language | Brief box: forced Chinese (per CLAUDE.md § Workflow Decision Brief). Analysis below: mirror user's current conversation language (per CLAUDE.md § Language). | User explicitly asks for all-Chinese / all-English |
 | Relay integration | Opt-in (final y/n prompt only when `.relay/` directory exists AND `relay` skill is available — see § Output above for the orphan-skip rationale) | User asks for auto-write |
 | Proactive activation | None — pure manual trigger; no `rules/meta-think-activation.md` | If usage frequency justifies it later, add a rule |
 | Auto-context detection | Conversation history + Read of CLAUDE.md / `.relay/` directory contents / plan files + Bash git status / diff / log | User passes a positional topic hint → narrow auto-detect to the hint's scope |
 | Empty-context fallback | If ALL four auto-context signal classes are empty (no substantive conversation, no `.relay/`, no CLAUDE.md or plan file, no git changes), output: `meta-think 需要项目语境；请用 /meta-think "<项目/任务一句话描述>" 显式提供。` Do NOT fabricate a review. | n/a |
 | Thin-context handling | If all four signal classes are present and substantive, no thin-context note is added — proceed without annotation. If signal availability is mixed — either SOME signal classes are empty while others are present, OR available classes are thin (e.g., git log has commits but conversation has few substantive turns; or in non-git workspaces where signal class 4 is empty by definition) — proceed with the available signal set but add a single explicit note in the Phase 1-2 section identifying which signals were used and which were absent or thin (e.g., `Phase 1 信号：仅 git log（无 .relay/、无近期对话、无 plan 文件）— 分析主要基于 commit trajectory，建议置信度相应降低`). In `--deep` mode where Phase 1-2 is internal and has no user-facing surface, surface the thin-context note at the start of the first user-facing phase (Phase 3 confirmation) instead. Do NOT escalate to empty-context fallback unless ALL four signal classes are fully empty. | n/a |
-| Verification depth | Recommend L-level in the report; do NOT auto-invoke qc skill — only output the `---qc ...` sentinel as text | n/a |
+| Verification depth | Recommend L-level in the report; do NOT auto-invoke qc skill — only output the `/qc ...` sentinel as text | n/a |
 
 ## Downstream skills (suggest, don't auto-trigger)
 
 If the meta-review surfaces a need for a downstream tool, mention it in the recommendations but do **not** auto-invoke. All three are skills (not slash commands), so trigger conventions differ:
 
 - `grill-me` (Skill tool) — when requirements look unclear and need stress-testing before any next step
-- `relay` (sentinel `---relay <command>`) — when the project is becoming long-running and needs cross-session state persistence
-- `qc` (sentinel `---qc ...`) — once the user accepts a recommendation and wants the change verified at the matching L-level
+- `relay` (sentinel `/relay <command>`) — when the project is becoming long-running and needs cross-session state persistence
+- `qc` (sentinel `/qc ...`) — once the user accepts a recommendation and wants the change verified at the matching L-level
 
 ## Escalation
 
-For decisions that warrant truly-isolated review (the meta-review itself becomes a major decision, or `--multi` divergence is high), escalate to `---qc --loop --sub` on the recommendation set itself — that gives a fresh subagent counterfactual on top of the already-synthesised meta-review. Do NOT chain `/meta-think` on its own output (no useful new signal in the same context).
+For decisions that warrant truly-isolated review (the meta-review itself becomes a major decision, or `--multi` divergence is high), escalate to `/qc --loop --sub` on the recommendation set itself — that gives a fresh subagent counterfactual on top of the already-synthesised meta-review. Do NOT chain `/meta-think` on its own output (no useful new signal in the same context).

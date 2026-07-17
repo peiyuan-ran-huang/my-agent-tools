@@ -1,15 +1,15 @@
 ---
 name: relay
-description: "Cross-session project state management for multi-session academic projects. Invoke with ---relay followed by a command (init, status, work, done, log) to track tasks, contracts, and decisions across sessions via file-based state (.relay/ directory). Supports paper, revision, analysis, proposal, and code project types with config-driven domain adaptation."
+description: "Cross-session project state management for multi-session academic projects. Invoke with /relay followed by a command (init, status, work, done, log) to track tasks, contracts, and decisions across sessions via file-based state (.relay/ directory). Supports paper, revision, analysis, proposal, and code project types with config-driven domain adaptation."
 ---
 
 # Relay: Cross-Session Project State Manager
 
 ## Trigger
 
-Activate ONLY when `---relay` (case-insensitive) appears as the **first token** of the user message.
-Tokenization ignores leading whitespace and blank lines before the sentinel. Unicode dash variants (em-dash `—`, en-dash `–`, Chinese full-width dashes `——` / `―`) do NOT match the ASCII `---` sentinel — they're literal text, not triggers.
-Ignore `---relay` inside code fences, blockquotes, or examples.
+Activate ONLY when `/relay` (case-insensitive) appears as the **first token** of the user message.
+Tokenization ignores leading whitespace and blank lines before the sentinel.
+Ignore `/relay` inside code fences, blockquotes, or examples.
 Do NOT activate on natural language: relay / track / project / status or similar.
 
 ## Language
@@ -27,9 +27,9 @@ All user-facing display strings in this file (drift warnings, verification-failu
 
 ## Commands
 
-`---relay <command> [args]`
+`/relay <command> [args]`
 
-Parse first token after `---relay` as the command. Unrecognized command -> show available commands.
+Parse first token after `/relay` as the command. Unrecognized command -> show available commands.
 
 ---
 
@@ -46,7 +46,7 @@ Initialize a relay project. If `project-root` is omitted, use cwd. Paths with sp
 **Fresh init:**
 1. Create `.relay/` directory
 2. Copy preset config: if `--type custom`, create skeleton `config.json` with empty fields and prompt user to fill in `reviewers`, `evaluation_dimensions`, `defense_lines`, `task_structure`; otherwise read `configs/<type>.json` from this skill directory -> write `.relay/config.json`. For custom: show recognized defense line names from `references/defense-checks.md` so user knows which names will be actionable at `done` time (unrecognized names are reported and skipped)
-3. Read config's `task_structure` field -> generate initial task list via dialog with user -> user confirms -> write `.relay/tasks.json` conforming to the tasks.json Schema section (including `schema_version: 1`). For custom type: ensure user has provided `task_structure` before generating tasks; if empty, ask user to describe the project's task breakdown first. **Read-back guard**: re-Read `tasks.json` and verify (a) `schema_version` field exists and equals `1`, (b) `tasks` array length ≥ 1. Verification failure (missing fields, JSON parse failure on re-read, or empty tasks array) -> abort the init command and report; user must re-run `---relay init` after manual cleanup. See § Mutation discipline.
+3. Read config's `task_structure` field -> generate initial task list via dialog with user -> user confirms -> write `.relay/tasks.json` conforming to the tasks.json Schema section (including `schema_version: 1`). For custom type: ensure user has provided `task_structure` before generating tasks; if empty, ask user to describe the project's task breakdown first. **Read-back guard**: re-Read `tasks.json` and verify (a) `schema_version` field exists and equals `1`, (b) `tasks` array length ≥ 1. Verification failure (missing fields, JSON parse failure on re-read, or empty tasks array) -> abort the init command and report; user must re-run `/relay init` after manual cleanup. See § Mutation discipline.
 4. Create empty `.relay/contract.md` and `.relay/log.md`
 5. If `.git/` exists at project root -> offer to append `.relay/` to `.gitignore`
 
@@ -79,8 +79,8 @@ Select and execute next task.
 1. Find highest-priority `pending` task (lower number = higher; ties by ID). No pending tasks found -> show progress summary, inform user all tasks are complete or blocked, suggest: add new tasks / unblock tasks / finalize project
 2. Generate `contract.md`: scope, acceptance criteria, expected outputs. Use config fields (`task_structure`, `evaluation_dimensions`, `defense_lines`) as generation context
 3. User confirms or modifies contract
-4. Set task to `in_progress` in `tasks.json` (Read -> parse -> modify -> Write). **Read-back guard**: re-Read tasks.json and verify the target task's `status` field equals `"in_progress"`. Failure (status mismatch OR JSON parse failure on re-read) -> abort the work command and report; the task remains in `pending`, user re-runs `---relay work` after manual diagnosis. See § Mutation discipline.
-5. Execute task. Relay provides task scope (what); orchestrator-protocol provides execution governance (how) if a plan is approved during execution. `---relay done` is user-triggered after execution completes.
+4. Set task to `in_progress` in `tasks.json` (Read -> parse -> modify -> Write). **Read-back guard**: re-Read tasks.json and verify the target task's `status` field equals `"in_progress"`. Failure (status mismatch OR JSON parse failure on re-read) -> abort the work command and report; the task remains in `pending`, user re-runs `/relay work` after manual diagnosis. See § Mutation discipline.
+5. Execute task. Relay provides task scope (what); orchestrator-protocol provides execution governance (how) if a plan is approved during execution. `/relay done` is user-triggered after execution completes.
 
 ---
 
@@ -90,7 +90,7 @@ Complete current task.
 
 1. Find `in_progress` task in `tasks.json`. None found -> inform user, abort
 2. Read `references/defense-checks.md` -> for each entry in `config.json` `defense_lines`, match against the check categories and act accordingly: **Simple Checks** -> run Grep/Read verification automatically; **Execution Checks** (including Complex fallbacks per defense-checks.md precedence rule) -> prompt user for confirmation (e.g., "Has the code been run successfully?"); **Complex Checks** (without Execution fallback) -> note as deferred to `review` command; **Unrecognized** -> report as unrecognized and skip. Report all results. If any checks FAIL: display advisory warning (list failed items + suggested fixes) and ask user **continue** (proceed to step 3) or **fix** (return to address issues before completing). If no FAIL items: proceed normally. Advisory is informational, not blocking — user always has override authority via **continue**
-3. Update task to `done` in `tasks.json` (Read -> parse -> modify in memory -> Write. JSON parse failure -> abort + report, never overwrite corrupted data). **Read-back guard: immediately after the Write, Read `tasks.json` again and verify the target task's `status` field equals `"done"`. Verification failure (status mismatch OR JSON parse failure on re-read) -> abort the entire `done` command (do NOT proceed to step 4 or step 5), and report: `tasks.json 写入验证失败：task [id] status 未更新为 done（或 JSON 重读解析失败）。请手动检查 .relay/tasks.json 后重试 ---relay done。` This guard prevents the silent Step-3 skip class of bugs where Step 4 succeeds while Step 3 was effectively no-op.**
+3. Update task to `done` in `tasks.json` (Read -> parse -> modify in memory -> Write. JSON parse failure -> abort + report, never overwrite corrupted data). **Read-back guard: immediately after the Write, Read `tasks.json` again and verify the target task's `status` field equals `"done"`. Verification failure (status mismatch OR JSON parse failure on re-read) -> abort the entire `done` command (do NOT proceed to step 4 or step 5), and report: `tasks.json 写入验证失败：task [id] status 未更新为 done（或 JSON 重读解析失败）。请手动检查 .relay/tasks.json 后重试 /relay done。` This guard prevents the silent Step-3 skip class of bugs where Step 4 succeeds while Step 3 was effectively no-op.**
 4. Append completion record to `log.md` via `printf '\n### <date> -- [<task-id>] completed: <summary>\n' >> <absolute-path>/.relay/log.md` (where `<summary>` = task title from `tasks.json`'s `title` field for this task ID)
 5. Show updated progress
 
@@ -115,7 +115,7 @@ Alias for `log`. Writes Channel B `{note}` entry. Use when "log" reads ambiguous
 
 ### backlog [message]
 
-Append a Channel B `{backlog}` entry — the canonical carrier for **post-completion residual items** that don't merit a new `tasks.json` task (e.g., follow-up cleanup discovered after `done`, deferred items from a closed phase, ad-hoc TODOs).
+Append a Channel B `{backlog}` entry — the canonical承载体 for **post-completion residual items** that don't merit a new `tasks.json` task (e.g., follow-up cleanup discovered after `done`, deferred items from a closed phase, ad-hoc TODOs).
 
 - Format: `### <date> -- {backlog} <summary>\n<details>\n`
 - Same append mechanics as `log` (absolute path printf, archive at 500L)
@@ -144,7 +144,7 @@ Re-activate a `done` task. Use when post-completion review surfaces work that le
 
 1. Read `tasks.json`. If `<task-id>` not found OR status != `done` -> abort with explanation
 2. If any other task is currently `in_progress` -> abort + suggest completing that one first (single-in_progress invariant, see § Hard Limits)
-3. Set target task status `done` -> `in_progress` (Read -> parse -> modify -> Write). **Read-back guard**: re-Read tasks.json, verify target task `status == "in_progress"`; failure (status mismatch OR JSON parse failure on re-read) -> abort the reopen command and report; the task remains `done` (or is in unknown state if the Write itself errored), user manually inspects `.relay/tasks.json` and re-runs `---relay reopen <task-id>` after diagnosis. See § Mutation discipline.
+3. Set target task status `done` -> `in_progress` (Read -> parse -> modify -> Write). **Read-back guard**: re-Read tasks.json, verify target task `status == "in_progress"`; failure (status mismatch OR JSON parse failure on re-read) -> abort the reopen command and report; the task remains `done` (or is in unknown state if the Write itself errored), user manually inspects `.relay/tasks.json` and re-runs `/relay reopen <task-id>` after diagnosis. See § Mutation discipline.
 4. Restore contract: copy the most recent file in `.relay/contract_history/contract-<task-id>-*.md` (lexicographic max — timestamp-sortable) back to `.relay/contract.md`. If no history exists (task never amended), inform user that contract.md retains whatever the user/skill last left there; the user may regenerate via `work`-style dialog manually
 5. Append Channel A entry: `printf '\n### <date> -- [<task-id>] reopened: <optional reason>\n' >> <abs>/.relay/log.md`
 6. Show updated progress (target task back in_progress, prior `completed:` Channel A entry remains as historical record — drift detection will see both `completed:` and `reopened:` for the same ID and merge them into a single ID in `S_log`; this is expected. Authoritative status lives in `tasks.json`, not in log.md verb sequence — the algorithm only checks ID set membership, not entry ordering.)
@@ -252,9 +252,9 @@ Why command-level abort and not auto-retry: silent partial writes are diagnostic
 
 ## Project Location
 
-Default: assume cwd = project root (VSCode/Claude Code default). Check `.relay/config.json` via Read/Glob. Not found -> prompt `---relay init`.
+Default: assume cwd = project root (VSCode/Claude Code default). Check `.relay/config.json` via Read/Glob. Not found -> prompt `/relay init`.
 
-**Home-directory redirect**: when cwd is **exactly** the user's home directory (on this system: `<your-home>\`), resolve `.relay/` to `~/.claude/.relay/` for all commands (init/status/work/done/log). Rationale: home is not a project; the user's personal meta-project state lives under `~/.claude/` to avoid polluting `$HOME`. Detection: normalize cwd (trim trailing slash, Windows `\` -> `/`) and compare against either `<your-home>` (Claude Code env-var form) OR `<your-home>` (Git Bash POSIX form) — match either exactly, case-insensitive per Windows path semantics. Primary path is the Claude Code environment's Windows form; POSIX form is a fallback for cases where cwd is derived from `Bash pwd`. Descendant paths (e.g., `<your-home>/Desktop/...`) do NOT trigger the redirect — they follow default cwd-based behavior (no `.relay/` -> prompt `---relay init`, never silent-fallback). When the redirect applies, every `.relay/...` path reference in this SKILL.md (`config.json` / `tasks.json` / `log.md` / `contract.md` / `archive/`) resolves under `~/.claude/.relay/`; `log.md` append uses absolute path `<your-home>/.claude/.relay/log.md`.
+**Home-directory redirect**: when cwd is **exactly** the user's home directory (on this system: `<your-home>\`), resolve `.relay/` to `~/.claude/.relay/` for all commands (init/status/work/done/log). Rationale: home is not a project; the user's personal meta-project state lives under `~/.claude/` to avoid polluting `$HOME`. Detection: normalize cwd (trim trailing slash, Windows `\` -> `/`) and compare against either `<your-home>` (Claude Code env-var form) OR `<your-home>` (Git Bash POSIX form) — match either exactly, case-insensitive per Windows path semantics. Primary path is the Claude Code environment's Windows form; POSIX form is a fallback for cases where cwd is derived from `Bash pwd`. Descendant paths (e.g., `<your-home>/Desktop/...`) do NOT trigger the redirect — they follow default cwd-based behavior (no `.relay/` -> prompt `/relay init`, never silent-fallback). When the redirect applies, every `.relay/...` path reference in this SKILL.md (`config.json` / `tasks.json` / `log.md` / `contract.md` / `archive/`) resolves under `~/.claude/.relay/`; `log.md` append uses absolute path `<your-home>/.claude/.relay/log.md`.
 
 ## Degradation
 
@@ -262,7 +262,7 @@ Default: assume cwd = project root (VSCode/Claude Code default). Check `.relay/c
 - **JSON corruption**: abort + report. User restores from archive or manual fix.
 - **log.md overflow**: archive old content, continue fresh.
 - **Core tools unavailable** (Read/Write/Bash denied or failing): skill cannot function; inform user and abort.
-- **Home-directory redirect detection mismatch**: if cwd appears home-like but doesn't match either canonical form exactly (e.g., unusual mount like `//wsl$/...`, WSL-side path variant, or symlinked home), redirect does NOT fire and skill falls back to default cwd-based behavior. If cwd ends with `/<your-username>` or `/<your-username>/` (suggesting a home-directory variant) but comparison fails, warn the user explicitly before proceeding with `---relay init` at cwd — user may want to rerun from the canonical `<your-home>\` instead of creating misplaced state.
+- **Home-directory redirect detection mismatch**: if cwd appears home-like but doesn't match either canonical form exactly (e.g., unusual mount like `//wsl$/...`, WSL-side path variant, or symlinked home), redirect does NOT fire and skill falls back to default cwd-based behavior. If cwd ends with `/<your-username>` or `/<your-username>/` (suggesting a home-directory variant) but comparison fails, warn the user explicitly before proceeding with `/relay init` at cwd — user may want to rerun from the canonical `<your-home>\` instead of creating misplaced state.
 
 ## Principles
 

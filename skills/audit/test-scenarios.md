@@ -26,7 +26,7 @@ The configuration check script returns `STATUS: OK`.
 ### Input
 
 ```text
----audit paper manuscript.md
+/audit paper manuscript.md
 ```
 
 ### Preconditions
@@ -60,7 +60,7 @@ The configuration check script returns `STATUS: OK`.
 
 ## T1b. Trigger Boundary
 
-Tests explicit `---audit` (case-insensitive) activates; natural-language does not. **Owner**: `SKILL.md` entry-parsing. **Invariant**: activation is explicit-trigger only.
+Tests explicit `/audit` (case-insensitive) activates; natural-language does not. **Owner**: `SKILL.md` entry-parsing. **Invariant**: activation is explicit-trigger only.
 
 ## T2. Config Mismatch
 
@@ -68,7 +68,7 @@ Tests `STATUS: MISMATCH` produces detect-and-guide notice (fixed title/table/cac
 
 ## T2b. No Target Stop
 
-Tests `---audit` with no identifiable target stops and prompts user. **Owner**: `SKILL.md` Phase 0 target-identification. **Invariant**: "no identifiable target" is a stop-and-prompt boundary.
+Tests `/audit` with no identifiable target stops and prompts user. **Owner**: `SKILL.md` Phase 0 target-identification. **Invariant**: "no identifiable target" is a stop-and-prompt boundary.
 
 ## T2c. Config Check Script Error Or Anomalous Output
 
@@ -76,7 +76,7 @@ Tests script-error/anomalous-output/incompatible-Windows-bash fallback: non-zero
 
 ## T2d. No-Argument Recent Deliverable Auto-Target
 
-Tests `---audit` without arguments auto-targets most recent substantive deliverable (materialising to `audit_object_temp.md` if needed). **Owner**: `SKILL.md` Phase 0 target-identification. **Invariant**: no-argument positive path distinct from no-target stop path.
+Tests `/audit` without arguments auto-targets most recent substantive deliverable (materialising to `audit_object_temp.md` if needed). **Owner**: `SKILL.md` Phase 0 target-identification. **Invariant**: no-argument positive path distinct from no-target stop path.
 
 ## T2e. Phase 0 Output Path Planning
 

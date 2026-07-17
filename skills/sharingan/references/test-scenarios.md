@@ -175,7 +175,7 @@
 
 ## S-17: LE-4 ai-dev-idea-todo.md Not Found → Display-Only Fallback
 
-- **输入**: 在不含 `ai-dev-idea-todo.md` 的目录下运行 `---sharingan <source> --explore`，且 LE-1 产出至少 1 个 Build Now opportunity
+- **输入**: 在不含 `ai-dev-idea-todo.md` 的目录下运行 `/sharingan <source> --explore`，且 LE-1 产出至少 1 个 Build Now opportunity
 - **预期行为**: LE-4 Integration 检测到 todo 文件不存在 → proposals 正常输出但仅展示（不写入）→ 输出含 `[LE-4: todo file not found — proposals displayed only]` 标记 → 不自动创建 `ai-dev-idea-todo.md`
 - **验证**: 确认 (a) proposals 内容完整呈现（Title / Type / Feasibility 等字段齐全），(b) 输出含 `[LE-4: todo file not found — proposals displayed only]` 标记，(c) 运行后目录中无新建 `ai-dev-idea-todo.md` 文件
 - **测试模式**: `--dry-run --explore`（在临时目录或非项目目录执行）
