@@ -2,21 +2,8 @@
 description: "Enhanced Decision Brief — detect explicit or implicit decision-points, self-review with /rus-style multi-pass (default 3, configurable via --N), and translate to plain language; outputs a Brief the user can decide on painlessly"
 allowed-tools: ""
 ---
-<!-- version: 0.1.7 (2026-06-01) — TODO cleanup + /explain inline-drift reconciliation (user /brief --5 → /days A). (1) Removed stale TODO #1 (drift-management for inline-replicated /rus + /explain): its v0.2.0 candidate mitigation — an audit-cross-file.py dimension comparing the version-pinned anchor here vs upstream — ALREADY SHIPPED as Dim 10 (`dim_brief_inline_drift`, implemented 2026-05-08), so the marker was a resolved orphan. (2) Reconciled /explain inline drift: canonical /explain.md advanced v1.0.0 → v1.0.1 (2026-06-01); ported its 2 additions into Phase 4 — a §Post-rewrite fidelity-check item "No silent error correction" (operationalizes the existing §Core-principle rule) + a §Style-rules bullet on keeping code/commands verbatim with adjacent gloss — and bumped the inline pin /explain.md@v1.0.0 → @v1.0.1 (content-honest, not number-only). (3) Repointed the 2 orphaned "see top-of-file TODO marker" references (Phase 3 /rus note + Phase 4 /explain note) to audit-cross-file.py Dim 10, the live mitigation. (4) /rus.md pin unchanged @v1.4.0 (verified no upstream drift). TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder) KEPT — intentional roadmap markers, real-world frequency data still pending. L4 edit; verified ---qc --loop --sub against on-disk file.
-
-version: 0.1.6 (2026-05-09) — surgical follow-up to v0.1.5 subagent counterfactual review (feature-dev:code-reviewer). Two issues folded in: (a) Q3b position swap (confidence 82, deferred in v0.1.5 for scope cascading) — §Phase 3 splice mechanism subsection moved from after §Negative-assertion scope-evidence check to immediately after §Three-dimension check, before §Factual-assertion hard-gate, mirroring its semantic role as the primary "what to do with findings" mechanism rather than a tail addendum after Correctness sub-checks; (b) below-threshold (A) L4 hard-override / splice timing orthogonality (confidence 78) — explicit note appended to §Phase 3 splice mechanism clarifying the two operate on orthogonal axes (pass count vs field content) and may co-emit annotations without interaction. v0.2.0 still reserved for TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder) pending real-world frequency data.
-
-version: 0.1.5 (2026-05-09) — Tests 4(1)/4(2)/5/6 fresh-session canonicalize Phase 3 splice mechanism. Three n≥3 / boundary-safety findings packaged: (a) "Phase 3 splice" named as canonical extension of v0.1.0's implicit "Phase 3 augments fields" right — observed across Tests 4(1)/4(2)/5 splicing into 🎯 (do-nothing option, mixed-strategy option), ❓ (necessity-question follow-up), and 🎚️ (escalation-path correction); two sub-mechanisms (新增内容 / 修正现有内容). (b) Detection-scoped boundary — splice does NOT fire on zero-decision context (Test 6 confirmed model emits Degradation row 1 string verbatim, no synthesis). (c) Layer B suppression caveat — splice-synthesized superior options can suppress letter-level divergence (Test 5: A/B/C → splice D → 3-pass converge on D); by-design but spec now explicitly notes substantive trade-offs should remain visible in ⚖️ 核心权衡. v0.2.0 still reserved for TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder).
-
-version: 0.1.4 (2026-05-09) — patch fixing emit-bias surfaced by 2026-05-09 fresh-session Test 3 (`/brief --1` on L1 cohort_summary vs cs_df fixture): §Output Template line 326's `/days` anchor still showed the bare placeholder `/days [选项字母]` form, while v0.1.3's Footer enumeration rule (≤3 options enumerate per-option) only existed in rule text below the template. LLMs continued rendering the bare form despite the rule being unambiguous, because the visual template anchor was the load-bearing default. v0.1.4 promotes the enumerated form to the template default; ≥4 options fall back to bare form via inline footer note. v0.2.0 still reserved for TODO #2 (-N out-of-range UX) + TODO #3 (审查摘要 conditional-emit reminder).
-
-version: 0.1.3 (2026-05-09) — patch canonicalizing 3 spec-improvement signals from 2026-05-09 fresh-session Test 2 (`/brief "data.table"` on Test 1 fixture): (a) Phase 4 §Graduated depth allows 🎚️等级 letter-range form (e.g., `L0–L2`) when options span ≥1 tier in stakes, with mandatory per-option mapping inline; (b) new Footer enumeration rule — for ≤3 options, replace bare `/days [letter]` with per-option enumerated entries `\`/days A\`（[8-字动作]）` (≥4 options keeps bare form); (c) Phase 2 §Phase-3 補入 annotation — when Phase 3 Completeness check adds new content not in original conversation, 原文映射 entry uses `← Phase 3 完整性审查补入（原文未列）` for trust calibration.
-
-version: 0.1.2 (2026-05-08) — same-day patch canonicalizing the candidate-list output format observed in 2026-05-08 Test 1 fresh-session run: lettered-prefix format (each on own line), explicit `-N → (letter)` reverse mapping bullets, ≥3 candidates append `/meta-think` project-level extension line.
-
-version: 0.1.1 (2026-05-08) — patch bump applying 3 hardening edits identified by /brief test-fixture desk-walk: (a) Phase 1 hint match algorithm anchored to case-insensitive substring; (b) Phase 4 Post-rewrite fidelity check adds first-use term gloss self-check (treats observed v0.1.0 LLM execution drift); (c) fixture file documents Test 1 multi-decision detection's dependence on Claude response shape. Plus audit-cross-file.py Dim 10 (/brief inline-drift vs canonical /rus + /explain).
-
-v0.1.0 (2026-05-08) — initial release; combines Decision Brief format + /rus --N self-review (inline-replicated) + /explain plain-language pass (inline-replicated). Three failure modes targeted: (1) implicit decision points, (2) execution drift, (3) Brief too cryptic. Choice C v0.1.0: TODO markers below; v1.0.0 promotion after 1-2 week real-world testing. -->
+<!-- version: 0.1.9 (2026-08-03) — header-comment externalization + /rus source-of-truth pin reconciliation; NO behavior change (no Phase, Detection stage, Argument row, or Output template touched). (1) The v0.1.8–v0.1.0 version-comment block (16 lines, 6138 chars — 16.2% of this file's pre-slim 37793, injected as live prompt text on every /brief invocation) moved VERBATIM to `plugin-details.md` § /brief 版本注释归档. The v0.2.0 roadmap-TODO block below is LIVE, deliberately NOT archived. (2) §Phase 3's source-of-truth pin for /rus.md moves from v1.4.0 to v1.4.1, content-honest rather than number-only: rus v1.4.1 de-literalized 3 QC-ladder references; the 2 this file replicates (§Phase 3 independence note, §Escalation isolated-review path) were already de-literalized here by v0.1.8 in that same 2026-07-23 batch, and the third (rus's N>5 upgrade pointer) has no counterpart here — nothing left to port, only the number lagged. This comment deliberately carries NO backticked pin token, so audit-cross-file.py Dim 10's BRIEF_PIN_RE still reads exactly one /rus pin (the Phase 3 one) and cannot see a contradictory second. Closes the standing Dim 10 drift finding. Precedent: qc SKILL.md v3.1.0 (2026-08-02), commands/auto-run.md v1.5.4 (2026-08-03). L4 edit. -->
+<!-- Older version history (v0.1.8 … v0.1.0): moved VERBATIM to `plugin-details.md` § /brief 版本注释归档 (2026-08-03). -->
 
 <!--
 TODO (v0.2.0): -N out-of-range UX (e.g., `/brief -10` when only 3 decision-points
@@ -157,7 +144,7 @@ The Draft uses the Decision Brief format from `~/.claude/CLAUDE.md` § Workflow,
 
 ### Phase 3 — Multi-pass self-review (inline-replicated from `/rus --N`)
 
-> **Source-of-truth note**: This phase inlines the `/rus.md@v1.4.0` protocol. If `/rus.md` is updated upstream, this section may drift — drift between this pin and the canonical file is detected by `audit-cross-file.py` Dim 10 (version-pin vs canonical comparison). Any divergence reported by users → `/rus.md` is canonical; reconcile here.
+> **Source-of-truth note**: This phase inlines the `/rus.md@v1.4.1` protocol. If `/rus.md` is updated upstream, this section may drift — drift between this pin and the canonical file is detected by `audit-cross-file.py` Dim 10 (version-pin vs canonical comparison). Any divergence reported by users → `/rus.md` is canonical; reconcile here.
 
 #### N selection
 
@@ -183,7 +170,7 @@ Each pass begins with this counterfactual self-deception prompt (internal, not o
 
 Each pass independently decides whether conditional triggers fire based on its own fresh read of the Brief — do not carry forward Pass (k-1)'s trigger-firing state into Pass k.
 
-**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`/qc --loop --sub`).
+**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (the ladder's current L4 `--sub` form, CLAUDE.md § Workflow).
 
 #### Angle rotation (always-on, single-pass input lens)
 
@@ -421,7 +408,7 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 - Want necessity audit of the recommended option → `/necess --3`
 - Want strategic re-frame of whether the decision itself is right → `/meta-think`
 - Want execution after deciding → `/days [字母]`
-- Want truly-isolated review (3-pass divergence persistent, or self-review bias is the dominant concern) → `/qc --loop --sub`
+- Want truly-isolated review (3-pass divergence persistent, or self-review bias is the dominant concern) → the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
 
 ## Version
 
