@@ -1,0 +1,81 @@
+# my-agent-tools
+
+[English](README.md) · **中文**
+
+供 AI agent（如 Claude Code）复用的工具集（skill 与 command），在多台设备间同步。
+
+## 目录结构
+
+```
+skills/
+  <skill-name>/
+    SKILL.md      ← skill 提示词模板（英文）
+
+commands/
+  work.md         ← 斜杠命令（/work）
+  handoff.md      ← 会话交接文档生成器（/handoff）
+  rus.md          ← 轻量自审 "r u sure?"（/rus）
+  prompt.md       ← 会话续接提示词（/prompt）
+  pre-compact.md  ← /compact 前的上下文备份（/pre-compact）
+  necess.md       ← 对 Claude 自身提案的 5 关必要性审查（/necess）
+  brief.md        ← 增强版决策简报生成器（/brief）
+  days.md         ← 执行我上一条推荐选项（/days）
+  explain.md      ← 大白话转译器（/explain）
+  meta-think.md   ← 抽身式战略元审查（/meta-think）
+  auto-run.md     ← 带安全边界的自主任务执行（/auto-run）
+  checkpoint.md   ← 手动 /compact 前的检查点（/checkpoint）
+```
+
+## 首次安装（新设备）
+
+```bash
+git clone https://github.com/peiyuan-ran-huang/my-agent-tools.git ~/my-agent-tools
+bash ~/my-agent-tools/sync.sh
+```
+
+## 更新（已有设备）
+
+```bash
+bash ~/my-agent-tools/sync.sh
+```
+
+## Skills
+
+每个 skill 都用显式的 `/name` 斜杠命令触发，自然语言的近义说法不会触发它们。
+
+| Skill | 触发方式 | 说明 |
+|-------|---------|------|
+| qc | `/qc [target] [criteria] [--loop [N]] [--sub] [--lite] [--sonnet\|--haiku\|--gpt]` | 五维 QC 审查（正确性／完整性／最优性／一致性／规范性）。支持循环模式、子 agent 反事实检查、精简模式，以及跨模型（GPT）验证。中英双语。 |
+| audit | `/audit [target] [--focus X] [--out path] [--lang zh/en] [--lite]` | 多轮深度审计，由并行子 agent 分三个阶段完成：规划 → 派发 → 汇总。支持指定关注领域、输出路径、语言覆盖和精简模式。中英双语。 |
+| sharingan | `/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]` | 借外部资源做自我优化。10 阶段流程，从 URL、代码仓库或本地文件里提炼洞见，再落到 Claude Code 配置上。双 EXIT POINT、内建 QC、安全预检。中英双语。 |
+| relay | `/relay <init / status / work / done / log>` | 面向多会话学术项目的跨会话状态管理器。以文件形式（`.relay/` 目录）记录任务、约定和决策，跨会话延续。支持论文／返修／分析／申请书／代码五类项目，按配置做领域适配。 |
+| know-unknowns | `/know-unknowns [target] [--<coverage%>] [--focus "<topic>"] [--save] [--verify]` | 针对你指定的工作产物做测验式盲点诊断，找出你不知道自己不知道的部分，逐条讲清楚，顺带标出产物里可疑的地方（它是 QC 的辅助，不能替代 QC）。通过用户确认的 Evolution 协议，逐步养出一份本地的易错点校准文件。核心为英文，测验正文跟随会话语言。 |
+
+## Commands
+
+更轻的单文件工具，和上面的 skill 互补。
+
+| 工具 | 触发方式 | 说明 |
+|------|---------|------|
+| work | `/work [--mem] [directive]` | 会话小结（已完成、待处理、剩余事项，带编号），并把这份列表快照到磁盘，供压缩之后恢复；带自由文本参数时，小结之后按该指令执行，`--mem` 再加一层深度恢复（v2.0.0） |
+| handoff | `/handoff [path]` | 四阶段会话交接文档生成器，带 QC 审查 |
+| rus | `/rus [--N]` | 对上一条回复做批判性自审（“r u sure?”）——换角度 + 三维检查 + 可选的 N 轮反事实汇总（v1.4.0） |
+| prompt | `/prompt [desc] [--file [path]]` | 会话续接提示词生成器（v0.3.0） |
+| necess | `/necess [--N]` | 对 Claude 自身提案的 5 关必要性审查——防的是行动偏误和钻牛角尖，可选 N 轮反事实（v1.1.0） |
+| pre-compact | `/pre-compact [topic hint]` | 压缩前的上下文备份——在 `/compact` 之前把只存在于上下文里的关键内容提取出来，免得丢掉（v0.2.4） |
+| brief | `/brief [target] [--N]` | 增强版决策简报生成器——识别显性和隐性的决策点，用 `/rus` 式多轮自审（默认 3 轮，可用 `--N` 指定），再转成大白话；输出一份不必读完整分析也能据以行动的简报（v0.1.9） |
+| days | `/days ["" \| A \| 1 \| caveat]` | “照你说的做”快捷方式——确认并执行上一份决策简报里的推荐选项（不带参数）、指定的选项（字母或数字），或带一句附加说明的推荐选项（自由文本）。它不是绕过 QC 深度的后门（v0.1.0） |
+| explain | `/explain [target]` | 把技术性输出重讲一遍——数字、路径、术语一个不改，只把行话换成类比；不新增论断，不改变立场，也不做语言翻译（v1.0.1） |
+| meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.2） |
+| auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 完成时提醒，`--lite` 把完成判定交给更轻的模型（v1.5.4） |
+| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。只做只读捕获，手动 `/compact` 和后续续接交回给你（v1.2.0） |
+
+## 前提与已知特性
+
+这些工具都是在我自己设备的 harness 上开发的，平时也在这套环境里用。写的时候是按自包含来做的，但极少数情况下，某个工具可能引用了我发布时漏掉的配套文件。你要是碰上了，欢迎提 PR 或直接联系我，我补上。
+
+它们是为一位中英双语的 Claude Code 重度用户写的。开箱即用，但有几个功能依赖作者个人的配置约定；没有这些约定时，它们会优雅降级：
+
+- **验证深度阶梯** — `/brief` 的 L4 自动升级引用的是作者个人 `~/.claude/CLAUDE.md` 里的工作流阶梯（会话启动时就已载入，不需要读盘），`/meta-think` 里逐条建议的 L 等级映射还额外引用了一个 `ref_verification_depth_ladder.md` 记忆文件。没有这两样，这些功能就不会触发。`/meta-think` 输出里的 `<YOUR_CLAUDE_PROJECT_SLUG>` 是你自己记忆目录的占位符，验证深度请自行判断。
+- **决策简报框的语言** — `/brief` 和 `/meta-think` 会按你的**会话语言**渲染决策简报*框*（英文会话出英文框，中文会话出中文框），和周围的分析保持一致。作者本地那份保留了“框永远用中文”的个人习惯，这份公开版则跟随会话语言，好让用英文工作的同事读起来自然。
+- **降级与兜底消息的语言** — 边缘情况下的降级提示和兜底消息，按各工具的 Language 规则跟随会话语言，英文会话就出英文。
