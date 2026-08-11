@@ -68,7 +68,7 @@ bash ~/my-agent-tools/sync.sh
 | explain | `/explain [target]` | 把技术性输出重讲一遍——数字、路径、术语一个不改，只把行话换成类比；不新增论断，不改变立场，也不做语言翻译（v1.0.1） |
 | meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.2） |
 | auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 完成时提醒，`--lite` 把完成判定交给更轻的模型（v1.5.4） |
-| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。只做只读捕获，手动 `/compact` 和后续续接交回给你（v1.2.0） |
+| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.5.1） |
 
 ## 前提与已知特性
 
@@ -77,5 +77,6 @@ bash ~/my-agent-tools/sync.sh
 它们是为一位中英双语的 Claude Code 重度用户写的。开箱即用，但有几个功能依赖作者个人的配置约定；没有这些约定时，它们会优雅降级：
 
 - **验证深度阶梯** — `/brief` 的 L4 自动升级引用的是作者个人 `~/.claude/CLAUDE.md` 里的工作流阶梯（会话启动时就已载入，不需要读盘），`/meta-think` 里逐条建议的 L 等级映射还额外引用了一个 `ref_verification_depth_ladder.md` 记忆文件。没有这两样，这些功能就不会触发。`/meta-think` 输出里的 `<YOUR_CLAUDE_PROJECT_SLUG>` 是你自己记忆目录的占位符，验证深度请自行判断。
+- **交接时的经验抽取自检** — `/checkpoint` 的最后一个阶段会跑一次 Tier-1 自检（「这次任务有没有产出可复用的东西？」），其定义在作者个人的 `rules/claudeception-activation.md` 里；自检为正时，会在你自己的 `~/.claude/skills/claudeception/memory/tentative/` 下记一条观察（属于 `claudeception` skill，本仓库未发布）。这次写入落在 `~/.claude/` 里，所以会弹一次权限确认，和清理旧笔记那步一样。没有那个 rule 文件，自检就没有定义，不会跑。有 rule 文件时，写入仍可能被拒绝或失败，命令会走它自己写明的兜底：把这条观察压缩进起草好的 `/compact` 参数里，等你续接后再记录。**这两种情况下，命令都会把 CHECKPOINT 块和起草的 `/compact` 再发一遍**，并把先前那一对标记为作废，好让兜底文字真的进到压缩之后的会话里——请复制**最后**那一对，不是第一对。两种情况下确实不受影响的，是状态捕获本身、溢出笔记及其保留期清理。
 - **决策简报框的语言** — `/brief` 和 `/meta-think` 会按你的**会话语言**渲染决策简报*框*（英文会话出英文框，中文会话出中文框），和周围的分析保持一致。作者本地那份保留了“框永远用中文”的个人习惯，这份公开版则跟随会话语言，好让用英文工作的同事读起来自然。
-- **降级与兜底消息的语言** — 边缘情况下的降级提示和兜底消息，按各工具的 Language 规则跟随会话语言，英文会话就出英文。
+- **降级与兜底消息的语言** — 工具自带 Language 规则的（`/brief`、`/explain`），边缘情况下的降级提示和兜底消息跟随会话语言，英文会话就出英文。没有 Language 规则的工具，则按写定的字面串输出：例如 `/checkpoint` 有意把 CHECKPOINT 块里 `USER ACTION` 行的措辞（`none — nothing is blocked on you`、`unknown — …`）固定为英文，因为命令要靠字面匹配这些串来判断该行是已确认还是未确认。
