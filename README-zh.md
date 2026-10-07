@@ -24,6 +24,7 @@ commands/
   meta-think.md   ← 抽身式战略元审查（/meta-think）
   auto-run.md     ← 带安全边界的自主任务执行（/auto-run）
   checkpoint.md   ← 手动 /compact 前的检查点（/checkpoint）
+  user-action.md  ← 列出所有在等你的事（/user-action）
 
 scripts/
   qc_sub_rotate.py ← qc --sub 工作目录轮转（安装到 ~/.claude/scripts/）
@@ -72,6 +73,7 @@ bash ~/my-agent-tools/sync.sh
 | meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.4） |
 | auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 完成时提醒，`--lite` 把完成判定交给更轻的模型（v1.5.18） |
 | checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.5.6） |
+| user-action | `/user-action [--blocking \| --later] [--list]` | 列出所有只能由你来处理的待办——要你拍板的决策、要你运行／获取／批准的事——分成 ⛔ BLOCKING（有东西在等你）和 🕒 LATER / DEFERRED 两档，连续编号，每项逐字引用它的出处。决策展开成 `/brief --5` 的简报框，行动给出「去哪／做什么／命令／完成后」配方，命令逐字引用、引不到就标为不可运行；扫不到的来源会明说，不当作零。`--list` 只给索引。只读：不写任何文件（v0.1.0） |
 
 ## 前提与已知特性
 
@@ -84,3 +86,4 @@ bash ~/my-agent-tools/sync.sh
 - **`/qc` 背后的辅助脚本** — 自 qc v3.7.0 起，每一轮 `--sub` 都用 `python ~/.claude/scripts/qc_sub_rotate.py <id>` 准备工作目录：旧目录不删除，而是移进一个保留 7 天的暂存区。这个脚本**已在本仓库发布**（`scripts/`），`sync.sh` 会把它装到 `~/.claude/scripts/`。已有副本且内容不同时不覆盖，所以要换用新版脚本，请先删掉已安装的副本再重跑 `sync.sh`。缺了它，任何 `--sub` 派发都拿不到工作目录：panel 臂或非 loop 的 `/qc --sub` 会回落为 inline 反事实（`[degraded: inline fallback]`，裸 `--sub` 的 Opus panel 臂会先尝试 DeepSeek 臂，而它同样需要这个目录），失去上下文隔离；但 `--loop --sub` 的 Opus 终门永不回落 inline，这类循环会暂停（`gate-undispatchable`）。和 qc 其余 `--sub` 路径（`/c/tmp/...`）一样，它默认运行在 Windows + Git Bash 上。qc 提到的其他辅助脚本**未发布**。`qc_roster_append.py` 在每次 `--loop --sub` 的 panel 或终门派发前冻结 panel 名单；qc 规范不允许用其他方式写这条记录，所以缺了它（又没有你自己的替代版）时，`--loop --sub` 在这一步没有合规的路可走。`qc_round_log_append.py` 和 `qc_round_log_archive.py` 在循环结束时写入并镜像作者的循环有效性日志；缺失时这一步跳过、不阻塞（`[degraded: round-log skipped]`）。`--ds` DeepSeek 臂需要 `dsh_verify.py`（用 Python 3.14+ 运行）和 DeepSeek Harness CLI（`dsh`），`--gpt` / `--hybrid` 需要配好 `verify` profile 的 Codex CLI；缺失时，跨模型臂走 qc 自带的降级路径。`/qc` 和 `/auto-run` 还提到了作者的一些维护脚本和个人 `rules/` 文件（如 `rules/model-effort-routing.md`、`rules/security.md`），请把它们理解为指向你自己对应配置的引用。
 - **决策简报框的语言** — `/brief` 和 `/meta-think` 会按你的**会话语言**渲染决策简报*框*（英文会话出英文框，中文会话出中文框），和周围的分析保持一致。作者本地的版本保留了“框永远用中文”的个人习惯，这两份公开版则跟随会话语言，好让用英文工作的同事读起来自然。`/auto-run` 尚未做此适配：它暂停时输出的决策简报仍是中文。
 - **降级与兜底消息的语言** — 工具自带 Language 规则的（`/brief`、`/explain`、`/meta-think`），边缘情况下的降级提示和兜底消息跟随会话语言，英文会话就出英文。没有 Language 规则的工具，则按写定的字面串输出：例如 `/checkpoint` 有意把 CHECKPOINT 块里 `USER ACTION` 行的措辞（`none — nothing is blocked on you`、`unknown — …`）固定为英文，因为命令要靠字面匹配这些串来判断该行是已确认还是未确认。
+- **`/user-action` 依赖其他命令和作者的规则** — 它按 `commands/brief.md` 展开决策（所以要装 `/brief`；缺了它就退回普通决策简报，并说明自审没有跑），读取 `/work` 的 `[user action]` 标记和 `/checkpoint` 的用户待办段，并把用户指向 `/days`。它的来源清单还引用了作者个人 `CLAUDE.md` 的暂停清单（§ Workflow ③）、`rules/work-snapshot-activation.md`（`/compact` 之后选快照的步骤）、`rules/research-data-policy.md`（只能由用户运行的 `mirror` 命令，以及从不探测非 C 盘路径）、`rules/security.md`（deny 名单协商）、`/skill-vetter`，以及 `verify-inherited-state-before-acting` 这条原则；这些都没有在本仓库发布，请当作指向你自己对应文件的指针。读不到的来源会报为「覆盖未确立」，而不是空结果。它的输出标签（两档标题、来源／去哪／做什么／命令／完成后 等字段和状态标记）固定为中文，没有 Language 规则。
