@@ -6,6 +6,35 @@ allowed-tools: Read, Glob, Grep, Bash(git status:*), Bash(git log:*), Bash(git d
 
 # /meta-think — Step back, audit, reframe
 
+## Language
+
+This published version renders the **entire output in the session's language**: the Decision-Brief box as well as the analysis below it. Mirror whatever language the user is working in (English session → English box; Chinese session → Chinese box; mixed → majority language). This applies to the box title, all six field labels, the three option names, the analysis headings, the relay prompt, and every other user-facing string in this file.
+
+The template in § Output is written with **Chinese labels** (the author's original working language). It shows *layout*, not a language mandate. In an English session, render the English equivalents:
+
+| Chinese label (in template) | English equivalent |
+|---|---|
+| 🔴 决策简报 | 🔴 Decision Brief |
+| 📍 背景 | 📍 Context |
+| 🎚️ 等级 | 🎚️ Level |
+| ⚖️ 核心权衡 | ⚖️ Core trade-off |
+| 🎯 选项 | 🎯 Options |
+| 沿当前路径推进 / 局部调整 / 战略转向 | Continue the current path / Local adjustment / Strategic pivot |
+| 💡 建议 | 💡 Recommendation |
+| ❓ 请决定 | ❓ Decision needed |
+| ## 元思考详细分析 | ## Meta-review analysis |
+| ### 推荐 verification 深度 | ### Recommended verification depth |
+| 技术专家 / 战略评审 / 用户代言 / 主持人 (`--multi` roles) | Technical expert / Strategic reviewer / User advocate / Moderator |
+| 角色面板 | Role panel |
+| #### 技术专家视角 / 战略评审视角 / 用户代言视角 | #### Technical-expert view / Strategic-reviewer view / User-advocate view |
+| 低 / 中 / 高; 易 / 中 / 难 | low / medium / high; easy / medium / hard |
+
+The Phase headings follow the rule in § Output (e.g., `### Phase 3: Goal restatement (first principles)` in an English session). Where the text below says a role name or sub-header MUST appear, that mandates its presence, not its language: render it from this table.
+
+Fallback and annotation strings likewise follow the session language. For example, render the empty-context fallback in § Defaults & safeguards as `meta-think needs project context; run /meta-think "<one-line project/task description>" to provide it.` in an English session.
+
+> Note: like `/brief`, this differs on purpose from the author's local version, where the box is always Chinese (a personal global-config preference). It is changed here so colleagues working in English get an English Brief.
+
 ## Why this exists
 
 Mid-task tunnel-vision is the failure mode this command targets. While executing a sub-task tree, attention narrows to "make the current path work" and loses the meta-question "am I still doing the right thing?" `grill-me` audits *before* the task; `/rus` and `/necess` audit single responses or proposals; `qc` audits artifact quality (thing-done-right). None of them audit *strategic direction* (right-thing-to-do).
@@ -145,7 +174,7 @@ Phase 8: a "主持人" (moderator) persona synthesises the three roles' findings
 
 ## Output
 
-Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box is **always Chinese** (per Decision Brief rule); the analysis below mirrors the user's current conversation language (per CLAUDE.md § Language). Section headings in the analysis adapt accordingly — the template below shows them in Chinese to match a Chinese-language session; in English sessions, render as `### Phase 3: Goal restatement (first principles)`, etc.
+Strictly follow CLAUDE.md § Workflow Decision Brief spec, except for its language rule: the Brief box and the analysis below both follow the session language (see § Language). Section headings in the analysis adapt accordingly — the template below shows them in Chinese to match a Chinese-language session; in English sessions, render as `### Phase 3: Goal restatement (first principles)`, etc.
 
 ```
 **🔴 决策简报** ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -208,7 +237,7 @@ Strictly follow CLAUDE.md § Workflow Decision Brief spec. The Brief box is **al
 - 接受建议 N → `[推荐命令]` (L?)
 ```
 
-> **Internal design note** (not part of runtime output): default mode collapses Phase 1 + 2 into a single section because each runs internally without a user-facing artefact; `--deep` mode also keeps them merged. The Decision Brief box is mandatory and never abbreviated. Section content adapts to the user's conversation language; only the Brief box is locked to Chinese.
+> **Internal design note** (not part of runtime output): default mode collapses Phase 1 + 2 into a single section because each runs internally without a user-facing artefact; `--deep` mode also keeps them merged. The Decision Brief box is mandatory and never abbreviated. Section content and the Brief box both adapt to the user's conversation language (see § Language).
 
 When `.relay/` exists in the working directory **and `relay` is among the currently available skills** (skip the prompt if `.relay/` is an orphan from an uninstalled `relay` — "Channel B note" is relay-specific terminology and is meaningless without the skill), append this final line to the analysis (in the user's conversation language). In `--deep` and `--deep --multi` modes, this prompt appears only at the end of the final Phase 8 output turn — never after the earlier Phase 3 / 4 / 5 / 7 confirmation pauses, since those mid-review turns have no "conclusion" to log yet:
 
@@ -218,7 +247,7 @@ When `.relay/` exists in the working directory **and `relay` is among the curren
 
 | Decision point | Default | Override |
 |---|---|---|
-| Output language | Brief box: forced Chinese (per CLAUDE.md § Workflow Decision Brief). Analysis below: mirror user's current conversation language (per CLAUDE.md § Language). | User explicitly asks for all-Chinese / all-English |
+| Output language | Brief box and analysis: mirror the user's current conversation language (see § Language). | User explicitly asks for all-Chinese / all-English |
 | Relay integration | Opt-in (final y/n prompt only when `.relay/` directory exists AND `relay` skill is available — see § Output above for the orphan-skip rationale) | User asks for auto-write |
 | Proactive activation | None — pure manual trigger; no `rules/meta-think-activation.md` | If usage frequency justifies it later, add a rule |
 | Auto-context detection | Conversation history + Read of CLAUDE.md / `.relay/` directory contents / plan files + Bash git status / diff / log | User passes a positional topic hint → narrow auto-detect to the hint's scope |

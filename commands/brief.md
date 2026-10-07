@@ -247,7 +247,7 @@ Two layers, applied independently across N passes.
 - **No new factual claims** (no research / no extra sources / no online lookup)
 - **No shift in stance** (confidence calibration matches the post-`/rus` Brief — hedged stays hedged)
 - **No silent error correction** — Phase 3 already surfaced errors via 审查摘要; Phase 4 only translates language
-- **No language translation** (Chinese stays Chinese; the Brief box itself is always Chinese per CLAUDE.md § Workflow)
+- **No language translation** (the Brief stays in the language it was rendered in, which § Language sets to the session language)
 
 #### Graduated depth across the 6 fields
 
