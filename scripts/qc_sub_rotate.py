@@ -1,7 +1,7 @@
 """qc QC_SUB_DIR rotation: move the old working directory into a holding area
 with a declared recovery window, instead of `rm -rf`.
 
-qc v3.7.0 (owner ruling 2026-10-04, option A, retention 7 days). Until v3.6.x
+qc v3.7.0 (retention 7 days). Until v3.6.x
 qc wiped `/c/tmp/qc_sub_<id>` with `rm -rf ... && mkdir -p ...` at startup and
 after every subagent round. `rules/security.md` § File Safety listed that wipe
 as an un-reconciled surface (a hard delete with no recovery window). This
