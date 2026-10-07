@@ -106,4 +106,26 @@ for cmd_file in "$REPO_DIR/commands/"*.md; do
   fi
 done
 
+# ── Helper scripts ────────────────────────────────────────
+# Skills call these by their installed path, ~/.claude/scripts/<name>
+# (e.g. qc's --sub runs `python ~/.claude/scripts/qc_sub_rotate.py <id>`).
+# No-clobber: an existing file that differs from the repo copy is left alone
+# (you may have your own version); delete it to re-sync.
+SCRIPTS_DIR="$HOME/.claude/scripts"
+echo "Syncing helper scripts to $SCRIPTS_DIR ..."
+for script_file in "$REPO_DIR/scripts/"*; do
+  [[ -f "$script_file" ]] || continue
+  script_name=$(basename "$script_file")
+  dest="$SCRIPTS_DIR/$script_name"
+  mkdir -p "$SCRIPTS_DIR"
+  if [[ ! -e "$dest" ]]; then
+    cp "$script_file" "$dest"
+    echo "  ✓ $script_name"
+  elif cmp -s "$script_file" "$dest"; then
+    echo "  = $script_name (unchanged)"
+  else
+    echo "  ⊘ $script_name — skipped (local copy differs; delete it to re-sync)"
+  fi
+done
+
 echo "Done."

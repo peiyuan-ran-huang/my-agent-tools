@@ -25,7 +25,7 @@ Mixed forms (e.g., `B but skip step 3`) → resolve as rule 2 (pick option B) pl
 ## QC discipline (not a bypass)
 
 - `/days` is a UX shortcut for affirmation, **not** a verification-ladder bypass. The resolved action still runs at its proper L0–L4 depth per `ref_verification_depth_ladder.md` (or the compact tier definitions in `~/.claude/CLAUDE.md` § Workflow if the ref file is unavailable).
-- If the resolved action is L3/L4, announce the chosen level before declaring done, per the soft "announce" rule.
+- If the resolved action is L3/L4, run the ladder's current action for that level before declaring done (`CLAUDE.md` § Workflow). The former "announce the chosen level" obligation was retired 2026-08-05.
 - If the user genuinely wants to skip QC, they will say so explicitly (e.g., `/days but skip QC`, "just do it"); do not infer skip from `/days` alone.
 
 ## Begin

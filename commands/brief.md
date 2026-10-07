@@ -2,29 +2,7 @@
 description: "Enhanced Decision Brief — detect explicit or implicit decision-points, self-review with /rus-style multi-pass (default 3, configurable via --N), and translate to plain language; outputs a Brief the user can decide on painlessly"
 allowed-tools: ""
 ---
-<!-- version: 0.1.9 (2026-08-03) — header-comment externalization + /rus source-of-truth pin reconciliation; NO behavior change (no Phase, Detection stage, Argument row, or Output template touched). (1) The v0.1.8–v0.1.0 version-comment block (16 lines, 6138 chars — 16.2% of this file's pre-slim 37793, injected as live prompt text on every /brief invocation) moved VERBATIM to `plugin-details.md` § /brief 版本注释归档. The v0.2.0 roadmap-TODO block below is LIVE, deliberately NOT archived. (2) §Phase 3's source-of-truth pin for /rus.md moves from v1.4.0 to v1.4.1, content-honest rather than number-only: rus v1.4.1 de-literalized 3 QC-ladder references; the 2 this file replicates (§Phase 3 independence note, §Escalation isolated-review path) were already de-literalized here by v0.1.8 in that same 2026-07-23 batch, and the third (rus's N>5 upgrade pointer) has no counterpart here — nothing left to port, only the number lagged. This comment deliberately carries NO backticked pin token, so audit-cross-file.py Dim 10's BRIEF_PIN_RE still reads exactly one /rus pin (the Phase 3 one) and cannot see a contradictory second. Closes the standing Dim 10 drift finding. Precedent: qc SKILL.md v3.1.0 (2026-08-02), commands/auto-run.md v1.5.4 (2026-08-03). L4 edit. -->
-<!-- Older version history (v0.1.8 … v0.1.0): moved VERBATIM to `plugin-details.md` § /brief 版本注释归档 (2026-08-03). -->
-
-<!--
-TODO (v0.2.0): -N out-of-range UX (e.g., `/brief -10` when only 3 decision-points
-  exist; `/brief -0`; mixed `-2 --3` partial-validity).
-  v0.1.0 behavior: refuse with `上下文中只检测到 N 个决策点` message.
-  v0.2.0 candidate alternative: fall back to max-available with warning.
-  Deferred pending observation of whether users hit this and what they want.
-
-TODO (v0.2.0): `### 审查摘要` conditional-emit reminder.
-  Test 3 (2026-05-08 v0.1.0 verification) surfaced emergent emit-bias: an
-  Opus-class subagent reading this spec still emitted `### 审查摘要` when
-  all three dimensions (Correctness/Completeness/Confidence) verdicted OK,
-  violating the "appears when Layer A has any non-OK verdict" rule
-  (defined at §Phase 3 §Aggregation rules).
-  Risk: spec text is unambiguous but default-emit bias persists in practice.
-  v0.2.0 candidate mitigation: add inline reminder at the `### 审查摘要`
-  template line — e.g., `(omit if all three dimensions verdict OK)` — to
-  raise visual salience of the conditional emit.
-  Deferred pending 1-2 week real-world observation of bias frequency in
-  actual sessions; if rare → hardening unnecessary; if common → apply.
--->
+<!-- version: 0.1.11 (2026-08-27) — 🎚️等级 L2 example re-synced to `/qc --loop`. -->
 
 # /brief — Enhanced Decision Brief
 
@@ -276,10 +254,10 @@ Two layers, applied independently across N passes.
 - **Light gloss** (parenthetical only): 📍背景, ❓请决定
 - **Inline gloss (always)**: 🎚️等级 — must include either a single L-tier letter OR a letter range (when options differ in stakes), AND a one-clause plain-language explanation. Examples:
   - Single tier (use when all options trigger the same downstream verification depth):
-    - `L4（最高 stakes：影响所有未来会话或持久化状态 — 3 轮复核 + 子代理反向审；用于改 Claude 运行时行为的文件）`
-    - `L3（高 stakes 但仍可修订 — 2 轮复核 + 子代理反向审；用于近终稿 / 终版分析流水线）`
-    - `L2（中等 stakes — 3 轮复核；用于多文件代码、首稿章节、分析摘要）`
-    - `L1（routine — 2 轮复核；用于单文件小改、单 citation 验证、临时脚本）`
+    - `L4（最高 stakes：影响所有未来会话或持久化状态 — /qc --loop --sub，隔离子代理排干-确认；用于改 Claude 运行时行为的文件）`
+    - `L3（高 stakes 但仍可修订 — /qc --sub，一遍隔离复核；用于近终稿 / 终版分析流水线）`
+    - `L2（中等 stakes — /qc --loop，inline 排干-确认，不派发子代理，另加证据行；用于多文件代码、首稿章节、分析摘要）`
+    - `L1（routine — 自审 + 证据行；用于单文件小改、单 citation 验证、临时脚本）`
   - Letter range (canonicalized v0.1.3 from 2026-05-09 fresh-session Test 2 — use when options span ≥1 tier; must enumerate per-option mapping inline to avoid ambiguity): `L0–L2（视选项不同：B 保持现状无代码改动 → L0；A 切到 data.table 通常涉及 5+ 文件 → L2 多文件 refactor；C 选择性混合视影响范围 L1–L2）`
 - **Full treatment** (full plain-language rewrite): ⚖️核心权衡, 🎯选项, 💡建议
 
@@ -397,7 +375,7 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 | Target already `/brief`-enhanced (re-invoke) | Detect `决策简报（增强版）` label; output: `检测到目标已是 /brief 增强版输出。要审查它请用 /rus --3；要做项目级重审用 /meta-think。` |
 | Binary decision (approve/reject) | Collapse 选项 listing per CLAUDE.md spec; keep 等级; still gloss 核心权衡 + 建议; rewrite footer to `决定后告知决定结果即可（无字母选项可传给 /days）` |
 | Topic hint matches nothing | `未在近期上下文中找到与 "[hint]" 相关的决策点。请确认话题描述。` |
-| `-N` out of range (only M < N decision-points exist) | Refuse: `上下文中只检测到 M 个决策点，无法定位 -N。请用更小的 N 或裸 /brief。` (v0.1.0 conservative; see top-of-file TODO for v0.2.0) |
+| `-N` out of range (only M < N decision-points exist) | Refuse: `上下文中只检测到 M 个决策点，无法定位 -N。请用更小的 N 或裸 /brief。` (v0.1.0 conservative) |
 | `-0` (zero index, semantically meaningless) | Refuse: `-N 必须为正整数；裸 /brief 等价于最近的决策点。` |
 | Malformed `--N` (`--0` / `--6+` / `--abc`) | Print Arguments table, refuse |
 | Word cap exceeded after all trim attempts | Output anyway, tag `[degraded: cap exceeded]` at footer |
@@ -409,21 +387,3 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 - Want strategic re-frame of whether the decision itself is right → `/meta-think`
 - Want execution after deciding → `/days [字母]`
 - Want truly-isolated review (3-pass divergence persistent, or self-review bias is the dominant concern) → the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
-
-## Version
-
-`v0.1.7 (2026-06-01)` — TODO cleanup + /explain drift reconciliation (user /brief --5 → /days A): removed stale TODO #1 (its mitigation shipped as audit-cross-file.py Dim 10, 2026-05-08); ported /explain v1.0.1's 2 additions into Phase 4 + bumped inline pin v1.0.0 → v1.0.1; repointed 2 orphaned TODO references to Dim 10; /rus pin unchanged @v1.4.0; TODO #2/#3 kept. See top-of-file version comment for details.
-
-`v0.1.6 (2026-05-09)` — surgical follow-up to v0.1.5 subagent counterfactual review: Q3b position swap (splice subsection moved to follow Three-dimension check, before Correctness conditionals) + (A) L4 hard-override / splice timing orthogonality explicit note (two orthogonal axes, co-emit-safe). No new spec rules; both fixes are clarifications of v0.1.5 mechanism. See top-of-file version comment for details.
-
-`v0.1.5 (2026-05-09)` — Tests 4(1)/4(2)/5/6 fresh-session canonicalize Phase 3 splice mechanism (n=3 sub-mechanism observation across 🎯/❓/🎚️ fields + n=1 detection-scoped boundary confirmed by Test 6 + concept-level Layer B suppression caveat from Test 5). New §Phase 3 splice mechanism subsection names the previously-implicit field-modification right, scopes it to detection-found decision-points only, and notes that splice-synthesized superior options can suppress letter-level divergence. See top-of-file version comment for details.
-
-`v0.1.4 (2026-05-09)` — Test 3 fresh-session emit-bias fix: Footer enumeration rule (added in v0.1.3) was rule-text-only; LLM continued rendering bare `/days [选项字母]` placeholder because the §Output Template visual anchor was unchanged. v0.1.4 promotes enumerated form to template default; ≥4 options fallback documented inline. See top-of-file version comment for details.
-
-`v0.1.3 (2026-05-09)` — Test 2 fresh-session canonicalizes 3 spec improvements: 🎚️等级 letter-range form, per-option `/days` footer enumeration (≤3 options), 原文映射 Phase-3 補入 transparency annotation. See top-of-file version comment for details.
-
-`v0.1.2 (2026-05-08)` — same-day patch canonicalizing candidate-list output (lettered-prefix + `-N → (letter)` mapping + N≥3 `/meta-think` extension). See top-of-file version comment for details.
-
-`v0.1.1 (2026-05-08)` — patch bump from desk-walk fixture verification: hint-match algorithm anchored, Phase 4 first-use term gloss self-check added, fixture Test 1 caveat documented. See top-of-file version comment for details.
-
-`v0.1.0 (2026-05-08)` — initial release. Detection heuristic is novel; promote to v1.0.0 after 1-2 week real-world testing per the existing `/days` v0.1.0 precedent. v1.0.0 promotion requires all top-of-file TODOs resolved.

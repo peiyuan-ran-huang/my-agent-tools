@@ -19,11 +19,21 @@ umask 077
 # Use standard model IDs without context-window suffixes (e.g., claude-opus-4-6, not claude-opus-4-6[1m])
 # The [1m] suffix appears in system prompts but is not a documented settings.json model ID format.
 OPTIMAL_MODEL="claude-opus-4-6"
-# effortLevel API enum: "low" | "medium" | "high" | "max"
-# "max" = absolute maximum thinking (Opus 4.6 only). Preferred for deep audit.
-# Known bug: Claude Code UI silently downgrades "max" to "high" on interaction (github.com/anthropics/claude-code/issues/30726).
-# We still set "max" as optimal — the bug is in the UI, not the value.
-OPTIMAL_EFFORT="max"
+# effortLevel accepted in settings.json: "low" | "medium" | "high" | "xhigh".
+# "max" is session-only via /effort max and is NOT a settings.json value
+# (rules/model-effort-routing.md §1). config-optimize.sh writes this constant
+# straight into settings.json via jq, so an invalid literal here lands on disk.
+# "high" is the harness pin; "xhigh" is justified only for a 30-min-plus
+# one-pass autonomous run, which a checkpointable/resumable audit is not.
+# Changed from "max" 2026-08-18: it contradicted the routing rule and the audit's
+# own sentinel ROUTING_SETTINGS_EFFORT="high" in scripts/audit-cross-file.py.
+# Superseded rationale, retained for the record: "max" was chosen as absolute
+# maximum thinking (Opus 4.6 only), and the Claude Code UI's silent max->high
+# downgrade (github.com/anthropics/claude-code/issues/30726) was judged a UI bug
+# rather than a reason to change the value. Moot now that "high" is the target.
+# NOTE: execution-test.sh fixtures encode this value RELATIONALLY (must-match /
+# must-differ cases). Changing it requires updating those fixtures in lockstep.
+OPTIMAL_EFFORT="high"
 # NOTE: Boolean values MUST be valid JSON literals (true/false)
 # — used with jq --argjson in config-optimize.sh; "yes"/"1"/etc. will crash jq
 # fastMode is NOT recommended for audit: audit is a long autonomous task, not interactive work.

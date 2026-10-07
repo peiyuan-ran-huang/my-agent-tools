@@ -156,7 +156,7 @@ if [[ -z "$JQ_BIN" ]]; then
 else
   # E001-E003: OK status — all fields match optimal values
   t1_ok="$TEST_TMP/t1-ok"
-  setup_fake_home "$t1_ok" '{"model":"claude-opus-4-6","effortLevel":"max","fastMode":false,"alwaysThinkingEnabled":true}'
+  setup_fake_home "$t1_ok" '{"model":"claude-opus-4-6","effortLevel":"high","fastMode":false,"alwaysThinkingEnabled":true}'
   run_with_home "$t1_ok" "$CONFIG_CHECK"
 
   if [[ "$RUN_RC" -eq 0 ]]; then record_pass
@@ -171,7 +171,7 @@ else
 
   # E004-E007: MISMATCH status — all 4 fields differ
   t1_mis="$TEST_TMP/t1-mismatch"
-  setup_fake_home "$t1_mis" '{"model":"claude-sonnet-4-6","effortLevel":"high","fastMode":true,"alwaysThinkingEnabled":false}'
+  setup_fake_home "$t1_mis" '{"model":"claude-sonnet-4-6","effortLevel":"low","fastMode":true,"alwaysThinkingEnabled":false}'
   run_with_home "$t1_mis" "$CONFIG_CHECK"
 
   if [[ "$RUN_RC" -eq 0 ]]; then record_pass
@@ -189,7 +189,7 @@ else
 
   # E008-E009: MODEL_MISMATCH flag (only model differs)
   t1_model="$TEST_TMP/t1-model"
-  setup_fake_home "$t1_model" '{"model":"claude-sonnet-4-6","effortLevel":"max","fastMode":false,"alwaysThinkingEnabled":true}'
+  setup_fake_home "$t1_model" '{"model":"claude-sonnet-4-6","effortLevel":"high","fastMode":false,"alwaysThinkingEnabled":true}'
   run_with_home "$t1_model" "$CONFIG_CHECK"
 
   if echo "$RUN_STDOUT" | grep -Fq "MODEL_MISMATCH: true"; then record_pass
@@ -240,7 +240,7 @@ if [[ -z "$JQ_BIN" ]]; then
 else
   # E020-E026: Normal optimization — backup created, settings modified, non-audit fields preserved
   t2_normal="$TEST_TMP/t2-normal"
-  setup_fake_home "$t2_normal" '{"model":"claude-sonnet-4-6","effortLevel":"high","fastMode":true,"alwaysThinkingEnabled":false,"customField":"keep-me"}'
+  setup_fake_home "$t2_normal" '{"model":"claude-sonnet-4-6","effortLevel":"low","fastMode":true,"alwaysThinkingEnabled":false,"customField":"keep-me"}'
   run_with_home "$t2_normal" "$CONFIG_OPTIMIZE"
 
   if [[ "$RUN_RC" -eq 0 ]]; then record_pass
@@ -302,7 +302,7 @@ else
 
   # E032-E037: Field-level restore — only 4 audit fields reverted, user changes preserved
   t3_field="$TEST_TMP/t3-field"
-  setup_fake_home "$t3_field" '{"model":"claude-sonnet-4-6","effortLevel":"high","fastMode":true,"alwaysThinkingEnabled":false}'
+  setup_fake_home "$t3_field" '{"model":"claude-sonnet-4-6","effortLevel":"low","fastMode":true,"alwaysThinkingEnabled":false}'
   run_with_home "$t3_field" "$CONFIG_OPTIMIZE"
 
   # Simulate user changes made during audit session
@@ -323,8 +323,8 @@ else
   else record_finding FAIL E034 config-restore.sh "field-restore: model should revert to claude-sonnet-4-6, got: $restored_model"; fi
 
   restored_effort=$("$JQ_BIN" -r '.effortLevel' "$t3_field/.claude/settings.json" 2>/dev/null || echo "FAIL")
-  if [[ "$restored_effort" == "high" ]]; then record_pass
-  else record_finding FAIL E035 config-restore.sh "field-restore: effortLevel should revert to high, got: $restored_effort"; fi
+  if [[ "$restored_effort" == "low" ]]; then record_pass
+  else record_finding FAIL E035 config-restore.sh "field-restore: effortLevel should revert to low, got: $restored_effort"; fi
 
   # User changes made during audit preserved
   user_field=$("$JQ_BIN" -r '.userAddedField' "$t3_field/.claude/settings.json" 2>/dev/null || echo "FAIL")

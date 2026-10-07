@@ -2,7 +2,7 @@
 description: "Quick critical self-review of Claude's last response — lightweight /qc alternative"
 allowed-tools: ""
 ---
-<!-- version: 1.4.0 (2026-04-20) — angle rotation (always-on) + 五问 mantra hard-gate (cond) + negative-assertion scope check (cond) + --N counterfactual iteration -->
+<!-- version: 1.4.1 (2026-07-23) — de-literalized 3 QC-ladder references; no behaviour change. -->
 
 # RUS — R U Sure?
 
@@ -11,7 +11,7 @@ allowed-tools: ""
 - `/rus` — single-pass review (default; runs angle rotation + 3-dim check + conditional deep-checks once)
 - `/rus --N` where N ∈ {2, 3, 4, 5} — run N independent counterfactual passes, then aggregate
 - `/rus --1` — equivalent to bare `/rus` (single-pass; does not fire the counterfactual self-deception prompt)
-- `/rus --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to `/qc --loop --sub`
+- `/rus --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
 - **Arg format rule**: only `--<digit>` (e.g., `--3`) is accepted; positional `3` / single-dash `-3` / equals-form `--N=3` are malformed. Text following a valid `--N` (e.g., `/rus --3 side note`) is ignored as user annotation.
 
 ## What To Do
@@ -82,7 +82,7 @@ Each pass independently decides whether conditional triggers fire based on its o
 
 Pass k receives only: the user's original question + the target response text. Do **not** feed prior-pass verdicts into later passes. Aggregation happens only after all N passes complete.
 
-**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`/qc --loop --sub`).
+**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (the ladder's current L4 `--sub` form, CLAUDE.md § Workflow).
 
 ### Aggregation rules (no auto-majority-vote)
 
@@ -146,4 +146,4 @@ No structured report. No severity labels. No templates beyond the multi-pass blo
 
 ## Escalation
 
-For high-stakes content where self-review bias is the dominant concern → use `/qc --sub` (or `/qc --loop --sub` for consecutive-pass loop) for a full structured review with an isolated subagent counterfactual. `/rus --N` runs N passes in the same context (counterfactual-prompt approximation); `/qc --sub` provides actual context isolation via a physically separate subagent.
+For high-stakes content where self-review bias is the dominant concern → use `/qc --sub` (or its loop form at the ladder-appropriate depth per CLAUDE.md § Workflow, for a consecutive-pass loop) for a full structured review with an isolated subagent counterfactual. `/rus --N` runs N passes in the same context (counterfactual-prompt approximation); `/qc --sub` provides actual context isolation via a physically separate subagent.

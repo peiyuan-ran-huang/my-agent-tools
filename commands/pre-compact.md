@@ -3,7 +3,7 @@ description: "Preserve critical context-only content before running /compact"
 argument-hint: "[topic hint]"
 allowed-tools: Read, Write, Bash(date:*), TaskList
 ---
-<!-- version: 0.2.4 (2026-07-16) — P3-loop WNF follow-up (/work item 6; per-file named consent 2026-07-16): (1) WNF-3 adjudicated DROP — `Glob` removed from allowed-tools: the execution workflow (Phases 1-4) never calls Glob; its only mentions are the "Recovery block lost during compaction" degradation row and the reference-only Post-Compact Recovery section, both describing future agents acting after this invocation has ended, under their own permissions (same execution-flow-vs-reference-material reasoning as v0.2.3's Bash narrowing). (2) WNF-1 — version history externalized: current line only here; prior entries 0.1.0 (2026-04-16 initial) through 0.2.3 live in changelog.md + plugin-details.md §/pre-compact, mirroring the checkpoint.md v1.2.0 / work.md v2.0.0 convention. Frontmatter + this comment only; workflow unchanged. L4 edit; verified /qc --loop --sub. -->
+<!-- version: 0.2.4 (2026-07-16) — `Glob` dropped from allowed-tools (WNF-3); workflow unchanged. -->
 
 # Pre-Compact Context Preservation
 

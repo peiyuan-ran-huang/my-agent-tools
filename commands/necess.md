@@ -2,7 +2,7 @@
 description: "Critical necessity review of Claude's own proposals — 5-gate filter against action bias + drilldown trap"
 allowed-tools: ""
 ---
-<!-- version: 1.1.0 (2026-04-21) — 5 gates + 五问 mantra hard-gate (cond on Gate 2) + negative-assertion scope check (cond on RETRACT/REFINE) + --N counterfactual iteration + no-majority-vote aggregation -->
+<!-- version: 1.1.1 (2026-07-23) — de-literalized 3 QC-ladder references; no behaviour change. -->
 
 # /necess — Is this actually necessary?
 
@@ -11,7 +11,7 @@ allowed-tools: ""
 - `/necess` — single-pass review (default)
 - `/necess --N` where N ∈ {2, 3, 4, 5} — run N independent counterfactual passes, then aggregate
 - `/necess --1` — equivalent to bare `/necess` (single-pass; does not fire the counterfactual self-deception prompt)
-- `/necess --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to `/qc --loop --sub`
+- `/necess --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
 - **Arg format rule**: only `--<digit>` (e.g., `--3`) is accepted; positional `3` / single-dash `-3` / equals-form `--N=3` are malformed. Text following a valid `--N` (e.g., `/necess --3 side note`) is ignored as user annotation.
 
 ## What To Do
@@ -85,7 +85,7 @@ Each pass independently decides whether conditional triggers fire based on its o
 
 Pass k receives only: the original user question + the Claude proposal text. Do **not** feed prior-pass verdicts into later passes. Aggregation happens only after all N passes complete.
 
-**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (`/qc --loop --sub`).
+**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (the ladder's current L4 `--sub` form, CLAUDE.md § Workflow).
 
 ### Aggregation rules (Strategy A — strict conservative, no auto-majority-vote)
 
@@ -116,6 +116,8 @@ Pass k receives only: the original user question + the Claude proposal text. Do 
 ```
 ## /necess --N Review
 
+*Emit one `### Pass k Verdict` section per pass — **N sections, where N is the invoked depth**; the skeleton below is elided at Pass 2 and is not an instruction to stop at three. Every necessity gate in this harness invokes `/necess --5`, so N is 5 unless the caller says otherwise.*
+
 *Per-pass reasoning surfaces 五问 findings inline within the gate-failure reason when Gate 2 deep-check fires; scope-check findings surface inline within the RETRACT/REFINE reason when the scope conditional triggers.*
 
 ### Pass 1 Verdict
@@ -126,13 +128,13 @@ Pass k receives only: the original user question + the Claude proposal text. Do 
 ### Pass 2 Verdict
 - ...
 
-### Pass 3 Verdict
+### Pass N Verdict
 - ...
 
 ### Convergence Analysis
-- Proposal A: 3/3 RETRACT → strong signal; retract confirmed
-- Proposal B: 2 KEEP + 1 REFINE → divergence; all 3 shown below with gate reasoning; user decides (no majority vote per rule above)
-- Proposal C: 1 KEEP + 1 RETRACT + 1 REFINE → full divergence; 3 verdicts with full reasoning follow
+- Proposal A: N/N RETRACT → strong signal; retract confirmed
+- Proposal B: majority KEEP + 1 REFINE → divergence; all N shown below with gate reasoning; user decides (no majority vote per rule above)
+- Proposal C: every pass a different verdict → full divergence; all N verdicts with full reasoning follow
 
 ### Integrated Revised Response
 [Block that replaces the original, built per aggregation rules above. Full shown-divergence sections expanded for proposals in the mixed rows.]
@@ -140,7 +142,7 @@ Pass k receives only: the original user question + the Claude proposal text. Do 
 
 ## Escalation
 
-For high-stakes proposals, meta-tool proposals (including /necess's own design), or persistent divergence → use `/qc --loop --sub` for a truly-isolated subagent counterfactual. `/necess --N` runs N passes in the same context (counterfactual-prompt approximation); `/qc --sub` provides actual context isolation.
+For high-stakes proposals, meta-tool proposals (including /necess's own design), or persistent divergence → use the ladder's current L3/L4 `--sub` form (CLAUDE.md § Workflow) for a truly-isolated subagent counterfactual. `/necess --N` runs N passes in the same context (counterfactual-prompt approximation); `/qc --sub` provides actual context isolation.
 
 If the previous response contains no proposals (pure fact-recall, direct answer, bare tool output) → state "no proposals to evaluate, skipping" and exit. If context has been cleared or compacted, review whatever substantive content remains and note the scope limitation.
 

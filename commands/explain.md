@@ -2,8 +2,7 @@
 description: "Plain-language re-explanation of technical Claude output for non-technical audiences — preserves all substance, swaps jargon for everyday terms"
 allowed-tools: ""
 ---
-<!-- version: 1.0.1 (2026-06-01) — darwin v2.0 pass: (1) add a Phase 4 post-check item enforcing the "No silent correction" rule from § Core Principle (surface errors in the ⚠️ slot, never rewrite) — closes an intra-file gap where the rule was stated but not re-verified at the checkpoint; (2) add a Style rule for interleaving code/command blocks with their plain-language gloss.
-     1.0.0 (2026-04-22) — initial release; default target = last substantive response; 4 arg types (concept / quoted snippet / relative pointer / ordinal item) -->
+<!-- version: 1.0.1 (2026-06-01) — Phase 4 no-silent-correction post-check; code/gloss interleaving style rule. -->
 
 # /explain — Plain-language translator
 

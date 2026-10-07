@@ -139,21 +139,21 @@ Framework: for each pattern, check whether the target skill exhibits **defense i
   - R3: methodology/rubric-source fidelity (caught Pattern 5 N/A reasoning)
   - R4: actionability/fix-specificity (caught P1-1 extraction risks)
 - **通用角度候选**: 算术一致性 · 引用/行号核对 · 方法学 / rubric 源保真 · 可执行性 / fix 具体性 · blast radius · 零结果处理 · 降级路径 · 边界 case · 触发条件反例 · 输出膨胀抑制
-- **当前状态**: qc SKILL.md § No-shortcut rule (pass rounds) point 3 — content anchor; v1.6.0 历史 L63-68 / v1.7.6 现行 L63 已编码基础形式——"cite an area **different** from the prior round"。本 ref 在此基础上新增 **rotating angle matrix + explicit candidate dimensions** 作为扩展（基础规则仅要求"不同区域"，扩展提出显式角度维度轮转以避免同一 meta-dimension 重复审视）
+- **当前状态**: qc SKILL.md § No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds) point 3 — content anchor; v1.6.0 历史 L63-68 / v1.7.6 现行 L63 已编码基础形式——"cite an area **different** from the prior round"。本 ref 在此基础上新增 **rotating angle matrix + explicit candidate dimensions** 作为扩展（基础规则仅要求"不同区域"，扩展提出显式角度维度轮转以避免同一 meta-dimension 重复审视）
 - **单角度深挖例外**: rotation 是 *防止 overfit* 的指导原则，非 *禁止重访*。对复杂发现做多轮同角度深入探查仍有效（e.g., Major finding 需多轮验证 fix 完整性 → 重访"surgical-fix verification"角度合理；新增 rule 需跨会话反复 stress-test 同一 edge case → 重访"边界 case"角度合理）
 
 ---
 
 ## Cross-reference to qc SKILL.md edge-case rules
 
-本文件各 meta-antipattern 与 qc SKILL.md (v1.7.6 现行) 的编码对应关系如下（用 § 内容锚点引用以抗 line-number 漂移；历史版本 line 号附后供审计）：Meta-2 / Meta-3 对应已编码明文规则（§ Confirmed + new_findings / § Invalid subagent response）；Meta-4 在 § No-shortcut rule (pass rounds) point 3 有**基础版**编码（"cite different area"），本 ref 提出的 rotating angle matrix 为扩展；Meta-1 目前无对应编码，属候选新增（详见下表与 Section C 各 meta 条目）：
+本文件各 meta-antipattern 与 qc SKILL.md (v1.7.6 现行) 的编码对应关系如下（用 § 内容锚点引用以抗 line-number 漂移；历史版本 line 号附后供审计）：Meta-2 / Meta-3 对应已编码明文规则（§ Confirmed + new_findings / § Invalid subagent response）；Meta-4 在 § No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds) point 3 有**基础版**编码（"cite different area"），本 ref 提出的 rotating angle matrix 为扩展；Meta-1 目前无对应编码，属候选新增（详见下表与 Section C 各 meta 条目）：
 
 | Meta | qc SKILL.md anchor (v1.7.6 现行) | Status | Evidence (n-obs, as of 2026-04-20) |
 |------|---------------------|--------|--------------|
 | Meta-1 (Fabricated Bonus) | 无 | 候选新增 (arithmetic consistency self-check for self-scored rubrics — 超出 qc 当前 review-only scope) | n=1 (机制可泛化：rubric-权重误读是 well-understood LLM failure mode) |
 | Meta-2 (Self-Contradiction) | § Confirmed + new_findings 已编码 (v1.6.0 历史 L122 / v1.7.6 现行 L103) | 已编码 | n=6 (累积 file lifetime；本 ref audit 最强实证支持) |
 | Meta-3 (JSON Invalid) | § Invalid subagent response 已编码 (v1.6.0 历史 L226 / v1.7.6 现行 L139) | 已编码 | n=2 (含 2026-04-20 post-compact L4 R5 dogfooding event) |
-| Meta-4 (Angle Rotation) | § No-shortcut rule (pass rounds) point 3 部分编码 (v1.6.0 历史 L63-68 / v1.7.6 现行 L63) | 候选扩展（基础版: "cite different area"；本 ref 扩展: rotating angle matrix + explicit candidate dimensions） | prescriptive (无 counter-example 记录；R2 2026-04-20 实证其 value：发现了 9 轮 vertical-source-fidelity 角度皆漏的 lateral cross-ref error) |
+| Meta-4 (Angle Rotation) | § No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds) point 3 部分编码 (v1.6.0 历史 L63-68 / v1.7.6 现行 L63) | 候选扩展（基础版: "cite different area"；本 ref 扩展: rotating angle matrix + explicit candidate dimensions） | prescriptive (无 counter-example 记录；R2 2026-04-20 实证其 value：发现了 9 轮 vertical-source-fidelity 角度皆漏的 lateral cross-ref error) |
 
 未来 qc skill fix branch 可考虑：将 Meta-1 作为新增规则纳入（若 qc 扩展到自评 rubric 场景），或将 Meta-4 基础版升级为显式 angle matrix 要求。
 
@@ -173,7 +173,7 @@ This file uses **content anchors** (markdown `§ heading` form) as the primary c
 - Completeness scoring: grep `"评分汇总"` in quality-standards.md
 - Meta-2 protocol — `§ Confirmed + new_findings` (v1.6.0 L122 / v1.7.6 L103): grep `"Confirmed + new_findings"` in qc SKILL.md
 - Meta-3 degradation — `§ Invalid subagent response` (v1.6.0 L226 / v1.7.6 L139): grep `"Invalid subagent response"` in qc SKILL.md
-- Meta-4 basic form — `§ No-shortcut rule (pass rounds)` (v1.6.0 L63-68 / v1.7.6 L63): grep `"No-shortcut rule"` in qc SKILL.md
+- Meta-4 basic form — `§ No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds)` (v1.6.0 L63-68 / v1.7.6 L63): grep `"No-shortcut rule"` in qc SKILL.md
 
 **Upstream dependency list**:
 - `quality-standards.md` path: `~/.claude/skills/skill-craft/references/quality-standards.md`
@@ -190,7 +190,7 @@ Complementary references in the user's `~/.claude/` ecosystem:
 
 - `ref_verification_depth_ladder.md` — L0-L4 QC depth calibration (governs **WHEN** `/qc --loop --sub` fires on a target; this ref governs **WHAT** to check when it does)
 - `ref_skill_evaluation_gold_standard.md` — 7-dimension quantitative skill scoring framework (complementary at quantitative layer; this ref provides qualitative failure-mode catalog)
-- `rules/skill-evaluation-routing.md` §3-§5 — routing disambiguation when multiple skill-audit tools could apply (skill-vetter / skill-craft / skill-reviewer / darwin-skill / skill-creator)
+- `references/skill-evaluation-routing.md` §3-§5 — routing disambiguation when multiple skill-audit tools could apply (skill-vetter / skill-craft / skill-reviewer（已禁用 2026-07-10，见该规则 § 1 availability note）/ darwin-skill / skill-creator)
 - `~/.claude/skills/qc/pitfalls.md` — concrete fail-case entries at skill-specific operational layer (complementary to this ref's cross-skill conceptual taxonomy; e.g., #40 canonical-site cascade, #48 count aggregation, #50/#52 subagent format issues surface here at meta-level as Meta-3)
 
 ---
@@ -212,4 +212,4 @@ Complementary references in the user's `~/.claude/` ecosystem:
 
 ## Changelog
 
-(See user-private memory `ref_llm_audit_antipatterns.md` for full historical changelog of v0.1 → v0.5. This portable copy carries the same content as memory v0.5 snapshot @ 2026-04-30, forked when qc skill `§ Skill/Prompt overlay → LLM audit anti-patterns` on-demand pointer was migrated from a hardcoded user-specific path to this bundled reference. Future memory updates require manual re-snapshot here; the two copies are intentionally allowed to diverge as memory accumulates user-private audit notes.)
+(See user-private memory `_archive/ref_llm_audit_antipatterns.md` for full historical changelog of v0.1 → v0.5 (moved there verbatim on 2026-10-05 from `ref_llm_audit_antipatterns.md` § Changelog). This portable copy carries the same content as memory v0.5 snapshot @ 2026-04-30, forked when qc skill `§ Skill/Prompt overlay → LLM audit anti-patterns` on-demand pointer was migrated from a hardcoded user-specific path to this bundled reference. Future memory updates require manual re-snapshot here; the two copies are intentionally allowed to diverge as memory accumulates user-private audit notes.)

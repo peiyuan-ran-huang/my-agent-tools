@@ -80,7 +80,7 @@ Select and execute next task.
 2. Generate `contract.md`: scope, acceptance criteria, expected outputs. Use config fields (`task_structure`, `evaluation_dimensions`, `defense_lines`) as generation context
 3. User confirms or modifies contract
 4. Set task to `in_progress` in `tasks.json` (Read -> parse -> modify -> Write). **Read-back guard**: re-Read tasks.json and verify the target task's `status` field equals `"in_progress"`. Failure (status mismatch OR JSON parse failure on re-read) -> abort the work command and report; the task remains in `pending`, user re-runs `/relay work` after manual diagnosis. See § Mutation discipline.
-5. Execute task. Relay provides task scope (what); orchestrator-protocol provides execution governance (how) if a plan is approved during execution. `/relay done` is user-triggered after execution completes.
+5. Execute task. Relay provides task scope (what); execution governance (how) follows the task lifecycle contract in `CLAUDE.md` § Workflow. `/relay done` is user-triggered after execution completes.
 
 ---
 

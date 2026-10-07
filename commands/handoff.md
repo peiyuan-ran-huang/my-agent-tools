@@ -3,11 +3,7 @@ description: "Generate a session handoff document for seamless work continuity a
 argument-hint: "[output path]"
 allowed-tools: Read, Write, Bash, Grep, Glob, TaskList, Skill
 ---
-<!-- version: 0.3.0 (2026-07-10) — source-anchored upgrade from the official best-practices doc + prompt-library (approved proposal C:/tmp/prompt-orch-optimization-20260710/proposal.md §3, items H0–H3): H0 frontmatter `argument-hint` (input-time hint; consistency with charter/checkpoint). H1 §7 action items now carry their own checks ("— verify: <command/output>") and the top-priority item gets an end-to-end check (full render/run), not only spot checks — evidence over assertion. H2 new "Verify-before-acting" rule paragraph parallel to "Reference, don't duplicate": the handoff is a timestamped snapshot, so §7's preamble instructs the inheriting session to re-verify cheap live facts (git status/log vs §5; key-file existence) and treat live state as the truth; complements the verify-inherited-state-before-acting behavior on the consumer side. H3 §4 gains an explicit out-of-scope bullet (self-contained spec: state what is out of scope, so a fresh session does not wrongly resume adjacent work). Insertion texts latent-trigger-neutral. L4 edit; verified /qc --loop --sub.
-     0.2.2 (2026-06-02) — user-requested QC-depth upgrade: handoff reclassified L1 → L2. Phase 4 `---qc --loop 2` (L1) → `---qc --loop` (L2, 3 consecutive passes); Phase 4 description + self-review note updated; high-stakes manual-escalation pointer bumped `---qc --loop 2 --sub` (L3) → `---qc --loop --sub` (L4) to stay strictly above the new L2 base. Rationale: handoff governs cross-session continuity — one extra self-review pass is low-cost vs the downstream cost of a wrong "blocker / next-step" leading the inheriting session astray. Ladder synced in CLAUDE.md + ref_verification_depth_ladder.md (+ MEMORY.md / plugin-details.md version pointers). L4 edit; verified `---qc --loop --sub`.
-     0.2.1 (2026-06-01) — darwin v2.0 pass: align Phase 4 QC depth to the verification-depth ladder (handoff = L1 meta-workflow artifact): `---qc --loop --sub` (L4, over-spec) → `---qc --loop 2` (L1); rewrite the orphaned self-review note that referenced the removed `--sub`; add a Phase 2 content-safety note (the handoff is a persistent, potentially-synced/shared artifact).
-     0.2.0 (2026-05-30) — add §8 Suggested Skills for Next Session + Phase 2 "Reference, don't duplicate" rule (borrowed from mattpocock/skills handoff, MIT); fix pre-existing non-C drive example D:/→C:/ per research-data-policy (QC R2 catch)
-     0.1.0 (2026-03-29) — converted from skill to slash command -->
+<!-- version: 0.3.5 (2026-08-27) — Phase 4 re-synced: the handoff doc stays L2, now `/qc --loop` + evidence line. -->
 
 # Session Handoff
 
@@ -114,8 +110,10 @@ Prioritized TODO list for the inheriting session:
 - [ ] Low priority / nice-to-have items
 Suggest what the next session should do first.
 Where a check exists, append it to the item: "— verify: <the command/output
-that proves it done>". Give the top-priority item an end-to-end check (full
-render/run), not only spot checks.
+that proves it done>"; where no executable check can prove an item done, say so
+and name the acceptance criterion instead, never inventing a runnable-looking
+one. Where an end-to-end check exists (full render/run) rather than only a spot
+check, name that one for the top-priority item.
 
 ## 8. Suggested Skills for Next Session
 Skills, slash commands, or agents the inheriting session should invoke to
@@ -126,9 +124,12 @@ write "None". The next session should confirm each item still exists before
 relying on it.
 ```
 
-Ensure every section is substantive. If the session had very little work, still
-generate all sections but note "minimal activity" in the overview and simplify
-content accordingly.
+Match each section's length to what the session actually produced: cover the
+substance, but do not pad with filler, redundant summaries, or boilerplate.
+All 8 headings stay (Phase 3 verifies them); a section with nothing to report
+gets one line saying so, never invented content. If the session had very little
+work, note "minimal activity" in the overview and keep the rest correspondingly
+short.
 
 **Reference, don't duplicate**: where content is already captured in a durable
 artifact (project CLAUDE.md, plan/analysis docs, memory files, GitHub issues,
@@ -161,39 +162,53 @@ their location instead (e.g., "API key stored in project `.env`"). Per
 
 ### Phase 4: QC Review
 
-Invoke the qc skill to review the handoff document at its calibrated depth
-(L2 — handoff is a meta-workflow artifact per the verification-depth ladder):
+Review the handoff document at its calibrated depth (L2 — handoff is a
+meta-workflow artifact per the verification-depth ladder). Under the current
+ladder (changed 2026-08-27), L2 is **`/qc --loop`** — the inline drain-confirm
+machine, no subagent dispatch — **plus an evidence line**: run review→fix rounds
+on the generated file until one full-coverage round finds zero Critical/Major,
+then one exit round re-read from disk that applies zero fixes. The substantive
+checks that were previously the whole of this phase remain the review's content:
+re-read the generated file against the source conversation, and confirm every
+non-regenerable value (paths, IDs, commands, thresholds) was carried across.
+Close with `已核：<claim> via <tool + its output>；未核：<claim>`.
 
-```
-Skill(qc, "--loop \"<generated file path>\"")
-```
+Escalate to a **dispatching** `/qc` run only if this handoff is itself high-stakes
+(a submission-grade or persistent-state artifact), in which case use the ladder's
+current L3/L4 form per `CLAUDE.md` § Workflow.
 
-The Skill tool loads qc by name, bypassing the `/qc` sentinel trigger (which
-is a user-message guard). Arguments are parsed by qc's Parameter Parsing rules.
+*Whether you run the L2 form or escalated*: the Skill tool loads qc by name, bypassing the `/qc`
+sentinel trigger, which is a user-message guard; arguments follow qc's Parameter
+Parsing rules. **Always pass the handoff document's path explicitly** —
+`Skill(qc, "<path> --loop")`. If qc does not activate, retry with `/qc` prepended. If path
+parsing fails on nested quotes, qc's auto-detect finds the most recently written
+file — the handoff document — which is still the right file, but since 2026-08-27
+L2 is a loop, and qc's Loop Mode step 5 requires **user confirmation before entering
+a loop on an auto-detected target**. Confirm and proceed; passing the path
+explicitly avoids the branch, which is why it is now mandatory rather than preferred.
 
-**Safety fallback**: if qc does not activate with the above invocation, retry
-with `/qc` prepended to the args. If path parsing fails due to nested quotes,
-qc's auto-detect mechanism will find the most recently written file (which is
-the handoff document) — this is acceptable.
-
-After QC completes, report to the user:
-- Final QC rating
+Then report to the user:
+- qc's rating and the evidence line
 - File location (full path)
 - Any degradation notes
 
-**Self-review note**: QC here runs in the same agent that generated the
-document. A handoff is an L2 meta-workflow artifact (it governs cross-session
-continuity), so `--loop` (three consecutive self-review passes) plus the
-Phase 3 structural write-verification is the calibrated depth. For a
-particularly high-stakes handoff where you want an independent counterfactual,
-escalate manually to `/qc --loop --sub` (adds subagent isolation on top of
-the three passes).
+**Why an inline loop, and not more than that, is the calibrated depth here**: review
+runs in the same agent that generated the document, so no number of inline passes
+supplies independence — repeating a self-review does not make it independent, and the
+2026-08-27 amendment does not claim otherwise. What the loop does buy is narrower and
+real: a from-disk re-read that catches a defect the previous round's own fix
+introduced, and a claim never checked against the file as written. Beyond that, what
+protects a handoff is mechanical: Phase 3's structural write-verification, plus the
+evidence line's requirement to cite tool output rather than recall. When you want
+independence (a submission-grade or persistent-state handoff), escalate to the
+ladder's `--sub` form per `CLAUDE.md` § Workflow — that adds subagent isolation,
+which is the thing inline repetition cannot.
 
 ## Degradation Paths
 
 | Failure | Behavior |
 |---------|----------|
-| qc skill unavailable | Perform inline lightweight checks: (1) verify all 8 sections are non-empty and correspond to session content, (2) Read-verify all file paths mentioned in the document, (3) compare against TaskList and conversation records for omissions. Report `[degraded: inline QC fallback]` |
+| qc skill unavailable | Since 2026-08-27 this is reachable at the **base** depth too, not only on the escalation branch — L2 invokes qc. Fall back to applying qc's methodology inline: review→fix rounds until one full-coverage self-review finds zero Critical/Major, then one from-disk round applying zero fixes. Deliver that plus the evidence line and report `[degraded: qc unavailable — inline drain-confirm]`; if an *escalation* was also wanted, its `--sub` isolation cannot be reproduced inline, so report `[degraded: escalation unavailable — no isolation]` as well rather than implying it was reached |
 | Skill tool unavailable | Same as "qc skill unavailable" above |
 | Write tool failure | Report the error with the attempted path; suggest the user create the file manually or specify an alternative path |
 | Bash unavailable | Use day-level timestamp from known date; skip `mkdir -p` and prompt the user to confirm the directory exists |

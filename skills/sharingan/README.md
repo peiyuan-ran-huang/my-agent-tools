@@ -6,8 +6,8 @@
 
 # Sharingan: Self-Optimisation via External Resources / 写轮眼：外部资源自优化
 
-**Version**: v1.1.3
-**Last Updated**: 2026-06-12
+**Version**: v1.1.5
+**Last Updated**: 2026-10-03
 **Author**: Peiyuan (Ran) Huang, with (*significant*) assistance from Claude Code
 **Status**: Personal demo / 个人 demo
 
@@ -76,8 +76,7 @@ Users are responsible for ensuring their use of this skill complies with applica
 ## Trigger / 触发方式
 
 ```
----sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore]
----写轮眼 <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore]
+/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore]
 ```
 
 Source can be: GitHub URL, any URL, local file/directory, or an image.

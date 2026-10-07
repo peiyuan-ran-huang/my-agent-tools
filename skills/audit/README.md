@@ -30,16 +30,16 @@ Canonical runtime behaviour still belongs to: / 权威运行时行为仍归属�
 
 Recommended starting pattern: / 推荐的使用模式：
 
-1. Use `---qc` first if you only need a quick triage pass. / 如果只需快速分诊，先使用 `---qc`。
-2. Use `---audit --lite [target]` when the target looks consequential and you want a lower-cost multi-round audit. / 当目标有一定重要性且希望以较低成本进行多轮审计时，使用 `---audit --lite [target]`。
-3. Use `---audit [target]` only when the target is high-stakes enough to justify the full heavyweight path. / 仅当目标足够高风险、值得启动完整重量级流程时，才使用 `---audit [target]`。
+1. Use `/qc` first if you only need a quick triage pass. / 如果只需快速分诊，先使用 `/qc`。
+2. Use `/audit --lite [target]` when the target looks consequential and you want a lower-cost multi-round audit. / 当目标有一定重要性且希望以较低成本进行多轮审计时，使用 `/audit --lite [target]`。
+3. Use `/audit [target]` only when the target is high-stakes enough to justify the full heavyweight path. / 仅当目标足够高风险、值得启动完整重量级流程时，才使用 `/audit [target]`。
 
 Practical invocation examples: / 实际调用示例：
 
 ```text
----audit --lite analysis/model.py
----audit paper manuscript.md
----audit mixed src/app.py docs/design.md
+/audit --lite analysis/model.py
+/audit paper manuscript.md
+/audit mixed src/app.py docs/design.md
 ```
 
 If a target path contains spaces, quote the full path. / 如果目标路径包含空格，请用引号括住完整路径。
@@ -48,13 +48,13 @@ If a target path contains spaces, quote the full path. / 如果目标路径包�
 
 ## Cost And Scope Note / 成本与范围说明
 
-`---audit` is intentionally much heavier than `---qc`. / `---audit` 在设计上比 `---qc` 重量级得多。
+`/audit` is intentionally much heavier than `/qc`. / `/audit` 在设计上比 `/qc` 重量级得多。
 
 - It plans multiple big rounds instead of doing a single quick pass. / 它会规划多个大轮次，而非仅做单次快速检查。
 - Standard mode may launch multiple Opus subagents plus merge-time verification work. / 标准模式可能启动多个 Opus 子代理，外加合并阶段的验证工作。
 - `--lite` reduces breadth and cost, but it does **not** mean "same audit, just faster"; it preserves key verification while trimming rounds. / `--lite` 降低了广度和成本，但**并不**意味着"同样的审计，只是更快"；它在缩减轮次的同时保留了关键验证。
 
-If you are unsure whether the full audit is warranted, start with `---qc` or `---audit --lite`. / 如果不确定是否需要完整审计，可先从 `---qc` 或 `---audit --lite` 开始。
+If you are unsure whether the full audit is warranted, start with `/qc` or `/audit --lite`. / 如果不确定是否需要完整审计，可先从 `/qc` 或 `/audit --lite` 开始。
 
 Treat slow or expensive execution as expected behaviour for a heavyweight audit, not as evidence that the skill is malfunctioning. / 请将缓慢或高成本的执行视为重量级审计的预期行为，而非技能故障的证据。
 
@@ -62,14 +62,14 @@ Treat slow or expensive execution as expected behaviour for a heavyweight audit,
 
 ## Relationship With `qc` / 与 `qc` 的关系
 
-- `---qc`: lightweight pre-scan, suitable for quick triage / `---qc`：轻量级预扫描，适合快速分诊
-- `---audit`: heavyweight deep review, suitable for high-stakes targets / `---audit`：重量级深度审查，适合高风险对象
+- `/qc`: lightweight pre-scan, suitable for quick triage / `/qc`：轻量级预扫描，适合快速分诊
+- `/audit`: heavyweight deep review, suitable for high-stakes targets / `/audit`：重量级深度审查，适合高风险对象
 - `--lite`: in between the two, retaining key verification while reducing rounds / `--lite`：介于两者之间，在缩减轮次的同时保留关键验证
 
 Recommended workflow: / 推荐工作流：
 
-1. Start with `---qc` for triage / 先用 `---qc` 进行分诊
-2. If the target is high-risk, or `qc` has already surfaced Major+ issues, escalate to `---audit` / 如果目标属于高风险，或 `qc` 已发现 Major 及以上级别问题，升级至 `---audit`
+1. Start with `/qc` for triage / 先用 `/qc` 进行分诊
+2. If the target is high-risk, or `qc` has already surfaced Major+ issues, escalate to `/audit` / 如果目标属于高风险，或 `qc` 已发现 Major 及以上级别问题，升级至 `/audit`
 
 ---
 
@@ -90,7 +90,7 @@ If conflicts arise between different files, the canonical source defined here ta
 | `scripts/config-check.sh` | Canonical source for raw config-check output shape only; Phase 0 detect-and-guide behaviour belongs to `SKILL.md` plus `references/phase-0-planning.md` |
 | `scripts/config-optimize.sh` | Canonical source for backup-and-apply config optimisation behaviour and its output contract |
 | `scripts/config-restore.sh` | Canonical source for audit-field restore behaviour, restore fallback branches, and restore output contract |
-| `scripts/parse-audit-args.py` | Canonical source for deterministic quote-aware argument parsing of the raw `---audit` argument string |
+| `scripts/parse-audit-args.py` | Canonical source for deterministic quote-aware argument parsing of the raw `/audit` argument string |
 
 README is responsible only for explaining structure, versioning, maintenance entry points, and open questions; it should not become the sole bearer of runtime-authoritative rules. / README 仅负责说明结构、版本管理、维护入口和待决问题；不应成为运行时权威规则的唯一承载者。
 
@@ -224,7 +224,7 @@ Windows note / Windows 注意事项：
 Fresh-session acceptance note / 新会话验收注意事项：
 
 - If live acceptance is being run through the Claude Code CLI, check `claude auth status` first and require `"loggedIn": true` before treating any smoke attempt as meaningful evidence. / 如果通过 Claude Code CLI 进行实时验收，请先检查 `claude auth status` 并要求 `"loggedIn": true`，然后才能将任何烟雾测试尝试视为有意义的证据。
-- If a non-interactive CLI smoke prompt begins with `---audit`, pass it through stdin or another non-argv channel rather than as a bare prompt argument; a leading dashed prompt can be parsed as a CLI option before the session starts. / 如果非交互式 CLI 烟雾测试提示以 `---audit` 开头，请通过 stdin 或其他非 argv 通道传递，而非作为裸命令行参数；以连字符开头的提示可能在会话启动前被解析为 CLI 选项。
+- If a non-interactive CLI smoke prompt begins with `/audit`, pass it through stdin or another non-argv channel rather than as a bare prompt argument; a leading dashed prompt can be parsed as a CLI option before the session starts. / 如果非交互式 CLI 烟雾测试提示以 `/audit` 开头，请通过 stdin 或其他非 argv 通道传递，而非作为裸命令行参数；以连字符开头的提示可能在会话启动前被解析为 CLI 选项。
 
 ---
 
@@ -254,7 +254,7 @@ One live entry limitation remains explicitly documented. / 一个实时入口限
 11. If updating `goldens/` or the thin harness scripts, keep them additive: they may validate report shapes and degraded-output boundaries, but they must not replace `test-scenarios.md` as the semantic regression fixture or become a second runtime authority. / 如需更新 `goldens/` 或薄层测试脚手架脚本，保持其增量性；不得替代 `test-scenarios.md` 或成为第二运行时权威。
 12. If archived markdown smoke reports are reused as report-shape evidence, revalidate them with `scripts/validate-report.sh` or mark them stale; non-markdown or in-thread smoke evidence must be reviewed against its own canonical source or fixture instead. Do not edit old smoke artefacts to simulate current compliance. / 如果归档的 Markdown 烟雾测试报告被作为报告格式证据重新使用，请用 `scripts/validate-report.sh` 重新验证或标记为过时。不要编辑旧烟雾测试产物来模拟当前合规。
 13. `scripts/check-smoke-evidence.sh` is a maintenance helper for archived markdown smoke reports only; do not use it to overclaim anything about non-markdown evidence or actual fresh-session runtime behaviour. / `scripts/check-smoke-evidence.sh` 仅作为归档 Markdown 烟雾测试报告的维护辅助工具；不要用它对非 Markdown 证据或实际新会话运行时行为做过度声明。
-14. If documenting or running CLI-based live acceptance, treat Claude Code authentication and leading-dash prompt delivery as operator prerequisites. Do not misclassify a `claude auth status` failure or bare-argv `---audit` parse collision as an `audit` runtime regression. / 在记录或运行基于 CLI 的实时验收时，将 Claude Code 认证和以连字符开头的提示投递视为操作者前提条件。不要将 `claude auth status` 失败或裸 argv `---audit` 解析冲突误分类为 `audit` 运行时回归。
+14. If documenting or running CLI-based live acceptance, treat Claude Code authentication and leading-dash prompt delivery as operator prerequisites. Do not misclassify a `claude auth status` failure or bare-argv `/audit` parse collision as an `audit` runtime regression. / 在记录或运行基于 CLI 的实时验收时，将 Claude Code 认证和以连字符开头的提示投递视为操作者前提条件。不要将 `claude auth status` 失败或裸 argv `/audit` 解析冲突误分类为 `audit` 运行时回归。
 
 Script-layer note / 脚本层注意事项：
 

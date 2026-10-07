@@ -1,7 +1,7 @@
 # know-unknowns — Quiz-Based Blindspot Diagnosis / 测出你“未知的未知”
 
-**Version**: v1.1.0
-**Last Updated**: 2026-07-14
+**Version**: v1.3.0
+**Last Updated**: 2026-08-18
 
 ---
 
@@ -12,6 +12,10 @@ A prompt-only skill that quizzes **you** on a work artifact you specify (a plan,
 纯 prompt skill：对你指定的工作产物（计划、spec、脚本、配置、skill、手稿章节、wiki 页面、目录、或会话中讨论的产物）向**你本人**出题，定位盲区：那些你不知道自己不知道的点。它按确定性规则抽样知识点、出一小组选择题、逐题深入讲解，并顺带把产物本身的可疑点标记出来（QC 辅助，不是 QC 替代）。
 
 ### Changelog / 版本历史
+
+v1.3.0 — new `--change [<range>]` flag: quiz a git change set instead of a whole artifact (bare = `git diff HEAD`; a token containing `..` is read as a range). / 新增 `--change [<range>]`：对 git 改动集出题，而非整个产物（裸用 = `git diff HEAD`；含 `..` 的 token 视为范围）。
+
+v1.2.0 — "When to run" guidance and clarified boundaries against interview-style and brainstorming skills. / 新增"何时运行"指引，并厘清与访谈类、头脑风暴类 skill 的边界。
 
 v1.1.0 — first public release. / 首个公开发布版。
 
@@ -28,7 +32,7 @@ know-unknowns 就是从这个“考我”的习惯长出来的。AI 干得越多
 ## Usage / 用法
 
 ```
-/know-unknowns [target] [--<coverage%>] [--focus "<topic/section>"] [--save] [--verify]
+/know-unknowns [target] [--<coverage%>] [--focus "<topic/section>"] [--change [<range>]] [--save] [--verify]
 ```
 
 | Flag | Meaning |
@@ -36,6 +40,7 @@ know-unknowns 就是从这个“考我”的习惯长出来的。AI 干得越多
 | `target` | File path, directory, or in-conversation reference (`"the plan above"`); auto-detect with confirmation when omitted |
 | `--<coverage%>` | Sampling coverage as a literal integer flag, e.g. `--50` (default 30) |
 | `--focus` | Restrict inventory and sampling to a named topic/section |
+| `--change` | Quiz a git change set: bare = `git diff HEAD` (worktree incl. staged vs the last commit); an optional range such as `main..HEAD`; a positional target restricts the diff to that path |
 | `--save` | Write the post-test report to a file |
 | `--verify` | Blind-review the question set with an isolated subagent before administration |
 

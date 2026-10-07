@@ -55,11 +55,11 @@
 
 ### #9 Git light-touch integration
 - **Maps to**: Phase 1 enhancement
-- **What**: At `done` time only, check `git status` and remind user if uncommitted changes exist. No auto-commit, no auto-tag. Consistent with security.md "Do not use git push unless explicitly asked"
+- **What**: At `done` time only, check `git status` and remind user if uncommitted changes exist. No auto-commit, no auto-tag. Consistent with security.md "AI never runs git push — no authorization unlocks it; the user runs it"
 
 ### #10 Orchestrator integration doc
 - **Maps to**: Phase 1 enhancement
-- **What**: Document in SKILL.md how `work` step 5's contract passes to orchestrator-protocol for execution governance. Currently only a one-line comment (L69)
+- **What**: Document in SKILL.md how `work` step 5's contract passes to the task lifecycle contract (`CLAUDE.md` § Workflow) for execution governance. Currently only a one-line comment (L69). *(Note: `rules/orchestrator-protocol.md` was retired 2026-08-05; its loop and limits are inlined in `commands/auto-run.md` §4.)*
 
 ### #12 Progress overview bar
 - **Maps to**: Phase 1 enhancement
