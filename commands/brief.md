@@ -2,7 +2,7 @@
 description: "Enhanced Decision Brief — detect explicit or implicit decision-points, self-review with /rus-style multi-pass (default 3, configurable via --N), and translate to plain language; outputs a Brief the user can decide on painlessly"
 allowed-tools: ""
 ---
-<!-- version: 0.1.11 (2026-08-27) — 🎚️等级 L2 example re-synced to `/qc --loop`. -->
+<!-- version: 0.1.12 (2026-10-08) — the 自审分歧 closing line and the full-divergence warning print the pass count actually run (`<N>`) instead of a fixed 三次, the closing line calls them 同上下文自审 rather than 独立审查, and full divergence is defined for any N ≥ 2. -->
 
 # /brief — Enhanced Decision Brief
 
@@ -229,7 +229,7 @@ Two layers, applied independently across N passes.
 | All N pass agree on letter | use that letter; no 自审分歧 section |
 | All N pass agree on letter but differ on rationale | use that letter + brief unified rationale |
 | Letters diverge (any divergence at all) | use Draft Brief's original letter; emit 自审分歧 section with full per-pass rationale |
-| 3 distinct letters in a 3-pass run | use Draft Brief's original letter; emit 自审分歧 + warning footer `⚠️ 三次审查完全分歧 — 建议运行 /meta-think 进行项目级审视` |
+| Full divergence: N ≥ 2 and every pass picks a different letter (at the default `--3`, 3 distinct letters) | use Draft Brief's original letter; emit 自审分歧 + warning footer `⚠️ <N> 次审查完全分歧 — 建议运行 /meta-think 进行项目级审视`, `<N>` being the pass count actually run |
 
 **Why no auto-majority-vote**: N "independent" passes aggregated as majority gives a false sense of objectivity. Divergence is the finding — surface it, let the user decide.
 
@@ -258,7 +258,7 @@ Two layers, applied independently across N passes.
     - `L3（高 stakes 但仍可修订 — /qc --sub，一遍隔离复核；用于近终稿 / 终版分析流水线）`
     - `L2（中等 stakes — /qc --loop，inline 排干-确认，不派发子代理，另加证据行；用于多文件代码、首稿章节、分析摘要）`
     - `L1（routine — 自审 + 证据行；用于单文件小改、单 citation 验证、临时脚本）`
-  - Letter range (canonicalized v0.1.3 from 2026-05-09 fresh-session Test 2 — use when options span ≥1 tier; must enumerate per-option mapping inline to avoid ambiguity): `L0–L2（视选项不同：B 保持现状无代码改动 → L0；A 切到 data.table 通常涉及 5+ 文件 → L2 多文件 refactor；C 选择性混合视影响范围 L1–L2）`
+  - Letter range (canonicalized v0.1.3 from 2026-05-09 fresh-session Test 2 — use when options span ≥1 tier; must enumerate per-option mapping inline to avoid ambiguity): `L0–L3（视选项不同：B 保持现状无代码改动 → L0；A 切到 data.table 通常涉及 5+ 文件 → L3 复杂 refactor；C 选择性混合视影响范围 L1–L2）`
 - **Full treatment** (full plain-language rewrite): ⚖️核心权衡, 🎯选项, 💡建议
 
 #### Style rules
@@ -318,7 +318,7 @@ If a gloss fails the check, **revert that field** to original wording with a par
 | 2 | B | [一句话] | Completeness |
 | 3 | A | [一句话] | — |
 
-三次独立审查未完全一致，最终建议供参考；请综合分歧自行判断。
+<N> 次同上下文自审未完全一致，最终建议供参考；请综合分歧自行判断。
 
 ### 审查摘要（仅当审查发现实质问题时出现）
 - **正确性**：[OK / 问题描述 — 若多 pass 维度判定分歧，展开为：Pass 1 [OK / 描述] / Pass 2 [OK / 描述] / Pass 3 [OK / 描述]]
@@ -331,6 +331,8 @@ If a gloss fails the check, **revert that field** to original wording with a par
 ```
 
 Sections 原文映射 / 自审分歧 / 审查摘要 are conditional — empty cases collapsed to keep output lean.
+
+`<N>` in the 自审分歧 closing line and in the full-divergence warning is the pass count actually run (3 by default, up to 5): print the number, never the placeholder.
 
 **Binary decision footer**: when the decision is binary (approve/reject) and the Brief omits 选项 listing per CLAUDE.md spec, replace the trailing `/days` line with: `> 决定后告知决定结果即可（无字母选项可传给 /days）`.
 
@@ -371,7 +373,7 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 | Multiple decision-points | Candidate list `(a) X / (b) Y / (c) Z` + ask user to specify or use `/brief -N` |
 | Context compacted | Construct from remaining; 原文映射 notes incompleteness with `[partial: 原回复已压缩]` |
 | L4 stakes + `--N` where N < 3 | Auto-upgrade to `--3` with annotation `L4 决策已自动升级为 3-pass 审查（原 --N → --3）` |
-| 3 passes diverge on recommendation letter | Use Draft Brief's original; expand 自审分歧 with full per-pass rationale; warn `⚠️ 三次审查完全分歧 — 建议运行 /meta-think 进行项目级审视` |
+| Full divergence (N ≥ 2, every pass a different letter) | Use Draft Brief's original; expand 自审分歧 with full per-pass rationale; warn `⚠️ <N> 次审查完全分歧 — 建议运行 /meta-think 进行项目级审视` |
 | Target already `/brief`-enhanced (re-invoke) | Detect `决策简报（增强版）` label; output: `检测到目标已是 /brief 增强版输出。要审查它请用 /rus --3；要做项目级重审用 /meta-think。` |
 | Binary decision (approve/reject) | Collapse 选项 listing per CLAUDE.md spec; keep 等级; still gloss 核心权衡 + 建议; rewrite footer to `决定后告知决定结果即可（无字母选项可传给 /days）` |
 | Topic hint matches nothing | `未在近期上下文中找到与 "[hint]" 相关的决策点。请确认话题描述。` |
