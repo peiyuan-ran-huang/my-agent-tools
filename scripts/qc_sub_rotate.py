@@ -564,6 +564,11 @@ def selftest():
             pathlib.Path.iterdir = real_iterdir
         check("unlistable working directory -> rc1, a fresh ID still rc0", rc_this == 1 and rc_fresh == 0)
 
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc_bad = main(["--bogus"])
+    check("unknown option -> rc2 and the usage is printed", rc_bad == 2 and buf.getvalue().startswith("Usage:"))
+
     print("qc_sub_rotate selftest: %d legs failed%s" % (len(fails), (": " + "; ".join(fails)) if fails else ""))
     return 1 if fails else 0
 
@@ -587,7 +592,9 @@ def main(argv):
             else:
                 raise ValueError(opt)
     except (IndexError, ValueError):
-        print(__doc__.split("\n\n")[1])
+        paras = __doc__.split("\n\n")
+        u = next(i for i, p in enumerate(paras) if p.startswith("Usage:"))
+        print("\n\n".join(paras[u:u + 2]))
         return 2
     if today != real_today and (
             os.path.normcase(os.path.realpath(root)) == os.path.normcase(os.path.realpath("C:/tmp"))):
