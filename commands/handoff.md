@@ -171,7 +171,9 @@ then one exit round re-read from disk that applies zero fixes. The substantive
 checks that were previously the whole of this phase remain the review's content:
 re-read the generated file against the source conversation, and confirm every
 non-regenerable value (paths, IDs, commands, thresholds) was carried across.
-Close with `已核：<claim> via <tool + its output>；未核：<claim>`.
+Close with `已核：<claim> via <tool + its output>；未核：<claim>`, written in the
+session language (in an English session:
+`Verified: <claim> via <tool + its output>; Unverified: <claim>`).
 
 Escalate to a **dispatching** `/qc` run only if this handoff is itself high-stakes
 (a submission-grade or persistent-state artifact), in which case use the ladder's

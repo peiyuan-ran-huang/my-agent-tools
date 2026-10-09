@@ -167,7 +167,9 @@ primarily goal-oriented):
    and the evidence line must say `in-context re-read`. Its content is the same substantive check as before: re-read the
    generated prompt against the source conversation and confirm every
    non-regenerable value survived. Close with
-   `已核：<claim> via <tool + its output>；未核：<claim>`.
+   `已核：<claim> via <tool + its output>；未核：<claim>`, written in the session
+   language (in an English session:
+   `Verified: <claim> via <tool + its output>; Unverified: <claim>`).
 
    Escalate to a **dispatching** `/qc` run only if this prompt is itself
    high-stakes, in which case use the ladder's current L3/L4 form per

@@ -1,11 +1,57 @@
 ---
-description: "List every pending [user action] item it can discover (BLOCKING vs LATER/DEFERRED, numbered), declaring coverage when a source could not be scanned — unless --list is given, each pending decision is expanded via /brief --5 where that command is reachable, and each action item gets a 去哪/做什么/命令/完成后 recipe, runnable where the source supports one and marked non-runnable where it does not (--list gives the bare index)"
+description: "List every pending [user action] item it can discover (BLOCKING vs LATER/DEFERRED, numbered), declaring coverage when a source could not be scanned — unless --list is given, each pending decision is expanded via /brief --5 where that command is reachable, and each action item gets a where / what / command / afterwards recipe (rendered in the session language), runnable where the source supports one and marked non-runnable where it does not (--list gives the bare index)"
 argument-hint: "[--blocking | --later] [--list]"
 allowed-tools: Read, Grep, Glob, TaskList, Bash(ls:*)
 ---
 <!-- version: 0.1.1 (2026-10-08) — fixes the two Minors that v0.1.0's acceptance (2026-10-07) deferred: the truncation note prints no `-N` in the brief.md-unreadable mode, and brief.md § Word Cap no longer binds a roster Brief at all. -->
 
 # /user-action — 用户侧待办清单
+
+## Language
+
+This published version renders the **entire roster in the session's language**: mirror whatever language the user is working in (English session → English roster; Chinese session → Chinese roster; mixed → majority language). This covers the tier headers, the item kinds, every field label, every status and fidelity marker, the empty-result and coverage strings, the two closing lines and 下一步. Each Brief box follows `brief.md` § Language, which renders it in the same session language; the plain box printed when `brief.md` is unreadable (§ Degradation) renders its labels in the session language too, using the last two rows of the table below (they match `brief.md`'s own English labels), even where the box's source spec says the box is always Chinese.
+
+The template in § Output and the strings quoted elsewhere in this file are written in **Chinese** (the author's original working language). They show *layout and meaning*, not a language mandate. In an English session, render the English equivalents:
+
+| Chinese (in this file) | English equivalent |
+|---|---|
+| ⛔ BLOCKING — 我在等你（N 项） | ⛔ BLOCKING — waiting on you (N items) |
+| 🕒 LATER / DEFERRED — 你的，但没人在等（M 项） | 🕒 LATER / DEFERRED — yours, nothing waiting on it (M items) |
+| `[决策]` / `[行动]` | `[decision]` / `[action]` |
+| 来源 | Source |
+| 去哪 / 做什么 / 命令 / 完成后 | Where / What / Command / Afterwards |
+| 已核实 | verified |
+| 已核对原文 | checked against source |
+| ⚠️ 未核实 | ⚠️ unverified |
+| ⛔ 不可运行：<原因> | ⛔ not runnable: <reason> |
+| 命令：不适用（本项无终端步骤） | Command: n/a (no terminal step) |
+| 命令：⛔ 不可运行：来源未给出可逐字引用的命令 | Command: ⛔ not runnable: the source gives no command to quote verbatim |
+| ⚠️ 状态未复核 | ⚠️ state not re-checked |
+| [已脱敏] | [redacted] |
+| [待补值] | [value needed] |
+| 不可用（共享锚点） / 不可用（锚点直出） | unavailable (shared anchor) / unavailable (anchor-direct) |
+| 原文映射 | Source mapping |
+| 覆盖未确立 — <…> | coverage not established — <…> |
+| （N 项，覆盖未确立） | (N items, coverage not established) |
+| （已找到 0 项；总数未知，覆盖未确立） | (0 found; total unknown, coverage not established) |
+| 编号为临时 | numbers are provisional |
+| 当前无待办用户侧事项（0 BLOCKING / 0 DEFERRED） | Nothing is waiting on you (0 BLOCKING / 0 DEFERRED) |
+| 0 BLOCKING（LATER 尚有 M 项，本次未列） | 0 BLOCKING (M LATER items exist, not listed this run) |
+| 0 DEFERRED（BLOCKING 尚有 N 项，本次未列） | 0 DEFERRED (N BLOCKING items exist, not listed this run) |
+| 下一步：<标题> — <…> / 无下一步 | Next step: <title> — <…> / No next step |
+| `← 来源锚点：「<引用片段>」 + Phase 3 完整性审查补入（追加考量）` | `← source anchor: "<quoted fragment>" + Phase 3 completeness-review addition (added consideration)` |
+| 🔴 决策简报 (the plain box, § Degradation only) | 🔴 Decision Brief |
+| 📍 背景 / 🎚️ 等级 / ⚖️ 核心权衡 / 🎯 选项 / 💡 建议 / ❓ 请决定 | 📍 Context / 🎚️ Level / ⚖️ Core trade-off / 🎯 Options / 💡 Recommendation / ❓ Decision needed |
+
+The closing lines in § Output (the `/days` advisory in its two forms, and the source-mapping line) render the same way, for example in an English session:
+
+- footer kept: `This roster's numbers are not /days option numbers; that Brief's own lettered options work as usual (a binary Brief has none: follow its own footer).`
+- footer dropped: `/days cannot target one item in this roster (empty, a letter and a number all resolve to the last Brief, and these numbers are not option numbers). Name the item by title (an item marked unavailable (…) only by title), or reopen it first with its own /brief -<N> --5.`
+- source-mapping line: `Full source mapping for any decision item that printed a -N: /brief -<N> --5, where N is that item's own decision-point number, not its number in this roster (items marked unavailable (…) have no -N and are not covered).`
+
+Wherever this file names a `brief.md` header by its Chinese literal (`决策简报（增强版）`, `决策简报`), its session-language rendering is meant too: `brief.md`'s Stage 0 and Stage 1 accept either. The Chinese utterances quoted in § Sources row 5 (「以后再说」 and the like) are detection examples, not output: match their equivalents in whatever language the user writes.
+
+> Note: this is an intentional difference from the author's local version, whose roster is always Chinese. It is changed here so colleagues working in English get an English roster.
 
 ## Trigger
 

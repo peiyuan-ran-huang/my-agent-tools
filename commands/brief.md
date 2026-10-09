@@ -41,7 +41,7 @@ Activate ONLY when invoked via `/brief`. Do not activate on natural language suc
 |---|---|
 | `/brief` | Default — detect most recent decision-point in context |
 | `/brief "<topic hint>"` or `/brief '<topic hint>'` | Quoted hint narrows detection scope; double and single quotes accepted equivalently. Empty quoted string (`""` / `''`) falls through to bare `/brief` behavior (auto-detect most recent) |
-| `/brief -N` | Nth-most-recent **decision-point** (not Nth message); pure digits only. Indexing skips Stage 0-rejected turns: enhanced Briefs (`决策简报（增强版）`) do not consume index slots |
+| `/brief -N` | Nth-most-recent **decision-point** (not Nth message); pure digits only. Indexing skips Stage 0-rejected turns: enhanced Briefs (`决策简报（增强版）`, or its § Language rendering such as `Decision Brief (Enhanced)`) do not consume index slots |
 | `/brief --N` (N ∈ {1,2,3,4,5}) | Counterfactual depth override; default = 3; `--1` is hard-upgraded to `--3` on L4 stakes |
 | `/brief -N --M` / `/brief "<hint>" --M` / `/brief "<hint>" -N --M` | Mixed forms valid; any subset of {hint, -N, --M} may be combined; order irrelevant |
 | `/brief --0` / `--6+` / `--abc` / `/brief -0` | Malformed: print syntax block, refuse (`-0` is semantically meaningless: zeroth-most-recent decision-point does not exist) |
@@ -54,9 +54,9 @@ Activate ONLY when invoked via `/brief`. Do not activate on natural language suc
 
 **Scan window**: ~10 most-recent assistant turns (assistant-only; user turns excluded). Sliding window from latest assistant turn backward. If no decision-point found within initial 10, expand to 20 before falling through to the "No decision-point in context" Degradation row.
 
-**Stage 0 (precedence)**: if a candidate header matches `决策简报（增强版）`, do NOT treat as a normal Brief detection. Route to the "Target already `/brief`-enhanced (re-invoke)" Degradation row instead.
+**Stage 0 (precedence)**: if a candidate header matches `决策简报（增强版）` or its rendering in any session language (§ Language, e.g. `Decision Brief (Enhanced)`), do NOT treat as a normal Brief detection. Route to the "Target already `/brief`-enhanced (re-invoke)" Degradation row instead.
 
-**Stage 1 — Explicit Brief detection**: scan for literal `决策简报` header (excluding the `（增强版）` variant caught at Stage 0) or `━━━` box markers.
+**Stage 1 — Explicit Brief detection**: scan for `━━━` box markers or a `决策简报` header (or its session-language rendering, e.g. `Decision Brief`). The enhanced variant is caught at Stage 0, not here.
 
 **Stage 2 — Explicit decision signals** (a turn with 2+ signals = decision-point):
 - Option enumeration (numbered/lettered lists with "option" / "选项" / "approach" / "方案")
@@ -374,7 +374,7 @@ When content + structure exceed cap, trim in this order — lowest priority firs
 | Context compacted | Construct from remaining; 原文映射 notes incompleteness with `[partial: 原回复已压缩]` |
 | L4 stakes + `--N` where N < 3 | Auto-upgrade to `--3` with annotation `L4 决策已自动升级为 3-pass 审查（原 --N → --3）` |
 | Full divergence (N ≥ 2, every pass a different letter) | Use Draft Brief's original; expand 自审分歧 with full per-pass rationale; warn `⚠️ <N> 次审查完全分歧 — 建议运行 /meta-think 进行项目级审视` |
-| Target already `/brief`-enhanced (re-invoke) | Detect `决策简报（增强版）` label; output: `检测到目标已是 /brief 增强版输出。要审查它请用 /rus --3；要做项目级重审用 /meta-think。` |
+| Target already `/brief`-enhanced (re-invoke) | Detect the `决策简报（增强版）` label or its session-language rendering; output: `检测到目标已是 /brief 增强版输出。要审查它请用 /rus --3；要做项目级重审用 /meta-think。` |
 | Binary decision (approve/reject) | Collapse 选项 listing per CLAUDE.md spec; keep 等级; still gloss 核心权衡 + 建议; rewrite footer to `决定后告知决定结果即可（无字母选项可传给 /days）` |
 | Topic hint matches nothing | `未在近期上下文中找到与 "[hint]" 相关的决策点。请确认话题描述。` |
 | `-N` out of range (only M < N decision-points exist) | Refuse: `上下文中只检测到 M 个决策点，无法定位 -N。请用更小的 N 或裸 /brief。` (v0.1.0 conservative) |
