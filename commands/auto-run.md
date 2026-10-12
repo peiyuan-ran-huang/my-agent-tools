@@ -2,7 +2,7 @@
 description: "Autonomous task completion — run the current in-session task to the end with safety-bounded decision autonomy; deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail under C:/tmp/"
 argument-hint: "[--notify] [--lite] [task scope / constraints]"
 ---
-<!-- version: 1.5.18 (2026-08-27) — §5 ladder restatement re-synced: L2 = inline `/qc --loop` + evidence line. -->
+<!-- version: 1.5.19 (2026-10-12) — review-depth note no longer calls /brief's default lighter (it is 5 since /brief v0.2.0). -->
 
 # /auto-run — Autonomous Task Completion
 
@@ -74,7 +74,7 @@ To keep the main context lean on long runs — the only autonomy-compatible leve
 
 **When uncertain** whether a fork is routine or major → **default to major (pause)**, per CLAUDE.md's "ambiguous cases default to higher level". An autonomous agent must not default *down* to routine just to avoid pausing — that is the riskier direction.
 
-**Review depth (`--5`)**: the max 5-pass depth on both routine (`/rus --5`) and major (`/brief --5`) inline reviews is **deliberate** — autonomous runs (user away) warrant higher confidence than the shallower defaults of attended `/rus`/`/brief` (e.g. `/brief`'s interactive default is lighter). This is a user-selected quality-over-token choice; do not down-tune it.
+**Review depth (`--5`)**: the max 5-pass depth on both routine (`/rus --5`) and major (`/brief --5`) inline reviews is **deliberate** — autonomous runs (user away) warrant higher confidence than the shallower default of attended `/rus` (single pass); `/brief` has defaulted to 5 since v0.2.0, so its `--5` here is explicit rather than an increase. This is a user-selected quality-over-token choice; do not down-tune it.
 
 ### Unconditional hard stops (never autonomous — Q1 user choice)
 These always stop for the user regardless of your confidence:
