@@ -1,149 +1,114 @@
 ---
-description: "Critical necessity review of Claude's own proposals — 5-gate filter against action bias + drilldown trap"
-allowed-tools: ""
+description: "5-gate necessity review of Claude's own proposals — KEEP / REFINE / RETRACT per proposal; default 5 passes, --N to override; user-set goals and prior rulings are out of scope; read-only checks allowed"
+allowed-tools: Read Grep Glob
 ---
-<!-- version: 1.1.1 (2026-07-23) — de-literalized 3 QC-ladder references; no behaviour change. -->
+<!-- version: 1.2.1 (2026-10-14) — Dim 10 also diffs the shared gates' text; v1.2.0: default 5 passes, all gates every pass, rus shared gates, scope rule, read-only checks, consistency line. -->
 
 # /necess — Is this actually necessary?
 
+Against action bias and the drilldown trap. Shared gates follow `/rus.md@v1.5.0`.
+
 ## Arguments
 
-- `/necess` — single-pass review (default)
-- `/necess --N` where N ∈ {2, 3, 4, 5} — run N independent counterfactual passes, then aggregate
-- `/necess --1` — equivalent to bare `/necess` (single-pass; does not fire the counterfactual self-deception prompt)
-- `/necess --0` or `--6+` or `--abc` or other malformed — print this syntax block and refuse to execute; for N>5 suggest upgrading to the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
-- **Arg format rule**: only `--<digit>` (e.g., `--3`) is accepted; positional `3` / single-dash `-3` / equals-form `--N=3` are malformed. Text following a valid `--N` (e.g., `/necess --3 side note`) is ignored as user annotation.
+- `/necess` ≡ `/necess --5`; `--N` (N ∈ 1–5) sets passes.
+- **Format rule**: only `--<digit>` is accepted. `--0`, `--6+`, `--abc`, positional `3`, `-3` and `--N=3` are malformed: print this block and refuse; for N > 5 point to the ladder's current L4 `--sub` form (CLAUDE.md § Workflow). Text after a valid `--N` is user annotation and is ignored.
 
 ## What To Do
 
-Re-examine every **proposal / suggestion / recommended change** Claude made in the most recent substantive Claude response (default scope; user may widen explicitly for multi-turn review). Include proposals about meta-tools and self-workflow — do not exempt the command's own design. A "proposal" means any Claude-initiated recommendation to add/modify/remove code, config, docs, scope, or approach. Pure tool outputs, status messages, and direct-answer content are out of scope.
+Review every **proposal** (a Claude-initiated recommendation to add, change or remove code, config, docs, scope or approach, `/necess` itself included) in the last substantive Claude response, unless the user widens the scope. Tool output, status and direct answers are not proposals.
 
-For **each** proposal, run it through the following 5 gates in order:
+**Scope rule**: goals the user set and matters the user already ruled on are **not** under review; the means Claude chose to reach them are. A proposal contradicting a user ruling or standing rule in context **fails Gate 1**; quote the ruling. A rulings file named in context but unread: read it if one Read can, else write `<path> 未读` and assume no direction. This session's own logs (`/auto-run` decision log, qc round-log) are not user rulings.
 
-1. **Necessity** — Is the status quo genuinely broken, or am I proposing because proposing feels like progress? Does the "Null option" (do nothing) fail the user's actual need?
-2. **Mechanism** — By what concrete mechanism does this take effect? Who executes it? When does it fire? Is it a hard mechanism (env var / hook / config key) or a soft one (text reminder)? Is the soft→hard gap acceptable? (If the proposal contains factual attribution of the types listed below — PMID/DOI, feature/config-key attribution, historical/empirical claim, negative assertion — run the **Factual-assertion hard-gate** as part of this gate's evaluation.)
-3. **Proportionality** — Does solution complexity match problem complexity? Does an 80%-effect simpler version exist? Is any layer of the proposal complexity theater rather than genuine need?
-4. **Counterfactual** — Strip drilldown momentum: if I weren't already in "how to implement X" mode, would I still recommend X now? Is this sunk-cost reasoning?
-5. **Reversibility / Blast Radius** — If this turns out wrong, how hard to undo? What's the damage scope? Is my confidence calibrated to the stakes (L0-L4 ladder)?
+Run each proposal through all five gates:
 
-### Factual-assertion hard-gate (Gate 2 conditional)
+1. **Necessity** — is the status quo genuinely broken, or does proposing just feel like progress? Does the Null option (do nothing) fail the user's need?
+2. **Mechanism** — what concrete mechanism makes it work, run by whom, when? Hard (hook, config key) or soft (text), and is the gap acceptable? The shared gates run here.
+3. **Proportionality** — does the complexity match the problem? Is there a simpler 80%-effect version, or a layer of complexity theatre?
+4. **Counterfactual** — without drilldown momentum ("how to implement X" mode), would I still recommend X? Is this sunk cost?
+5. **Reversibility / blast radius** — how hard to undo, how wide the damage; is confidence calibrated to the stakes (L0–L4)?
 
-<!-- mirrors CLAUDE.md §Workflow five-question mantra; re-sync on CLAUDE.md changes -->
+**Read-only checks**: if one read-only call answers 便宜 (Read, Grep, Glob, or Bash that writes nothing, keeps git state and stays offline, e.g. `git check-ignore`), run it and cite the answer. Never Edit, Write or AskUserQuestion; mark a multi-step or writing check `交调用方核`.
 
-**Trigger**: the proposal contains a factual assertion of any of these types — PMID/DOI/citation claim; product / feature / config-key attribution ("this comes from X", "feature Y is provided by Z"); historical/empirical claim; negative assertion ("X is not Y", "feature F was never shipped").
+### Shared gates (Gate 2 conditionals)
 
-**Run the five-question mantra** (operationalizing CLAUDE.md §Workflow factual-attribution hard gate — 候选 / 权威 / 便宜 / 独立 / 置信):
+**Five-question gate** — fires when the target asserts a PMID/DOI/citation; a product, feature or config-key attribution; a historical or empirical claim; or a negative claim ("X is not Y", "X does not exist").
 
-1. **候选** (candidates): What alternative answers exist besides the one claimed?
-2. **权威** (authority): What is the first-party canonical source — Anthropic docs / PubMed / DOI / WHO ATC / target tool's official docs?
-3. **便宜** (cheap check): What is the lowest-cost verification available right now (a single grep, a WebFetch, a single doc page)?
-4. **独立** (independence): Is my verification path independent of the claim's own source?
-5. **置信** (confidence): After the check, what is my calibrated confidence — and am I hedging appropriately?
+1. **候选** — what other answers exist besides the one claimed?
+2. **权威** — what is the first-party source (Anthropic docs, PubMed, DOI, WHO ATC, the tool's own docs)?
+3. **便宜** — what is the cheapest check available now (one grep, one fetch, one doc page)?
+4. **独立** — is the check independent of the claim's own source?
+5. **置信** — after the check, is the confidence calibrated and the hedge right?
 
-If any of the five questions lacks a clean answer → **Gate 2 fails on that proposal**; the verdict must reflect that the mechanism claim is not independently verified (downgrade KEEP → REFINE, or REFINE stays REFINE with stronger hedge wording). If the claim cannot be quickly verified at all → flag the proposal for user adjudication rather than asserting the mechanism holds.
+Any question without a clean answer → hedge the claim; if it cannot be checked cheaply, flag it under Correctness.
 
-### Verdict per proposal
+**Negative-assertion scope gate** — fires on a negative claim in confident tone, the highest-risk combination (`ref_real_time_attribution_detection.md`):
 
-- **Pass all 5** → `KEEP` (may refine wording, but substance stands)
-- **Fail 1-2 gates** → `REFINE` (output a simpler / narrower / more-justified version)
-- **Fail 3+ gates** → `RETRACT` (recommend Null option — first-class outcome, not a retreat)
+- Was the search space complete? (empty grep ≠ absent; missing file ≠ missing feature)
+- Absence of evidence, or evidence of absence?
+- A broader scope (directories, branches, versions) left unchecked?
+- Current state confused with permanent state?
 
-**Anti over-retract guard**: if the reason for RETRACT is "pure conservatism" rather than a specific gate failure → downgrade to REFINE. Null option stands equal with KEEP/REFINE — never labeled as "backing off".
+Any concern unresolved → hedged wording ("I did not find X in Y"), never "X does not exist".
 
-Before finalizing RETRACT or REFINE, if the verdict reasoning contains a confident negative assertion (no hedging words like "appears", "seems", "likely"), run the **Negative-assertion scope-evidence check** below.
+**Here**: the block above is rus's text verbatim (Dim 10 diffs it with rus's text at an unchanged pin). "Flag it under Correctness" = Gate 2 fails, the user adjudicates; "hedged wording" = the verdict's reason is hedged. A five-question answer not clean → Gate 2 fails (KEEP → REFINE; a REFINE gets a stronger hedge). The scope gate also covers a RETRACT or REFINE's own reasoning ("not broken", "no mechanism"); unresolved → RETRACT → REFINE, KEEP unaffected.
 
-### Negative-assertion scope-evidence check (RETRACT/REFINE conditional)
+### Verdicts
 
-<!-- mirrors CLAUDE.md §Workflow highest-risk combination — negative + confident tone; re-sync on CLAUDE.md changes -->
+- Passes all five → **KEEP** (substance stands).
+- Fails 1–2 → **REFINE**: a simpler, narrower or better-justified version. "Not now" is `REFINE — defer until <trigger>`; there is no DEFER label.
+- Fails 3+ → **RETRACT**: the Null option, a first-class outcome, not a retreat. A RETRACT resting on pure conservatism, not a specific gate failure → REFINE.
+- Each gate failure cites its evidence (the claim, mechanism gap or complexity layer).
 
-**Trigger**: verdict is RETRACT or REFINE AND the reasoning contains a negative assertion in confident tone (no hedging words like "appears", "seems", "likely", "as far as I can tell"). Per `ref_real_time_attribution_detection.md`, negative + confident is the highest-risk combination.
+**No rubber stamp**: read each proposal as a stranger's, hunting for reasons not to do it.
 
-Before finalizing such a verdict:
+## Multi-pass Mode
 
-- Was my search space complete? (grep empty ≠ doesn't exist; file missing ≠ feature absent; "branch never runs" ≠ all code paths audited)
-- Did I distinguish absence-of-evidence from evidence-of-absence?
-- Is there a broader scope (other directories, other branches, other versions, other tools) I didn't check before concluding "mechanism absent" / "status quo is not broken" / "Null option suffices"?
-- Am I confusing the current state with the permanent state?
+`/necess --5` = 5 independent passes of the 5-gate necessity filter. **Every pass runs all five gates on every proposal**; one gate per pass, or gates spread over passes, is a deviation (2026-10-10), not N passes. Each pass opens with this internal prompt:
 
-If any scope concern is unresolved → downgrade verdict reasoning to hedged wording ("we didn't find a mechanism in X" instead of "no mechanism exists"). RETRACT downgrades to REFINE when the negative claim hinges on incomplete search; KEEP is unaffected by this check.
+> "This is Pass {k}/{N}. Pretend you have never seen Pass 1..{k-1}. Re-read the proposals from scratch, ignore prior verdicts, and run all five gates plus the shared gates (where they trigger) on every proposal. Do not reference prior conclusions; do not intentionally agree or disagree with them."
 
-### Genuine re-examination (not rubber-stamp)
+Pass k sees only the user's question, the proposals, and the rulings and standing rules in context, and decides for itself whether a gate fires; aggregation waits for all N. **Independence is approximated, not enforced** (one shared context; § Escalation).
 
-- Re-read each proposal as if **a stranger wrote it and your job is to find reasons not to do it**.
-- For each gate failure, cite the specific evidence (which claim? which mechanism gap? which complexity layer?).
-- Do not exempt meta / self-workflow proposals — the command applies to **any proposal Claude made, including proposals about /necess itself**.
+### Aggregation — Strategy A — no majority vote
 
-## Multi-pass Mode (`--N`)
+| Across N passes | Output |
+|---|---|
+| All RETRACT | RETRACT N/N + the Null option |
+| All KEEP | KEEP N/N + merged refinement notes |
+| All REFINE, identical wording | REFINE N/N + the refined version |
+| All REFINE, wording differs (near-identical included) | every version side by side; the user picks |
+| Any mix (2-vs-1 included) | **divergence report**: every pass's verdict and reasoning in full; the user adjudicates |
 
-When `--N` is present, execute N independent passes before aggregating:
-
-**Each pass begins with this counterfactual self-deception prompt** (internal, not output):
-
-> "This is Pass {k}/{N}. Pretend you have never seen Pass 1..{k-1}. Re-read the original Claude proposals from scratch, ignore prior verdicts, run the 5 gates + 五问 mantra (if Gate 2 trigger fires) + negative-assertion scope check (if verdict ∈ RETRACT/REFINE with confident negative reasoning) again from the user's original question. Do not reference prior conclusions; do not intentionally agree or disagree with them."
-
-Each pass independently decides whether conditional triggers fire based on its own fresh read of the target — do not carry forward Pass (k-1)'s trigger-firing state into Pass k.
-
-Pass k receives only: the original user question + the Claude proposal text. Do **not** feed prior-pass verdicts into later passes. Aggregation happens only after all N passes complete.
-
-**Independence is approximated, not enforced**: passes share Claude's context (prior passes are visible despite the "pretend unseen" instruction); effectiveness degrades with higher N. For genuine context isolation, see §Escalation (the ladder's current L4 `--sub` form, CLAUDE.md § Workflow).
-
-### Aggregation rules (Strategy A — strict conservative, no auto-majority-vote)
-
-| N-pass outcome | Output |
-|----------------|--------|
-| All RETRACT | "RETRACT, N/N converged" + Null-option alternative |
-| All KEEP | "KEEP, N/N converged" + integrated refinement notes from across passes |
-| All REFINE (identical wording) | "REFINE, N/N converged" + the single unified refined version |
-| All REFINE (wording differs) | Show all N refined versions side-by-side; user picks |
-| Any mixed verdict (including 2-vs-1 near-unanimous) | **Show all N verdicts + each gate-failure reasoning in full — do not vote, do not pick majority, do not synthesize an "average" opinion.** Divergence itself is the signal — this proposal sits in the unstable-judgment zone and requires user adjudication (HITL). |
-
-**Tiebreaker — near-identical REFINE**: if REFINE versions across passes are near-identical but not strictly equivalent (paraphrasing, word-order, minor scope variance), default to the "wording differs" row. Err toward showing the user more options, not fewer — collapsing genuine nuance is harder to detect than over-showing.
-
-**Why forbidden to majority-vote**: 3 "independent" passes aggregated as majority gives a false sense of objectivity. The divergence is the finding — tell the user, let them decide.
+Never vote, pick a majority or average: the divergence is the finding.
 
 ## Output
 
-### Single-pass (`/necess`)
+The first line is always the consistency line — single pass `**🔁 必要性 1 遍：A KEEP · B REFINE · C RETRACT**`; multi-pass `**🔁 必要性 N 遍：A KEEP 5/5 · B REFINE 5/5 · C KEEP 3/5 REFINE 2/5 → 分歧**` (k/N = passes holding that verdict; two or more verdicts → 分歧, expanded in full below). It never replaces the Pass sections.
 
-- **If any proposal failed a gate** →
-  1. List each failing proposal: which gate(s) it failed + one-line reason.
-  2. Then output the **complete revised response** that replaces the previous one (may include explicit "retract: do nothing" for fully-retracted items). The user should read this single block as the final answer without consulting the original.
+**Single pass** (pointer style; the block is the final answer): KEEP items named only; a REFINE prints its full revised version; a RETRACT one line, Null option + failed gates. Second line: 「本块即终答，未列出的 KEEP 项以原文为准」. All KEEP → 2–3 sentences on the gate that came closest to failing.
 
-- **If all proposals pass all gates** → 2-3 sentences naming which gate came closest to failing and why it held up (not a vacuous "looks good").
-
-### Multi-pass (`/necess --N`)
+**Multi-pass**: N `### Pass k Verdict` sections (the skeleton below is elided), each giving every proposal a verdict + one-line gate reasons (shared-gate findings inline); never a table. Convergence Analysis gives each converged proposal one tag-form line, a caller's Outcome tag; a diverging one gets none.
 
 ```
+**🔁 必要性 N 遍：…**
+
 ## /necess --N Review
 
-*Emit one `### Pass k Verdict` section per pass — **N sections, where N is the invoked depth**; the skeleton below is elided at Pass 2 and is not an instruction to stop at three. Every necessity gate in this harness invokes `/necess --5`, so N is 5 unless the caller says otherwise.*
-
-*Per-pass reasoning surfaces 五问 findings inline within the gate-failure reason when Gate 2 deep-check fires; scope-check findings surface inline within the RETRACT/REFINE reason when the scope conditional triggers.*
-
 ### Pass 1 Verdict
-- Proposal A: RETRACT — fails Necessity + Proportionality (one-line reason each)
-- Proposal B: KEEP — passes all 5
-- Proposal C: REFINE — fails Counterfactual
-
-### Pass 2 Verdict
-- ...
+- A: REFINE — fails Proportionality (reason)
 
 ### Pass N Verdict
-- ...
+- …
 
 ### Convergence Analysis
-- Proposal A: N/N RETRACT → strong signal; retract confirmed
-- Proposal B: majority KEEP + 1 REFINE → divergence; all N shown below with gate reasoning; user decides (no majority vote per rule above)
-- Proposal C: every pass a different verdict → full divergence; all N verdicts with full reasoning follow
+- A — necess --N: REFINE (N/N)
 
 ### Integrated Revised Response
-[Block that replaces the original, built per aggregation rules above. Full shown-divergence sections expanded for proposals in the mixed rows.]
+[pointer style; divergence reports in full]
 ```
+
+Run once; necess output is final — do not re-gate it. No proposals → "no proposals to evaluate, skipping", exit. After compaction, review what remains and say so. No severity labels.
 
 ## Escalation
 
-For high-stakes proposals, meta-tool proposals (including /necess's own design), or persistent divergence → use the ladder's current L3/L4 `--sub` form (CLAUDE.md § Workflow) for a truly-isolated subagent counterfactual. `/necess --N` runs N passes in the same context (counterfactual-prompt approximation); `/qc --sub` provides actual context isolation.
-
-If the previous response contains no proposals (pure fact-recall, direct answer, bare tool output) → state "no proposals to evaluate, skipping" and exit. If context has been cleared or compacted, review whatever substantive content remains and note the scope limitation.
-
-No structured report. No severity labels. No templates. Just verdicts + reasoning + revised response.
+High-stakes or meta-tool proposals, or persistent divergence → the ladder's current L3/L4 `--sub` form (CLAUDE.md § Workflow), a real subagent; `/necess --N` only approximates isolation.

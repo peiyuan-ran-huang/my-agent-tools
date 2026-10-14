@@ -2,7 +2,7 @@
 description: "Enhanced Decision Brief — detect explicit or implicit decision-points, check standing rulings, self-review with /rus-style multi-pass (default 5, --N to override), translate to plain language; --batch emits AskUserQuestion fields, --map restores verbatim source quotes"
 allowed-tools: ""
 ---
-<!-- version: 0.2.0 (2026-10-12) — slimmed; default 5 passes, L4 auto-upgrade removed; pointer-style 原文映射 (--map restores quotes); standing-ruling scan (Phase 1.5); --batch; 反方 in 💡建议; consistency line always printed; Word Cap measures the box and only tags an overrun. -->
+<!-- version: 0.2.1 (2026-10-14) — Escalation's necessity audit now `/necess --5`; v0.2.0: slimmed, default 5 passes, pointer-style 原文映射, standing-ruling scan, --batch, 反方, consistency line. -->
 
 # /brief — Enhanced Decision Brief
 
@@ -242,7 +242,7 @@ The box ≤ 1,000 characters, or ≤ 1,400 with 自审分歧 or 4+ options, coun
 ## Escalation
 
 - Quality review of a Brief without language change → `/rus --5`
-- Necessity audit of the recommended option → `/necess --3`
+- Necessity audit of the recommended option → `/necess --5`
 - Is this the right decision at all → `/meta-think`
 - Execute after deciding → `/days [字母]`
 - Real isolation (persistent divergence, or self-review bias dominant) → the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
