@@ -31,7 +31,7 @@ Walk the target through four lenses and merge what each finds into the three dim
 
 ### Shared gates (Correctness conditionals)
 
-<!-- canonical text; brief.md Phase 3 copies this block verbatim (mirrors CLAUDE.md § Workflow factual-attribution hard gate) -->
+<!-- canonical text; brief.md Phase 3 and necess.md Gate 2 copy this block verbatim (mirrors CLAUDE.md § Workflow factual-attribution hard gate) -->
 
 **Five-question gate** — fires when the target asserts a PMID/DOI/citation; a product, feature or config-key attribution; a historical or empirical claim; or a negative claim ("X is not Y", "X does not exist").
 
