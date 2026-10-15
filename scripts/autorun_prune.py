@@ -1521,9 +1521,14 @@ def selftest():
         os.path.samefile = lambda *a: calls.append(a) or real_sf(*a)
         os.path.realpath = lambda *a, **k: calls.append(a) or real_rp(*a, **k)
         globals()["LIVE_ROOT"] = jl
+        out_j = io.StringIO()
         try:
-            rc_j = main(["x", "--prune", "--dry-run", "--today", "2000-01-01",
-                         "--root", str(sr)])
+            real_out, sys.stdout = sys.stdout, out_j
+            try:
+                rc_j = main(["x", "--prune", "--dry-run", "--today", "2000-01-01",
+                             "--root", str(sr)])
+            finally:
+                sys.stdout = real_out
             unguarded = real_sf(sr, jl)
         finally:
             os.path.samefile, os.path.realpath = real_sf, real_rp
@@ -1533,6 +1538,10 @@ def selftest():
               "(rc=%s, follow calls=%d, unguarded samefile says same=%s)"
               % (rc_j, len(calls), unguarded),
               rc_j == 2 and not calls and not unguarded)
+        check("the refusal names the unsafe live root, not --root "
+              "(output=%r)" % out_j.getvalue().strip(),
+              "the live root" in out_j.getvalue()
+              and "needs a --root" not in out_j.getvalue())
     check("cleanup line format",
           cleanup_line(["a"], [], ["b"], [], []) ==
           "cleanup: moved 1, adopted 0, purged 1, quarantined 0 (moved: a; purged: b)")
@@ -1609,10 +1618,19 @@ def main(argv):
         if today is None:
             print("autorun_prune: bad --today %r" % today_s)
             return 2
-        if today != real_today and same_dir(root, LIVE_ROOT):
-            print("autorun_prune: --today other than the real date needs a --root "
-                  "other than %s" % LIVE_ROOT.as_posix())
-            return 2
+        if today != real_today:
+            # same_dir fails closed on an unsafe live root, so name that
+            # reason instead of claiming --root is the live root
+            live_why = root_problem(LIVE_ROOT)
+            if live_why:
+                print("autorun_prune: --today other than the real date is refused: "
+                      "the live root %s %s, so --root cannot be told apart from it"
+                      % (LIVE_ROOT.as_posix(), live_why))
+                return 2
+            if same_dir(root, LIVE_ROOT):
+                print("autorun_prune: --today other than the real date needs a --root "
+                      "other than %s" % LIVE_ROOT.as_posix())
+                return 2
     if current is not None and mode == "--prune":
         c = root / current
         try:
