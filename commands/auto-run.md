@@ -2,8 +2,9 @@
 description: "Autonomous task completion — run the current in-session task to the end with safety-bounded decision autonomy; deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail under C:/tmp/"
 argument-hint: "[--notify] [--lite] [task scope / constraints]"
 disable-model-invocation: true
+allowed-tools: Bash(python ~/.claude/scripts/autorun_prune.py *)
 ---
-<!-- version: 2.0.1 (2026-10-15) — wording: the 180-day tier reads "over 180 days", the judge's temp file goes to _trash/, the judge runs at the gate rather than "once". -->
+<!-- version: 2.1.0 (2026-10-15) — §3 step 3: the retention pass and the inventory run as `!` preprocessing when the command loads (ADR-0009 §5, D2 b); kickoff asks for `/effort` when the session runs below the routed tier (D7, rules/model-effort-routing.md §5). -->
 
 # /auto-run — Autonomous Task Completion
 
@@ -42,11 +43,15 @@ The user hands you the current task to run to completion with minimal interrupti
 
 1. **Lock the task.** No unambiguous current task (nothing in progress, context lost, vague scope) → pause and ask. Never fabricate a task or scope.
 2. **Verifiable success criteria** (`CLAUDE.md` ①). These are the loop's exit condition. Require **≥1 machine-checkable criterion** wherever one can be built (a test passes, a promised file exists, `git diff` clean, an SDD reconciliation Δ in tolerance — `rules/spec-driven-analysis.md` for R/Python). Only a task where no deterministic check is constructible (prose, advice) rests on §7's judgment alone — "inconvenient to build" does not qualify.
-3. **Inventory before creating anything**: `python ~/.claude/scripts/autorun_prune.py --inventory`. It prints the newest run and its last marker, and each `IN_PROGRESS:` run's session id and log age in minutes. Your session id is the UUID in this session's scratchpad directory path (none there → use `unknown`).
+3. **Inventory before creating anything.** The harness ran the retention pass and then the inventory when this command loaded; their output replaces the line below. If you see the command text itself instead (this file was Read rather than invoked), run it with Bash. If the output says the command moved to the background, wait for that task and read its output file; go on only once it holds the `cleanup:` line and the inventory, and if it never does, pause (§2) rather than run the pass again.
+
+!`python ~/.claude/scripts/autorun_prune.py --prune && python ~/.claude/scripts/autorun_prune.py --inventory`
+
+   The first line is the retention pass's `cleanup:` line: it is this pre-flight pass's only record, so keep it for step 4, or quote it in the pause report if you pause before a run is chosen. The inventory prints the newest run and its last marker, and each `IN_PROGRESS:` run's session id and log age in minutes. Your session id is the UUID in this session's scratchpad directory path (none there → use `unknown`).
    - An `IN_PROGRESS:` run whose session id differs from yours (or is `unknown`) **and** whose log age is under 60 minutes is **live in another session**: do not take it over or treat it as stale; start your own run and note it in one log line. If your own id is `unknown`, such a run may be yours: pause and ask instead.
    - A run this session started that is still `IN_PROGRESS:` → announce it and ask: return to it, or abandon and restart. On abandon, append `PAUSED: abandoned, superseded by a new run` at column 0 to its log before creating the new run. Never nest loops.
    - Otherwise, if the newest run is `PAUSED:` or a stale `IN_PROGRESS:` → recover its context, re-plan from the current state, and ask continue/restart (§6). Never auto-continue. A `COMPLETED:` newest run is finished: start fresh.
-4. **Create the run**: `python ~/.claude/scripts/autorun_prune.py --new-run --session <your session id>`. It prints the log path, then runs the retention pass with the new run protected and prints one `cleanup:` line. Append task, success criteria, start time and the model/effort tier with its reason (`rules/model-effort-routing.md` §5) under the `IN_PROGRESS:` header, then the `cleanup:` line verbatim. A failed pass never fails the run; a run directory that cannot be created is a hard blocker (§2). When you return to an existing run instead (step 3), do not create one: append a fresh `IN_PROGRESS:` and a `- session: <your session id>` line (the script reads the last one as the owner) to that log and run `python ~/.claude/scripts/autorun_prune.py --prune --current <that run's directory name>`.
+4. **Create the run**: `python ~/.claude/scripts/autorun_prune.py --new-run --session <your session id>`. It prints the log path, then runs the retention pass with the new run protected and prints one `cleanup:` line. Append task, success criteria, start time and the model/effort tier with its reason (`rules/model-effort-routing.md` §5) under the `IN_PROGRESS:` header, then both `cleanup:` lines verbatim, step 3's prefixed `pre-flight ` and then this pass's. Tell the user that tier in the kickoff line and ask them to run `/effort <level>` if their statusline shows less: you cannot read or set the session's effort, and this command sets none (`rules/model-effort-routing.md` §5 says why). A failed pass never fails the run; a run directory that cannot be created is a hard blocker (§2). When you return to an existing run instead (step 3), do not create one: append a fresh `IN_PROGRESS:` and a `- session: <your session id>` line (the script reads the last one as the owner) to that log, then step 3's `cleanup:` line prefixed `pre-flight `, and run `python ~/.claude/scripts/autorun_prune.py --prune --current <that run's directory name>`.
 
 ## 4. The loop
 
