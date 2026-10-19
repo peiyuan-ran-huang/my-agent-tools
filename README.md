@@ -25,6 +25,7 @@ commands/
   auto-run.md     ← autonomous task completion with safety bounds (/auto-run)
   checkpoint.md   ← checkpoint before a manual /compact (/checkpoint)
   user-action.md  ← list everything waiting on you (/user-action)
+  update-progress.md ← refresh project snapshot files (/update-progress)
 
 scripts/
   qc_sub_rotate.py ← qc --sub working-dir rotation (installed to ~/.claude/scripts/)
@@ -75,6 +76,7 @@ Lightweight single-file tools that complement the skills above.
 | auto-run | `/auto-run [--notify] [--lite] [scope]` | Autonomous task completion — runs the current in-session task to the end with safety-bounded decision autonomy: deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail. `--notify` pings on every pause and on completion; `--lite` routes the completion judge to a lighter model. Needs `scripts/autorun_prune.py` (v2.0.1) |
 | checkpoint | `/checkpoint [focus note]` | Checkpoint before a manual `/compact` — captures session state into a resume-ready CHECKPOINT block and drafts a focused `/compact` command so work continues cleanly after compaction. Writes at most two bounded files (an overflow note in a scratch directory; a tentative-knowledge observation — see below) and prunes its own older notes in that scratch directory; hands the manual `/compact` + continue steps back to you (v1.5.10) |
 | user-action | `/user-action [--blocking \| --later] [--list]` | Lists every pending item only you can act on — decisions to make and things to run, fetch or approve — split into ⛔ BLOCKING (something is waiting on you) and 🕒 LATER / DEFERRED, numbered, each with a verbatim quote of where it came from. Decisions are expanded as `/brief --5` boxes, actions as a where / what / command / afterwards recipe whose command is quoted verbatim or marked not runnable; a source it could not scan is declared rather than read as zero. `--list` gives the bare index. Read-only: writes no file (v0.1.2) |
+| update-progress | `/update-progress [--dry-run] [what changed]` | Refreshes a project's snapshot-type guidance files (CLAUDE.md / AGENTS.md / a status doc) so they state where the work stands now: it replaces, never appends. Bare = changes since the last run (from git, or file times outside git); free text = only the changes you describe, each checked against disk or git first. Edits the matching sections in place (or one generated block when no section fits), fixes stale mentions of renamed or deleted paths, and keeps a one-line marker recording the baseline; `--dry-run` prints the plan and writes nothing (v0.1.5) |
 
 ## Assumptions & known characteristics
 

@@ -25,6 +25,7 @@ commands/
   auto-run.md     ← 带安全边界的自主任务执行（/auto-run）
   checkpoint.md   ← 手动 /compact 前的检查点（/checkpoint）
   user-action.md  ← 列出所有在等你的事（/user-action）
+  update-progress.md ← 刷新项目快照文件（/update-progress）
 
 scripts/
   qc_sub_rotate.py ← qc --sub 工作目录轮转（安装到 ~/.claude/scripts/）
@@ -73,8 +74,9 @@ bash ~/my-agent-tools/sync.sh
 | explain | `/explain [target]` | 把技术性输出重讲一遍——数字、路径、术语一个不改，只把行话换成类比；不新增论断，不改变立场，也不做语言翻译（v1.0.1） |
 | meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.4） |
 | auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 在每次暂停和完成时提醒，`--lite` 把完成判定交给更轻的模型。需要 `scripts/autorun_prune.py`（v2.0.1） |
-| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.5.6） |
-| user-action | `/user-action [--blocking \| --later] [--list]` | 列出所有只能由你来处理的待办——要你拍板的决策、要你运行／获取／批准的事——分成 ⛔ BLOCKING（有东西在等你）和 🕒 LATER / DEFERRED 两档，连续编号，每项逐字引用它的出处。决策展开成 `/brief --5` 的简报框，行动给出「去哪／做什么／命令／完成后」配方，命令逐字引用、引不到就标为不可运行；扫不到的来源会明说，不当作零。`--list` 只给索引。只读：不写任何文件（v0.1.1） |
+| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.5.10） |
+| user-action | `/user-action [--blocking \| --later] [--list]` | 列出所有只能由你来处理的待办——要你拍板的决策、要你运行／获取／批准的事——分成 ⛔ BLOCKING（有东西在等你）和 🕒 LATER / DEFERRED 两档，连续编号，每项逐字引用它的出处。决策展开成 `/brief --5` 的简报框，行动给出「去哪／做什么／命令／完成后」配方，命令逐字引用、引不到就标为不可运行；扫不到的来源会明说，不当作零。`--list` 只给索引。只读：不写任何文件（v0.1.2） |
+| update-progress | `/update-progress [--dry-run] [what changed]` | 刷新项目里快照型的指引文件（CLAUDE.md / AGENTS.md / 状态文档），让它们写的是工作现在的状态：替换，从不追加。裸调用 = 上次运行以来的变化（取自 git，非 git 项目取文件时间）；带自由文本 = 只处理你描述的变化，每条先对照磁盘或 git 核实。就地改对应的章节（找不到合适章节时写进一个生成块），修正已改名或删除路径的过时提及，并保留一行记录基线的标记；`--dry-run` 只打印计划、不写任何文件（v0.1.5） |
 
 ## 前提与已知特性
 
