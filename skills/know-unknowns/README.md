@@ -1,7 +1,7 @@
 # know-unknowns — Quiz-Based Blindspot Diagnosis / 测出你“未知的未知”
 
-**Version**: v1.3.0
-**Last Updated**: 2026-08-18
+**Version**: v1.3.4
+**Last Updated**: 2026-11-08
 
 ---
 
@@ -12,6 +12,8 @@ A prompt-only skill that quizzes **you** on a work artifact you specify (a plan,
 纯 prompt skill：对你指定的工作产物（计划、spec、脚本、配置、skill、手稿章节、wiki 页面、目录、或会话中讨论的产物）向**你本人**出题，定位盲区：那些你不知道自己不知道的点。它按确定性规则抽样知识点、出一小组选择题、逐题深入讲解，并顺带把产物本身的可疑点标记出来（QC 辅助，不是 QC 替代）。
 
 ### Changelog / 版本历史
+
+v1.3.1–v1.3.4 — progressive disclosure into `references/`; three-dot range and small-inventory fixes; a referral to a model-building session for high-stakes blindspots that no single focus phrase covers; "administered" defined as answered; an atomic claim step for the run-log archive. Details in `CHANGELOG.md`. / 规则按需拆入 `references/`；修正三点范围与小清单问题；新增转介：高风险盲区无法被单一 focus 短语覆盖时，建议做一次建模会话；「已施测」定义为已作答；run-log 归档增加原子认领步骤。详见 `CHANGELOG.md`。
 
 v1.3.0 — new `--change [<range>]` flag: quiz a git change set instead of a whole artifact (bare = `git diff HEAD`; a token containing `..` is read as a range). / 新增 `--change [<range>]`：对 git 改动集出题，而非整个产物（裸用 = `git diff HEAD`；含 `..` 的 token 视为范围）。
 
