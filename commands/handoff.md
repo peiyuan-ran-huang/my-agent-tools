@@ -3,7 +3,7 @@ description: "Generate a session handoff document for seamless work continuity a
 argument-hint: "[output path]"
 allowed-tools: Read, Write, Bash, Grep, Glob, TaskList, Skill
 ---
-<!-- version: 0.3.5 (2026-08-27) — Phase 4 re-synced: the handoff doc stays L2, now `/qc --loop` + evidence line. -->
+<!-- version: 0.3.7 (2026-11-13) — Phase 4 regains the operative sentence for qc's auto-detect confirmation: confirm and proceed when the target is the handoff just written, else pass its path again. -->
 
 # Session Handoff
 
@@ -162,55 +162,35 @@ their location instead (e.g., "API key stored in project `.env`"). Per
 
 ### Phase 4: QC Review
 
-Review the handoff document at its calibrated depth (L2 — handoff is a
-meta-workflow artifact per the verification-depth ladder). Under the current
-ladder (changed 2026-08-27), L2 is **`/qc --loop`** — the inline drain-confirm
-machine, no subagent dispatch — **plus an evidence line**: run review→fix rounds
-on the generated file until one full-coverage round finds zero Critical/Major,
-then one exit round re-read from disk that applies zero fixes. The substantive
-checks that were previously the whole of this phase remain the review's content:
-re-read the generated file against the source conversation, and confirm every
+Review the handoff document at L2: `/qc --loop` plus an evidence line, per
+`CLAUDE.md` § Workflow ④. The review's content is two checks: re-read the
+generated file against the source conversation, and confirm every
 non-regenerable value (paths, IDs, commands, thresholds) was carried across.
 Close with `已核：<claim> via <tool + its output>；未核：<claim>`, written in the
 session language (in an English session:
-`Verified: <claim> via <tool + its output>; Unverified: <claim>`).
+`Verified: <claim> via <tool + its output>; Unverified: <claim>`). If this
+handoff is itself high-stakes (a submission-grade or persistent-state
+artifact), use the ladder's current L3/L4 form instead.
 
-Escalate to a **dispatching** `/qc` run only if this handoff is itself high-stakes
-(a submission-grade or persistent-state artifact), in which case use the ladder's
-current L3/L4 form per `CLAUDE.md` § Workflow.
-
-*Whether you run the L2 form or escalated*: the Skill tool loads qc by name, bypassing the `/qc`
-sentinel trigger, which is a user-message guard; arguments follow qc's Parameter
-Parsing rules. **Always pass the handoff document's path explicitly** —
-`Skill(qc, "<path> --loop")`. If qc does not activate, retry with `/qc` prepended. If path
-parsing fails on nested quotes, qc's auto-detect finds the most recently written
-file — the handoff document — which is still the right file, but since 2026-08-27
-L2 is a loop, and qc's Loop Mode step 5 requires **user confirmation before entering
-a loop on an auto-detected target**. Confirm and proceed; passing the path
-explicitly avoids the branch, which is why it is now mandatory rather than preferred.
+Invoke qc through the Skill tool and **always pass the handoff document's path
+explicitly**: `Skill(qc, "<path> --loop")`. If qc does not activate, retry with
+`/qc` prepended.
+If qc could not take the path and falls back to an auto-detected target, it asks
+for confirmation before entering a loop on that target (qc's § Loop Mode step 5);
+if that target is the handoff document just written: Confirm and proceed; if it
+is anything else, reject it and give qc the handoff document's path again, once;
+if qc falls back again, follow the "qc skill unavailable" row of § Degradation Paths.
 
 Then report to the user:
 - qc's rating and the evidence line
 - File location (full path)
 - Any degradation notes
 
-**Why an inline loop, and not more than that, is the calibrated depth here**: review
-runs in the same agent that generated the document, so no number of inline passes
-supplies independence — repeating a self-review does not make it independent, and the
-2026-08-27 amendment does not claim otherwise. What the loop does buy is narrower and
-real: a from-disk re-read that catches a defect the previous round's own fix
-introduced, and a claim never checked against the file as written. Beyond that, what
-protects a handoff is mechanical: Phase 3's structural write-verification, plus the
-evidence line's requirement to cite tool output rather than recall. When you want
-independence (a submission-grade or persistent-state handoff), escalate to the
-ladder's `--sub` form per `CLAUDE.md` § Workflow — that adds subagent isolation,
-which is the thing inline repetition cannot.
-
 ## Degradation Paths
 
 | Failure | Behavior |
 |---------|----------|
-| qc skill unavailable | Since 2026-08-27 this is reachable at the **base** depth too, not only on the escalation branch — L2 invokes qc. Fall back to applying qc's methodology inline: review→fix rounds until one full-coverage self-review finds zero Critical/Major, then one from-disk round applying zero fixes. Deliver that plus the evidence line and report `[degraded: qc unavailable — inline drain-confirm]`; if an *escalation* was also wanted, its `--sub` isolation cannot be reproduced inline, so report `[degraded: escalation unavailable — no isolation]` as well rather than implying it was reached |
+| qc skill unavailable | Run qc's drain-confirm method inline (`CLAUDE.md` § Workflow ④), deliver it with the evidence line and report `[degraded: qc unavailable — inline drain-confirm]`; if an escalation was also wanted, its `--sub` isolation cannot be reproduced inline, so also report `[degraded: escalation unavailable — no isolation]` |
 | Skill tool unavailable | Same as "qc skill unavailable" above |
 | Write tool failure | Report the error with the attempted path; suggest the user create the file manually or specify an alternative path |
 | Bash unavailable | Use day-level timestamp from known date; skip `mkdir -p` and prompt the user to confirm the directory exists |

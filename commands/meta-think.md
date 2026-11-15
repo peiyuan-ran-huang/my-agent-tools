@@ -1,8 +1,9 @@
 ---
 description: "Step back from in-flight task tunnel-vision; senior domain reviewer runs first-principles meta-review of project/goal/plan/execution and outputs ROI-ranked actionable recommendations. Default one-shot Decision Brief; --deep for multi-turn Q&A; --multi for 3-perspective synthesis."
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash(git status:*), Bash(git log:*), Bash(git diff:*)
 ---
-<!-- version: 0.3.4 (2026-08-27) — Phase 8 L-level line re-synced: L2 and above each carry a qc form. -->
+<!-- version: 0.3.5 (2026-11-11) — frontmatter gains `disable-model-invocation: true`: user-invoked only, off the always-loaded listing; workflow unchanged. -->
 
 # /meta-think — Step back, audit, reframe
 

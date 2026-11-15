@@ -30,6 +30,8 @@ commands/
 scripts/
   qc_sub_rotate.py ← qc --sub 工作目录轮转（安装到 ~/.claude/scripts/）
   autorun_prune.py ← /auto-run 的运行目录创建、清单与日志留存（安装到 ~/.claude/scripts/）
+  checkpoint_notes.py ← /checkpoint 溢出笔记与 /pre-compact 备份的命名、清理与退役（安装到 ~/.claude/scripts/）
+  work_snapshot.py ← /work 快照目录：归属扫描、快照路径、陈旧探测与留存（安装到 ~/.claude/scripts/）
 ```
 
 ## 首次安装（新设备）
@@ -63,19 +65,19 @@ bash ~/my-agent-tools/sync.sh
 
 | 工具 | 触发方式 | 说明 |
 |------|---------|------|
-| work | `/work [--mem] [directive]` | 会话小结（已完成、待处理、剩余事项，带编号），并把这份列表快照到磁盘，供压缩之后恢复；带自由文本参数时，小结之后按该指令执行，`--mem` 再加一层深度恢复（v2.3.6） |
+| work | `/work [--mem] [directive]` | 会话小结（已完成、待处理、剩余事项，带编号），并把这份列表快照到磁盘，供压缩之后恢复；带自由文本参数时，小结之后按该指令执行，`--mem` 再加一层深度恢复（v2.4.1） |
 | handoff | `/handoff [path]` | 四阶段会话交接文档生成器，带 QC 审查 |
 | rus | `/rus [--N]` | 对上一条回复做批判性自审（“r u sure?”）——换角度 + 三维检查 + 可选的 N 轮反事实汇总（v1.4.1） |
-| prompt | `/prompt [desc] [--file [path]]` | 会话续接提示词生成器（v0.3.5） |
+| prompt | `/prompt [desc] [--file [path]]` | 会话续接提示词生成器（v0.3.8） |
 | necess | `/necess [--N]` | 对 Claude 自身提案的 5 关必要性审查——防的是行动偏误和钻牛角尖，可选 N 轮反事实（v1.1.1） |
-| pre-compact | `/pre-compact [topic hint]` | 压缩前的上下文备份——在 `/compact` 之前把只存在于上下文里的关键内容提取出来，免得丢掉（v0.2.4） |
+| pre-compact | `/pre-compact [topic hint]` | 压缩前的上下文备份——在 `/compact` 之前把只存在于上下文里的关键内容提取出来，免得丢掉（v0.3.0） |
 | brief | `/brief [target] [--N]` | 增强版决策简报生成器——识别显性和隐性的决策点，用 `/rus` 式多轮自审（默认 3 轮，可用 `--N` 指定），再转成大白话；输出一份不必读完整分析也能据以行动的简报（v0.1.12） |
 | days | `/days ["" \| A \| 1 \| caveat]` | “照你说的做”快捷方式——确认并执行上一份决策简报里的推荐选项（不带参数）、指定的选项（字母或数字），或带一句附加说明的推荐选项（自由文本）。它不是绕过 QC 深度的后门（v0.1.0） |
 | explain | `/explain [target]` | 把技术性输出重讲一遍——数字、路径、术语一个不改，只把行话换成类比；不新增论断，不改变立场，也不做语言翻译（v1.0.1） |
-| meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.4） |
-| auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 在每次暂停和完成时提醒，`--lite` 把完成判定交给更轻的模型。需要 `scripts/autorun_prune.py`（v2.0.1） |
-| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.5.10） |
-| user-action | `/user-action [--blocking \| --later] [--list]` | 列出所有只能由你来处理的待办——要你拍板的决策、要你运行／获取／批准的事——分成 ⛔ BLOCKING（有东西在等你）和 🕒 LATER / DEFERRED 两档，连续编号，每项逐字引用它的出处。决策展开成 `/brief --5` 的简报框，行动给出「去哪／做什么／命令／完成后」配方，命令逐字引用、引不到就标为不可运行；扫不到的来源会明说，不当作零。`--list` 只给索引。只读：不写任何文件（v0.1.2） |
+| meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.5） |
+| auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 在每次暂停和完成时提醒，`--lite` 把完成判定交给更轻的模型。需要 `scripts/autorun_prune.py`（v2.1.1） |
+| checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.6.1） |
+| user-action | `/user-action [--blocking \| --later] [--list]` | 列出所有只能由你来处理的待办——要你拍板的决策、要你运行／获取／批准的事——分成 ⛔ BLOCKING（有东西在等你）和 🕒 LATER / DEFERRED 两档，连续编号，每项逐字引用它的出处。决策展开成 `/brief --5` 的简报框，行动给出「去哪／做什么／命令／完成后」配方，命令逐字引用、引不到就标为不可运行；扫不到的来源会明说，不当作零。`--list` 只给索引。只读：不写任何文件（v0.2.0） |
 | update-progress | `/update-progress [--dry-run] [what changed]` | 刷新项目里快照型的指引文件（CLAUDE.md / AGENTS.md / 状态文档），让它们写的是工作现在的状态：替换，从不追加。裸调用 = 上次运行以来的变化（取自 git，非 git 项目取文件时间）；带自由文本 = 只处理你描述的变化，每条先对照磁盘或 git 核实。就地改对应的章节（找不到合适章节时写进一个生成块），修正已改名或删除路径的过时提及，并保留一行记录基线的标记；`--dry-run` 只打印计划、不写任何文件（v0.1.5） |
 
 ## 前提与已知特性

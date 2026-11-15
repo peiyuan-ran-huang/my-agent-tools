@@ -1,9 +1,10 @@
 ---
 description: "Preserve critical context-only content before running /compact"
 argument-hint: "[topic hint]"
-allowed-tools: Read, Write, Bash(date:*), TaskList
+disable-model-invocation: true
+allowed-tools: Read, Write, Bash(date:*), TaskList, Bash(python ~/.claude/scripts/checkpoint_notes.py hold-backups --check)
 ---
-<!-- version: 0.2.4 (2026-07-16) — `Glob` dropped from allowed-tools (WNF-3); workflow unchanged. -->
+<!-- version: 0.3.0 (2026-11-13) — backups no longer carry a deletion licence: they leave only through the 7-day holding area of scripts/checkpoint_notes.py hold-backups. -->
 
 # Pre-Compact Context Preservation
 
@@ -88,9 +89,8 @@ snippets, file paths, numeric values).
    session_topic: "{topic}"
    status: active
    cleanup: |
-     Temporary context backup. Safe to delete when:
-     (1) status is "consumed", (2) owning session ended, or (3) >24h old.
-     Any agent may delete under these conditions without user confirmation.
+     Temporary context backup. Do not delete it.
+     How it is retired: commands/pre-compact.md § Cleanup.
    ---
    ```
 
@@ -166,8 +166,8 @@ this command loaded, any agent encountering the file understands its purpose.
 
 ## Cleanup (reference)
 
-Backup files are temporary and self-documenting for cleanup:
-- The agent may delete files with `status: consumed` at any point
-- Files older than 24 hours may be deleted regardless of status
-- The frontmatter explicitly permits deletion under these conditions
-- At session end, the agent is encouraged (but not required) to clean up
+Backup files are temporary, and nothing deletes one directly:
+- A backup with `status: consumed`, or one older than 24 hours, leaves through `python ~/.claude/scripts/checkpoint_notes.py hold-backups --check`, then, only if that printed `todo: yes`, the same command with `--apply` in place of `--check` (not pre-approved, by design). "Owning session ended" cannot be observed by the script; the 24-hour condition stands in for it
+- `--apply` moves each such backup into the holding area `C:/tmp/_trash-pre-compact/` under an admission record with a 7-day window; a later pass removes an entry 7 days after its admission, never sooner
+- Only this command's own backups directly in `C:/tmp/` are considered (`pre-compact-<YYYYMMDD-HHMMSS>.md` or the day-level name, with `type: pre-compact-context-backup`); the hook's `pre-compact-auto-*.md` files and backups in the fallback directory are not
+- At session end, the agent is encouraged (but not required) to run the `--check`

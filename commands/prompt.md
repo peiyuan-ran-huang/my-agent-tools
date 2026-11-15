@@ -3,7 +3,7 @@ description: "Generate a session continuation prompt for the next Claude Code se
 argument-hint: "[task description] [--file [path]]"
 allowed-tools: Read, Write, Bash, TaskList, Glob, Skill
 ---
-<!-- version: 0.3.5 (2026-08-27) — Phase 4 and § QC Policy re-synced: the continuation prompt stays L2, now `/qc --loop`. -->
+<!-- version: 0.3.8 (2026-11-14) — § Parameter Parsing step 3 takes a bare file name with an extension standing right after `--file` as the output path when no token looks like a path (`--file next.md`), as Phase 3 step 1 expects. -->
 
 # Session Continuation Prompt Generator
 
@@ -25,10 +25,14 @@ Syntax: `/prompt [description] [--file [path]]`
    the resolved file path) are concatenated as the task description — merged
    into Task Specification during generation.
 3. **File path**: the first token after `--file` that looks like a path
-   (contains `/`, `\`, or starts with `.`) is the output file path. If the
+   (contains `/`, `\`, or starts with `.`) is the output file path. If none
+   does, the token right after `--file` is the path when it is a bare file
+   name with an extension (`next.md` is written in the working directory; for
+   `notes.txt` Phase 3 asks the user to confirm); a later bare name, such as
+   `README.md` in `--file fix the README.md wording`, stays description. If the
    token is a double-quoted string, treat the entire quoted string as the path
-   (handles paths with spaces). If no path-like token follows `--file`, use the
-   default path.
+   (handles paths with spaces). If neither test gives a path, use the default
+   path.
 4. **No `--file`**: output to conversation only (default).
 
 Examples:
@@ -153,32 +157,25 @@ primarily goal-oriented):
 
 1. **Path verification**: for each file listed in Key Files, check if it exists
    on disk (Glob). Non-existent paths → annotate the prompt with
-   `[unverified: file not found on disk]`, and update the written QC-target
-   file so the QC pass reviews the annotated version.
+   `[unverified: file not found on disk]`; in `--file` mode, also write the
+   annotated prompt to the resolved file so the QC pass reviews the annotated
+   version; without `--file`, annotate the in-context prompt and create no file.
 
-2. **QC Review** — review the explicit QC target at its calibrated depth (L2 — a
-   continuation prompt is a synthesized cross-session meta-workflow artifact per
-   the verification-depth ladder). Under the current ladder (changed 2026-08-27),
-   L2 is **`/qc --loop`** — the inline drain-confirm machine, no subagent dispatch
-   — **plus an evidence line**: review→fix rounds until one full-coverage round
-   finds zero Critical/Major, then one exit round applying zero fixes. In
-   `--file` mode that exit round re-reads the resolved file from disk; in
-   conversation-only mode it re-reads the in-context prompt as actually written
-   and the evidence line must say `in-context re-read`. Its content is the same substantive check as before: re-read the
-   generated prompt against the source conversation and confirm every
-   non-regenerable value survived. Close with
-   `已核：<claim> via <tool + its output>；未核：<claim>`, written in the session
+2. **QC Review** — review the explicit QC target at L2: `/qc --loop` plus an
+   evidence line, per `CLAUDE.md` § Workflow ④. In `--file` mode the exit round
+   re-reads the resolved file from disk; in conversation-only mode it re-reads
+   the in-context prompt as actually written, and the evidence line must say
+   `in-context re-read`. The review's content: re-read the generated prompt
+   against the source conversation and confirm every non-regenerable value
+   survived. Close with `已核：<claim> via <tool + its output>；未核：<claim>`, written in the session
    language (in an English session:
    `Verified: <claim> via <tool + its output>; Unverified: <claim>`).
-
-   Escalate to a **dispatching** `/qc` run only if this prompt is itself
-   high-stakes, in which case use the ladder's current L3/L4 form per
-   `CLAUDE.md` § Workflow.
-   The Skill tool loads qc by name, bypassing the `/qc` sentinel trigger, which
-   is a user-message guard. In `--file` mode always pass the resolved path
-   explicitly — `Skill(qc, "<path> --loop")`; never rely on auto-detection.
-   In conversation-only mode pass the generated prompt itself as the explicit
-   in-context target. If qc does not activate, retry with `/qc` prepended.
+   If this prompt is itself high-stakes, use the ladder's current L3/L4 form
+   instead. The Skill tool loads qc by name. In `--file` mode always pass the
+   resolved path explicitly — `Skill(qc, "<path> --loop")`; never rely on
+   auto-detection. In conversation-only mode pass the generated prompt itself
+   as the explicit in-context target. If qc does not activate, retry with
+   `/qc` prepended.
 
 3. **Present** (always): present the loop's final corrected prompt in a markdown
    code fence. In `--file` mode, re-read the file first so the conversation copy
@@ -187,19 +184,6 @@ primarily goal-oriented):
 
 4. **Report**: qc's rating and the evidence line, plus the saved file location
    (`--file` mode only) and any degradation notes.
-
-**Why an inline loop, and not more than that, is the calibrated depth here**: review
-runs in the same agent that generated the prompt, so no number of inline passes
-supplies independence — repeating a self-review does not make it independent, and the
-2026-08-27 amendment does not claim otherwise. What the loop does buy is narrower and
-real: a re-read of the actual delivered form — from disk when `--file` is used,
-otherwise the rendered in-context text — that catches a defect the previous round's own fix
-introduced, and a claim never checked against the prompt as written. Beyond that, what
-protects a continuation prompt is mechanical: the conditional write verification, plus the
-evidence line's requirement to cite tool output rather than recall. When you want
-independence (a high-stakes prompt the next session will act on unsupervised),
-escalate to the ladder's `--sub` form per `CLAUDE.md` § Workflow — that adds subagent
-isolation, which is the thing inline repetition cannot.
 
 ## Degradation Paths
 
@@ -218,15 +202,6 @@ isolation, which is the thing inline repetition cannot.
 
 ## QC Policy
 
-The generated prompt is reviewed at **L2** (`/qc --loop` inline + evidence line,
-per the ladder's current L2 action) in Phase 4 — the same treatment as
-`/handoff` output. Although a continuation prompt is short, it is a synthesized,
-directly-actionable cross-session artifact: a wrong success criterion or
-constraint misdirects a context-blind next session that cannot easily detect
-the error. The evidence line is what resists execution-drift here: it forces the
-self-review to name the tool output it relied on. (History: pre-v0.2.0, full QC was intentionally omitted
-on the rationale that the prompt was "short and forward-looking"; v0.2.0
-reclassifies it to L2 for parity with handoff — "short" does not mean "low
-stakes" for a cross-session instruction.) For a particularly high-stakes prompt,
-escalate manually to the ladder's current L4 `--sub` form (CLAUDE.md § Workflow); to review without re-running
+The generated prompt is reviewed at **L2** in Phase 4, the same treatment as
+`/handoff` output (`CLAUDE.md` § Workflow ④). To review without re-running
 generation, run `/rus` or `/qc` on the output file.
