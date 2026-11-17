@@ -10,6 +10,13 @@
 skills/
   <skill-name>/
     SKILL.md      ← skill 提示词模板（英文）
+  qc/             ← 对代码、计划、文档、数据、建议或 skill 做五维审查（/qc）
+  audit/          ← 对高风险的论文、代码库、计划或数据分析做多轮深度审计（/audit）
+  sharingan/      ← 借外部资源优化 Claude Code 配置（/sharingan）
+  relay/          ← 多会话学术项目的跨会话状态管理（/relay）
+  know-unknowns/  ← 针对工作产物的测验式盲点诊断（/know-unknowns）
+  orchestrate/    ← 规划者兼调度者，调度 herdr 窗格里的 1–3 个 worker 会话（/orchestrate）
+  mental-model/   ← 为一个工作对象建立经核实的分层心智模型，并在引导式会话里传给你（/mental-model）
 
 commands/
   work.md         ← 斜杠命令（/work）
@@ -49,15 +56,17 @@ bash ~/my-agent-tools/sync.sh
 
 ## Skills
 
-每个 skill 都用显式的 `/name` 斜杠命令触发，自然语言的近义说法不会触发它们。
+多数 skill 只用显式的 `/name` 斜杠命令触发，自然语言的近义说法不会触发它们；例外会在各自那一行里说明。
 
 | Skill | 触发方式 | 说明 |
 |-------|---------|------|
-| qc | `/qc [target] [criteria] [--loop [N]] [--sub] [--lite] [--sonnet\|--haiku\|--gpt] [--hybrid] [--ds] [--resume]` | 五维 QC 审查（正确性／完整性／最优性／一致性／规范性）。支持循环模式、子 agent 反事实检查、精简模式，以及跨模型（GPT、DeepSeek）验证。中英双语。 |
+| qc | `/qc [target] [criteria] [--loop [N]] [--sub] [--lite] [--sonnet\|--haiku\|--gpt] [--hybrid] [--ds] [--resume]` | 五维 QC 审查（正确性／完整性／最优性／一致性／规范性）。支持循环模式、子 agent 反事实检查、精简模式，以及跨模型（GPT、DeepSeek）验证。除了输入 `/qc`，直接带参数调用这个 skill 也会启动它。中英双语。 |
 | audit | `/audit [target] [--focus X] [--out path] [--lang zh/en] [--lite]` | 多轮深度审计，由并行子 agent 分三个阶段完成：规划 → 派发 → 汇总。支持指定关注领域、输出路径、语言覆盖和精简模式。中英双语。 |
 | sharingan | `/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]` | 借外部资源做自我优化。10 阶段流程，从 URL、代码仓库或本地文件里提炼洞见，再落到 Claude Code 配置上。双 EXIT POINT、内建 QC、安全预检。中英双语。 |
 | relay | `/relay <init / status / work / done / log>` | 面向多会话学术项目的跨会话状态管理器。以文件形式（`.relay/` 目录）记录任务、约定和决策，跨会话延续。支持论文／返修／分析／申请书／代码五类项目，按配置做领域适配。 |
-| know-unknowns | `/know-unknowns [target] [--<coverage%>] [--focus "<topic>"] [--change [<range>]] [--save] [--verify]` | 针对你指定的工作产物做测验式盲点诊断，找出你不知道自己不知道的部分，逐条讲清楚，顺带标出产物里可疑的地方（它是 QC 的辅助，不能替代 QC）。通过用户确认的 Evolution 协议，逐步养出一份本地的易错点校准文件。核心为英文，测验正文跟随会话语言。 |
+| know-unknowns | `/know-unknowns [target] [--<coverage%>] [--focus "<topic>"] [--change [<range>]] [--save] [--verify]` | 针对你指定的工作产物做测验式盲点诊断，找出你不知道自己不知道的部分，逐条讲清楚，顺带标出产物里可疑的地方（它是 QC 的辅助，不能替代 QC）。通过用户确认的 Evolution 协议，逐步养出一份本地的易错点校准文件。除了 `/know-unknowns`，你点名这个 skill 时它也会启动。核心为英文，测验正文跟随会话语言。 |
+| orchestrate | `/orchestrate <task \| status \| resume [run-id] \| stop>` | 把当前会话变成规划者兼调度者，用相邻 herdr 窗格里的 1–3 个 worker Claude Code 会话（不是子 agent）推进一个多步骤的大任务：先做适配性检查（单会话更合适时会直说），只设一道计划审批关，用 `SendMessage` 下发自包含的任务简报，靠结构化汇报和空闲通知跟进，问题逐字转达，验收先跑确定性检查，并维护一份经得起上下文压缩的运行台账。需要 herdr（`HERDR_ENV=1`）；见下方前提说明。英文。 |
+| mental-model | `/mental-model [build\|refresh\|check] <target> [--mission "..."] [--focus "..."] [--time <min>] [--card-only] [--verify\|--no-verify]` | 为一个工作对象（论文、工具、脚本、任务、项目或多项目体系）建立经核实的分层心智模型，并传到你的脑子里：先在磁盘上写一张有证据锚点的模型卡，再走一段简短的引导式会话（诊断你已经知道什么、在关键点上先预测再揭晓、复述讲解、迁移提问）。三种模式：build（默认）、refresh（对象变了之后重新核实受影响的论断，报告模型的变化）、check（对照已有模型卡做间隔复测）。除 `/mental-model` 外，你明确要求为某个具体对象建立、刷新或检查心智模型时它也会启动。不用于一次性的解释、产物审查（`/qc`、`/audit`）或只做测验的盲点诊断（`/know-unknowns`）。文件为英文，会话正文跟随会话语言。 |
 
 ## Commands
 
@@ -92,3 +101,5 @@ bash ~/my-agent-tools/sync.sh
 - **决策简报框的语言** — `/brief` 和 `/meta-think` 会按你的**会话语言**渲染决策简报*框*（英文会话出英文框，中文会话出中文框），和周围的分析保持一致。作者本地的版本保留了“框永远用中文”的个人习惯，这两份公开版则跟随会话语言，好让用英文工作的同事读起来自然。`/auto-run` 尚未做此适配：它暂停时输出的决策简报仍是中文。
 - **降级与兜底消息的语言** — 工具自带 Language 规则的（`/brief`、`/explain`、`/meta-think`、`/user-action`），边缘情况下的降级提示和兜底消息跟随会话语言，英文会话就出英文。`/handoff` 和 `/prompt` 审查结束时给出的证据行同样跟随会话语言。没有 Language 规则的工具，则按写定的字面串输出：例如 `/checkpoint` 有意把 CHECKPOINT 块里 `USER ACTION` 行的措辞（`none — nothing is blocked on you`、`unknown — …`）固定为英文，因为命令要靠字面匹配这些串来判断该行是已确认还是未确认。
 - **`/user-action` 依赖其他命令和作者的规则** — 它按 `commands/brief.md` 展开决策（所以要装 `/brief`；缺了它就退回普通决策简报，并说明自审没有跑），读取 `/work` 的 `[user action]` 标记和 `/checkpoint` 的用户待办段，并把用户指向 `/days`。它的来源清单还引用了作者个人 `CLAUDE.md` 的暂停清单（§ Workflow ③）、`rules/work-snapshot-activation.md`（`/compact` 之后选快照的步骤）、`rules/research-data-policy.md`（只能由用户运行的 `mirror` 命令，以及从不探测非 C 盘路径）、`rules/security.md`（deny 名单协商）、`/skill-vetter`，以及 `verify-inherited-state-before-acting` 这条原则；这些都没有在本仓库发布，请当作指向你自己对应文件的指针。读不到的来源会报为「覆盖未确立」，而不是空结果。它的整份清单（两档标题、字段标签、状态标记）都跟随会话语言；作者本地的版本则固定为中文。
+- **`/orchestrate` 需要 herdr，并默认运行在 Windows + Git Bash 上** — 它的 worker 是在 herdr 窗格里启动的独立 Claude Code 会话（`HERDR_ENV=1`），通过 Claude Code 的跨会话 `ListAgents` / `SendMessage` 联络；缺了这些，skill 会停下并建议改用普通的单会话。它的运行目录放在 `C:/tmp/orch-runs/` 下，herdr 用法是在作者的 Windows 机器上观察到的（PowerShell `Start-Process`、Git Bash 路径转换；herdr 把 worker 的参数拼成一个字符串传递，所以安装后的 skill 目录路径含空格时它会停下），检查模型和 effort 时读的是 `claude-hud` 状态栏。`references/worker-contract.md` 会追加到每个 worker 的系统提示词里，其中带着作者自己的红线（只用 C 盘、不 `git push`、不碰凭据），`SKILL.md` 的硬规则 2 又为调度者重述了这几条：使用前请把两处都改成你自己的。skill 里还提到了作者个人的 `rules/model-effort-routing.md`、全局暂停清单和 L0–L4 验证阶梯，请把它们当作指向你自己对应配置的指针。
+- **`/mental-model` 默认运行在 Windows + Git Bash 上，并指向作者 harness 的规则** — 它的本地目标只能在 `C:` 盘上（也可以用公开 URL；运行目录放在 `C:/tmp/mental-model/` 下），可能派出 `sonnet` 阅读子 agent，`build` 模式默认还会派一个 `opus` 核验子 agent，并用 Python 运行 `scripts/card_lint.py`（没有 Python 时改为手工做这些检查，并注明）。它的正文还指向用户的 harness：目标在其他盘时给出的 M3 mirror 指引、harness 安全规则里不许读取的文件，以及 harness 指定的验证等级；请把它们当作指向你自己对应配置的指针。它在“不适用”清单里提到的 `/teach` 和 `repo-analyzer` 没有在本仓库发布。
