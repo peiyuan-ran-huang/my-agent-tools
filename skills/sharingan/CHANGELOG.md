@@ -1,10 +1,36 @@
 # Changelog
 
 All notable changes to this project are documented here.
-Only version increments of 0.1 or above get their own entry heading.
+Only version increments of 0.1 or above get their own entry heading (up to v1.1.5; from v1.1.6 on, every version does).
 Dates represent when the version was committed, not when development started.
 
-本文件记录所有重要变更。0.1 及以上的版本增量有独立标题。日期为提交时间，非开发开始时间。
+本文件记录所有重要变更。0.1 及以上的版本增量有独立标题（至 v1.1.5 为止；自 v1.1.6 起每个版本都有）。日期为提交时间，非开发开始时间。
+
+## [v1.1.7] — 2026-11-15
+
+### Changed
+
+- **Line references to SKILL.md corrected, numbers only**: 18 references gave line numbers of SKILL.md text that has since moved: 15 in `tests/tests.yaml`, 2 in `tests/findings.md` (both in its line 18) and 1 in SKILL.md itself (the low-intervention-cost exception named in § QC Sub-Procedure, Completion bias awareness). Each now gives the current line or range of the text it meant. No word changed.
+- **How the meant text was fixed**: from each reference's own words and from SKILL.md at the first commit, `915935b`, where, for the 17 references in the test files, each target lies a fixed number of lines below the number its reference gives (4 for targets up to EXIT POINT 1, 6 for targets from EXIT POINT 2 on); the reference in SKILL.md itself does not follow that rule, since it gives L177 for an exception that stood at line 213 at `915935b`, so it was fixed by the exception its sentence names; each target was then located by its content in the current SKILL.md, and the literal each sentence names (for example `Current configuration already optimal`, or the Coverage, Depth and Quality rows) lies inside its corrected range.
+- **The four `tests/tests.yaml` references that v1.1.6 shifted** (its lines 10, 11, 118 and 121) are corrected again: before that shift they were off target by the same distance as the file's other references.
+- **Left as they were**: the line numbers in `tests/findings.md` lines 6, 15 and 17 count lines of an executor's trace, and `security.md L18-19` in `tests/tests.yaml` line 133 points into another file; neither kind refers to SKILL.md. None of the 18 reports a past version's lines, and every target text still exists.
+- **Synced**: `README.md` Version (its Last Updated line already read 2026-11-15); `memory/plugin-details.md` sharingan heading (version and date, in place).
+
+## [v1.1.6] — 2026-11-15
+
+### Changed
+
+- **SKILL.md header-comment archive**: the one version-history comment (v1.1.5 down to v0.10.0; lines 7 to 18 at `89b647f`, after the H1, 5,580 characters with its line end) moved VERBATIM to § SKILL.md header-comment archive at the foot of this file. A script asserted that it lands there exactly once, byte for byte, and is gone from SKILL.md. One marker line now stands right after the frontmatter, in the form the author's local command-history notes (not published) prescribe for commands, and `scripts/check-skill-headers.py` now lists this skill. No body line moved or changed; SKILL.md lines below the H1 shift up by 11. No workflow behaviour changed. The user approved the move as item SK-1 of the harness-slimming plan.
+- **`tests/tests.yaml`**: the four SKILL.md line references that pointed at or into their targets before the move (the EXIT POINT 1 and EXIT POINT 2 ranges in the header note, the EXIT POINT 2 line, the Implementation Depth Assessment range) now give the shifted lines; each new range was located by its content in the new SKILL.md. Its other SKILL.md line references were already off target before this change and are left as they were.
+- **Preamble**: the heading rule now says that from v1.1.6 on every version gets a heading.
+
+### Verification
+
+- Rule check before the move: each statement of the comment that a run must follow has a second home in SKILL.md or `references/source-handling.md`.
+- Statements for maintainers that from now on stand only in the archived comment below: v1.1.3, WebFetch is not reintroduced for remote PDFs (the earlier WebFetch→curl correction stands); v0.12.0, the Implementation Depth Assessment and the L1 Verification Gate were kept in SKILL.md on purpose, not externalized.
+- This patch has its own heading, unlike v1.1.1 to v1.1.5, because `scripts/check-skill-headers.py` reads the first `## [vX.Y.Z]` heading of this file as the version the marker must match.
+- Synced: `README.md` Version and Last Updated; `memory/plugin-details.md` sharingan heading (version and date, in place). SKILL.md went from 42,190 to 36,796 characters.
+- **Acceptance:** recorded in `memory/changelog.md`'s entry for this release, written after its review loop exited. This entry was written before that loop ran and attests nothing about its outcome.
 
 ## [v1.1.0] — 2026-06-01
 
@@ -272,3 +298,20 @@ Discovered via `/rus` second-order review of a 2026-04-20 sharingan `--explore` 
 ---
 
 *Note: versions v0.2, v0.4, and v0.6 involved incremental refinements not individually documented at the time of development. Key changes from those versions are incorporated into the next documented version above.*
+
+## SKILL.md header-comment archive
+
+> Moved VERBATIM from the SKILL.md header on 2026-11-15 (v1.1.6; one comment, which stood after the H1 and held the entries v1.1.5 down to v0.10.0). Preserved exactly as it stood at move time, including any claim later superseded; its line references (L41, L395) point into SKILL.md as it was then. The QC lines inside it belong to the reviews of their own versions, not to this move.
+
+<!-- v1.1.5 (2026-10-03) — dangling section reference fixed (no workflow behavior changed): the Phase 2 pre-classification read named a MEMORY.md "Technical Environment" heading that does not exist; it now names the `# User Profile` section and its `Technical:` bullet. Three-check sync: plugin-details.md § sharingan heading and version log, README.md, CHANGELOG.md. L4 edit.
+     v1.1.4 (2026-08-05) — Phase 8 execution-prohibition fix (SKILL.md workflow behavior DID change; the version ceremony was initially skipped and this line closes that gap). The Prohibited row read "auto-commit, push, modifying write-deny files **without elevated approval**" — one trailing qualifier distributed over three coordinated items, so it read as "elevated approval unlocks the push", a reading L395's write-deny list actively supports by defining exactly such an unlock for its sibling item. Rewritten to separate the push clause: "auto-commit, modifying write-deny files without elevated approval; `git push` never — no authorization unlocks it, print the exact command and hand it to the user", per the same-day user directive (CLAUDE.md § Workflow "AI never runs `git push`"). The other two prohibited items and L395's approval semantics are untouched. Found by the push-rule whole-tree census's completeness sweep — a bare `push` with neither `git push` nor `推送` adjacent, which a two-token grep provably cannot catch; the missing version bump was then found by this batch's own L4 GPT confirmation panel (arm B). Three-check sync applied in the same change: plugin-details.md § sharingan heading + body. L4 edit.
+     v1.1.3 (2026-06-12) — source-handling.md reference-file corrections (no SKILL.md workflow behavior changed): (1) Remote-PDF row → honest actor-split: user-run `curl -sLo C:/tmp/<name>.pdf <url>` → AI Read (pages param), since the AI cannot run curl (block-dangerous.sh hook-denies curl/wget); `ctx_fetch_and_index` demoted to a fallback caveated "only when the URL serves HTML/text — does not parse binary PDFs". Does NOT reintroduce WebFetch (preserves the earlier v-era WebFetch→curl correction). (2) GitHub-repo clone target `/tmp/` → `C:/tmp/` for AI-Read resolvability + Remote-PDF parity. (3) Local-PDF fallback annotated (PDF_Viewer MCP = visual/rendered display; Read covers text + page images if unavailable). Deferred-then-applied version ceremony for the prior-thread Remote-PDF fix. L4 ---qc --loop --sub.
+     v1.1.2 (2026-06-01) — darwin v2.0 pass (dim5 actionable specificity): made the Context Management pressure-valve deterministic — "top-5 Insights" → "top-5 Insights by Priority (High > Medium > Low; ties by extraction order)". Uses the existing Phase 3 Insight `Priority` field (SKILL.md "Extracted Insights" format) and the file's existing "ties by …-order" convention (Hard Limits primary-source row). Additive specification, no behavior added.
+     v1.1.1 (2026-06-01) — Necessity-gate hardening: appended an "Outcome tag (auditability)" clause to the Phase 5 gate — each surviving proposal (KEEP/REFINE) passed to Phase 6 must carry a one-line `necess --3: <verdict>` tag so a missing tag is the user-visible signal of a skipped gate. Per the verdict-tag rollout across all 5 necess-gated tools (see feedback_necess_proposal_gate.md). Additive, no existing behavior changed.
+     v1.1.0 (2026-06-01) — Necessity gate: /necess --3 self-review inserted after the Phase 5 Proposal Format block (before Phase 6), per the cross-tool necess-proposal-gate rollout (see feedback_necess_proposal_gate.md). Additive; complements Phase 4 Self-Review + Phase 6 QC loop, no existing behavior changed.
+     v1.0.0 (2026-04-25) — Stable milestone release. T6 darwin-skill audit (relay code-T6): Dim 9 (Ecosystem integration) shortboard fix — frontmatter description extended with darwin-skill routing exclusion (third leg of the skill-evaluation routing triangle: skill-vetter / repo-analyzer / darwin-skill). Baseline 86.5/100 dry_run; Dim 9 shortboard 8→9 projected (posttask 87.5/100, +1). Maturity certification: T1-T6 audit sequence (T4 slim-down + T5 skill-craft audit + T6 darwin-skill audit) all passed L4 QC. SemVer major bump per user direction signals first stable release after maturity (personal skill, no external consumers; bump semantics = "audit-passed milestone").
+     v0.12.0 (2026-04-25) — Slim-down (T4): RVA section externalized to references/reference-value-assessment.md (88L); LE workflow externalized to references/leverage-exploration.md as Sections F-H (file 73L→124L); main SKILL.md 612L→500L (-18.3%); File Map L41 LE Purpose updated to describe both §A-E (framework) and §F-H (workflow); Implementation Depth Assessment + L1 Verification Gate intentionally NOT externalized (Phase 3 high-frequency core decision logic preservation); L4 QC `---qc --loop --sub` 5 rounds, 4 subagent dispatches, 1 fix (File Map L41 stale wrt §F-H), 3/3 consecutive Pass converged
+     v0.11.2 (2026-04-20) — LE-1 Calibration (pre-read pitfalls [le] + references/leverage-exploration.md § E before opportunity enumeration); symmetric to QC Sub-Procedure Calibration; closes Declaration-execution gap for pitfalls #23/#25
+     v0.11.1 (2026-04-19) — Rationale Evidence Triple (Evidence/Baseline/Reasoning) + per-proposal "Without this:" counterfactual field
+     v0.11.0 (2026-04-18) — Conditional external research for tool-acquisition + Phase 1 scope coverage transparency
+     v0.10.0 (2026-04-06) — Source Provenance Assessment: secondary→primary tracing, 7 decision rules, degradation paths, per-source read cap, anti-bias verification -->
