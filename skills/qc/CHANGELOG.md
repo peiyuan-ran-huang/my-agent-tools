@@ -26,6 +26,13 @@ Documentation only, after the public sync of v3.12.3: the README's prerequisites
 - **`references/gpt-procedure.md`**: its header paragraph said the moved text keeps its wording and named no later change. One sentence now names the four releases that changed the file since the move (v3.11.0, v3.12.0, v3.12.2, v3.12.3), as `references/ds-procedure.md`'s header names its v3.10.1 sentence. The paragraph's other words are unchanged.
 - **Not changed:** every other line of `SKILL.md`, `references/` and `tests/`; `scripts/codex_arm.py`, which stays unpublished by the owner's choice; the version (3.12.3) and its carriers.
 
+### Patched (2026-11-17, the GPT default effort)
+
+One value in one sentence, no version bump, following the precedent of the section above: the user ruled on 2026-11-17 that the harness's default GPT call changes from gpt-6.1-sol at effort high to gpt-6.2-sol at effort xhigh, and `~/.codex/verify.config.toml` now pins that pair. GPT arms take model and effort from that profile and qc passes neither; no rule, check or behaviour changes. Observed on 2026-11-17: the three GPT panel arms of this patch's own L4 review, dispatched by `gpt-procedure.md` step 2 with no model or effort override, each recorded the banner `model: gpt-6.2-sol` / `reasoning effort: xhigh`, and `codex_arm.py attest` passed the profile-load corroboration on each.
+
+- **`references/sub-mode.md` § GPT Cross-Model Dispatch, Model source bullet**: "the user's strongest verification tier + high effort" now reads "+ xhigh effort".
+- **Not changed:** the same bullet's dated clause "the case as of 2026-09-24 (base `medium`, verify `high`)", which records the reading of that day and went stale on 2026-10-01; correcting it rewords the mechanism rather than a value. `scripts/codex_arm.py` reads the profile at dispatch and names no model or effort, so its checks and `tests/codex_arm_faults.py` are unchanged; the version (3.12.3) and its carriers are unchanged.
+
 ## [v3.12.2] — 2026-11-16
 
 **qc patch: the three items the [v3.12.1] entry left open for the owner, each built in the direction the owner chose on 2026-11-16.** `scripts/codex_arm.py`'s `attest` no longer reads the profile at attest time, step 4 of `references/gpt-procedure.md` gets back the sentence that two of qc's sentences and two of the script's docstrings cite, and the GPT-family parenthesis of step 3 and of `references/sub-mode.md` points at the script's rule.
