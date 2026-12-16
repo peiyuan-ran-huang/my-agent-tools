@@ -53,6 +53,8 @@ Rework count: `<n>` in `rework <n>` counts the unit's rework rounds, those sent 
 
 - [ ] <decision or action, with exact steps or commands>
 
+An item under `Items for the user` is closed by turning its `- [ ]` into `- [x]`, naming the ruling or the event that closed it, in the same write that records that ruling or completion.
+
 ## Rulings in force
 
 - <UTC> <the user's words, verbatim, or where they are recorded>; scope: <what it lets you do, or stops you doing, in this run>; ends: <when it ends, or with the run>

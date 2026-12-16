@@ -6,8 +6,8 @@
 
 # Sharingan: Self-Optimisation via External Resources / 写轮眼：外部资源自优化
 
-**Version**: v1.1.7
-**Last Updated**: 2026-11-15
+**Version**: v1.1.9
+**Last Updated**: 2026-11-27
 **Author**: Peiyuan (Ran) Huang, with (*significant*) assistance from Claude Code
 **Status**: Personal demo / 个人 demo
 

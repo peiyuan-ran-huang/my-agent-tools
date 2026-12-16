@@ -4,7 +4,7 @@ argument-hint: "[--notify] [--lite] [task scope / constraints]"
 disable-model-invocation: true
 allowed-tools: Bash(python ~/.claude/scripts/autorun_prune.py *)
 ---
-<!-- version: 2.1.1 (2026-11-11) — §3 step 4's effort pointer also names references/model-effort-routing-detail.md § Moved from resident (2026-11-11), which now holds the ruling's evidence. -->
+<!-- version: 2.1.2 (2026-11-26) — Self-note (edits are L4; adding or removing it owes index and changelog updates) moved verbatim to history (size cap). -->
 
 # /auto-run — Autonomous Task Completion
 
@@ -109,10 +109,6 @@ Never declare done on unverified work.
 Flags are recognised anywhere in the arguments; everything else, unknown `--tokens` included, is task scope. No scope and no unambiguous in-session task → §3 step 1.
 
 **Notification**: call `PushNotification` (if not loaded, `ToolSearch` with `select:PushNotification` first) with `status: "proactive"` and a one-line message under 200 characters naming what the user must act on — no file contents, data values or credentials. "Not sent" while the user is present is expected. Tool unavailable → say so in the reply and in that pause's log entry; at completion it is recorded before `COMPLETED:` (§7 step 4), never after. Never stall silently.
-
-## 9. Self-note
-
-This file is L4: edits follow L4 verification. Adding or removing the command requires the `MEMORY.md` and `plugin-details.md` index updates and a `changelog.md` entry.
 
 ## Begin
 

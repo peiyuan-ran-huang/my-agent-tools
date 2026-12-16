@@ -2,7 +2,7 @@
 description: "5-gate necessity review of Claude's own proposals — KEEP / REFINE / RETRACT per proposal; default 5 passes, --N to override; user-set goals and prior rulings are out of scope; read-only checks allowed"
 allowed-tools: Read Grep Glob
 ---
-<!-- version: 1.2.1 (2026-10-14) — Dim 10 also diffs the shared gates' text; v1.2.0: default 5 passes, all gates every pass, rus shared gates, scope rule, read-only checks, consistency line. -->
+<!-- version: 1.2.2 (2026-11-27) — § Multi-pass Mode no longer calls the passes independent or says a pass sees only its inputs; § Output counts REFINE versions whose wording differs as 分歧 and tags a version the user picks `(user-picked)`. -->
 
 # /necess — Is this actually necessary?
 
@@ -63,11 +63,11 @@ Any concern unresolved → hedged wording ("I did not find X in Y"), never "X do
 
 ## Multi-pass Mode
 
-`/necess --5` = 5 independent passes of the 5-gate necessity filter. **Every pass runs all five gates on every proposal**; one gate per pass, or gates spread over passes, is a deviation (2026-10-10), not N passes. Each pass opens with this internal prompt:
+`/necess --5` = 5 passes of the 5-gate necessity filter. **Every pass runs all five gates on every proposal**; one gate per pass, or gates spread over passes, is a deviation (2026-10-10), not N passes. Each pass opens with this internal prompt:
 
 > "This is Pass {k}/{N}. Pretend you have never seen Pass 1..{k-1}. Re-read the proposals from scratch, ignore prior verdicts, and run all five gates plus the shared gates (where they trigger) on every proposal. Do not reference prior conclusions; do not intentionally agree or disagree with them."
 
-Pass k sees only the user's question, the proposals, and the rulings and standing rules in context, and decides for itself whether a gate fires; aggregation waits for all N. **Independence is approximated, not enforced** (one shared context; § Escalation).
+Pass k bases its verdict only on the user's question, the proposals, and the rulings and standing rules in context (earlier passes stay visible in that context, and it disregards them), and decides for itself whether a gate fires; aggregation waits for all N. **Independence is approximated, not enforced** (one shared context; § Escalation).
 
 ### Aggregation — Strategy A — no majority vote
 
@@ -83,11 +83,11 @@ Never vote, pick a majority or average: the divergence is the finding.
 
 ## Output
 
-The first line is always the consistency line — single pass `**🔁 必要性 1 遍：A KEEP · B REFINE · C RETRACT**`; multi-pass `**🔁 必要性 N 遍：A KEEP 5/5 · B REFINE 5/5 · C KEEP 3/5 REFINE 2/5 → 分歧**` (k/N = passes holding that verdict; two or more verdicts → 分歧, expanded in full below). It never replaces the Pass sections.
+The first line is always the consistency line — single pass `**🔁 必要性 1 遍：A KEEP · B REFINE · C RETRACT**`; multi-pass `**🔁 必要性 N 遍：A KEEP 5/5 · B REFINE 5/5 · C KEEP 3/5 REFINE 2/5 → 分歧**` (k/N = passes holding that verdict; two or more verdicts, or REFINE versions whose wording differs, → 分歧, expanded in full below). It never replaces the Pass sections.
 
 **Single pass** (pointer style; the block is the final answer): KEEP items named only; a REFINE prints its full revised version; a RETRACT one line, Null option + failed gates. Second line: 「本块即终答，未列出的 KEEP 项以原文为准」. All KEEP → 2–3 sentences on the gate that came closest to failing.
 
-**Multi-pass**: N `### Pass k Verdict` sections (the skeleton below is elided), each giving every proposal a verdict + one-line gate reasons (shared-gate findings inline); never a table. Convergence Analysis gives each converged proposal one tag-form line, a caller's Outcome tag; a diverging one gets none.
+**Multi-pass**: N `### Pass k Verdict` sections (the skeleton below is elided), each giving every proposal a verdict + one-line gate reasons (shared-gate findings inline); never a table. Convergence Analysis gives each converged proposal one tag-form line, a caller's Outcome tag; a diverging one gets none, and when the user then picks one of its versions, the caller tags that version `necess --5: <verdict> (user-picked)`.
 
 ```
 **🔁 必要性 N 遍：…**

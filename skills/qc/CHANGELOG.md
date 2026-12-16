@@ -1,7 +1,55 @@
 # Changelog
 
-All notable changes documented here. 0.1+ increments get own heading; 0.0.1 patches are `### Patched` subsections. Dates = commit date, not dev start.
-本文件记录所有重要变更。0.1+ 有独立标题；0.0.1 补丁为 `### Patched` 子节。日期=提交日期。
+All notable changes documented here. Every version, 0.0.1 patches included, gets its own heading (since v2.0.1; earlier patches and v3.1.1 are `### Patched` subsections naming their version); a `### Patched (<date>)` subsection records a change under the version above it with no version bump. Dates = commit date, not dev start.
+本文件记录所有重要变更。每个版本（含 0.0.1 补丁）有独立标题（自 v2.0.1 起；更早的补丁及 v3.1.1 为标明其版本号的 `### Patched` 子节）；`### Patched (<日期>)` 子节记录挂在上方版本下、不升版本号的改动。日期=提交日期。
+
+## [v3.12.8] — 2026-11-27
+
+**qc patch: deferred-REFINE branch in the necessity gate.** In § When to Propose, the necessity gate gains a branch for a converged `REFINE — defer until <trigger>` verdict: the proposal is not acted on now, and goes to the user with its trigger (it had been acted on at once, the trigger ignored).
+
+- **Changed:** one clause added to the gate sentence in `SKILL.md` § When to Propose.
+- **Not changed:** every other sentence of `SKILL.md` but its marker, and all of `references/`; no flag meaning, exit path or schema.
+- **Synced:** `SKILL.md` marker; `README.md` Version line; `tests/qc_v280_invariants.py` `CUR_PIN` and its 3 restatements; `tests/qc_v330_carrier_consistency.py` `CUR`; `memory/plugin-details.md` qc heading.
+
+## [v3.12.7] — 2026-11-27
+
+**qc patch: § When to Propose's necessity gate is re-synced to its anchor.** In that gate, the necessity-gate line is re-synced to its anchor, `memory/feedback_necess_proposal_gate.md`: (1) the `/necess --5` passes are described as 5 passes run in one shared context, so their independence is approximated, not enforced (it said "5 independent passes"); (2) when the passes return REFINE versions whose wording differs, those versions go to the user side by side, as mixed verdicts already did (the gate's routing named no branch for that case, although `/necess` § Aggregation has one).
+
+- **Changed:** those two clauses of the gate sentence in `SKILL.md` § When to Propose.
+- **Not changed:** every other sentence of `SKILL.md` but its marker, and all of `references/`; no flag meaning, exit path or schema.
+- **Synced:** `SKILL.md` marker; `README.md` Version line; `tests/qc_v280_invariants.py` `CUR_PIN` and its 3 restatements; `tests/qc_v330_carrier_consistency.py` `CUR`; `memory/plugin-details.md` qc heading.
+
+Patch bump: the gate's routing gains no new verdict; the added branch is the one `/necess` already prints.
+
+## [v3.12.6] — 2026-11-27
+
+**qc patch: the exit round's snapshot is now stated as coming first, and the round-log gate hints when it is missing.** An orchestrated run's analysis (its unit U4): 202 of 616 replayable row/state pairs lacked a `### Round` block for the row's `rounds`; 195 of the 202 were `npass` exits, and in 199 the state file had been moved to `_trash`. § Exit protocols listed the exit sequence (report, round-log row, move) without saying the snapshot comes before it, and nothing compared a row's `rounds` with its state file. Fixed as unit U6.
+
+- **Changed:** `references/loop-mode.md` § Exit protocols, state-file cleanup: one sentence saying that on every exit after a completed round the exit round's snapshot is appended before the report, the round-log row and the move, and the row's `rounds` equals that snapshot's round (where the state file is unavailable, `rounds` still records the true count). `scripts/qc_round_log_append.py`: after an accepted row's ROW OK or ROW APPENDED line, it reads the state file the row-file name names (`<stem>.md` in `C:/tmp/qc-loop-state/`, else `_trash/trashed-<date>--<stem>[-<n>].md` dated the row's exit date when one is, backups not read) and prints one `HINT [conduct/snapshot]` line when the highest `### Round` header outside fenced code is below the row's `rounds`, when the file has no such header, when more than one trash copy remains and the check cannot tell which is the row's, or when the check could not run (a denied lookup, an unreadable file, or a link or junction on the way, which is never followed). Hint only: it never refuses a row, never changes the exit status and is not a quarantine trigger. A row-file name naming no state, or a state file not found, prints nothing. Nine selftest checks added (48 to 57), one of them through `--append`. A read-only run over the 476 parseable `qc_loop_*` row files then in `C:/tmp/qc-round-log-rows/` printed 103 hints and 373 nothing. § Round-Effectiveness Logging and the script's Exit-codes docstring describe the hint; the refusal text is unchanged.
+- **Changed:** this file's preamble (both lines), which said 0.0.1 patches are `### Patched` subsections. Of the 24 such subsections, 14 are versioned patches up to v3.1.1 and 10 record a change under the version above them with no bump; every version since v2.0.1 but v3.1.1 has its own heading. The preamble now says so.
+- **Not changed:** every other sentence of `references/` and of `SKILL.md` but its marker; the gate's verdict, its `[record]`/`[conduct]`/`[unclassified]` refusal hints and its exit codes; no flag meaning, exit path or schema.
+- **Synced:** `SKILL.md` marker; `README.md` Version line; `tests/qc_v280_invariants.py` `CUR_PIN` and its 3 restatements; `tests/qc_v330_carrier_consistency.py` `CUR`; `memory/plugin-details.md` qc heading (version only).
+
+Patch bump: no rule was added or removed; the sentence states an order the per-round snapshot rule already implied.
+
+## [v3.12.5] — 2026-11-27
+
+**qc patch: `references/ds-procedure.md` step 3 no longer asks for a per-entry judgment of `allow_resolved`.** v3.10.1 retired that judgment in `references/sub-mode.md`'s egress-gate bullet, because since v3.9.1 `prepare` refuses every entry that reaches its file through a link, so `allow_resolved` can only echo the entries; step 3 still said to judge each entry's resolved target and drop or stop on one out of class. Found by unit U2 of an orchestrated run, fixed as its unit U5.
+
+- **Changed:** that one sentence of step 3. It now says `allow_resolved` only echoes the entries and is not judged again, since each recorded target is its entry, which step 1 judged, and a link's target is judged when it is passed in that entry's place. A recorded target that is not its entry, which a link made between `prepare`'s link check and its record would produce, stops the arm before step 4 so that it is rebuilt from step 1 (added in the panel round). The step's sentences on `prepare`'s link and letter-case refusals are unchanged. The file's provenance line records the replacement.
+- **Searched:** before this patch, `allow_resolved` occurred in `skills/qc/` only in step 3 and in two `CHANGELOG.md` lines recording v3.10.1 (its entry and its archived `SKILL.md` header); no other file there restated the per-entry judgment.
+- **Not changed:** every other sentence of `references/` and of `SKILL.md` but its marker; `scripts/dsh_verify.py`; no gate, flag meaning, exit path or schema.
+- **Synced:** `SKILL.md` marker; `README.md` Version line and date; `tests/qc_v280_invariants.py` `CUR_PIN` and its 3 restatements; `tests/qc_v330_carrier_consistency.py` `CUR`; `memory/plugin-details.md` qc heading (version and date only).
+
+Patch bump: no rule was added or removed.
+
+## [v3.12.4] — 2026-11-24
+
+**qc patch: § Load map now says to re-read this skill, and the reference files its flags require, after a compaction and before the next qc step, the rest of the current round included.** Found by the harness-quarterly off-cycle run of 2026-11-23 (finding D5-F4; proposal P16, approved by the owner). After a compaction Claude Code re-attaches at most the first 5,000 tokens of an invoked skill, within a combined 25,000 that can drop older skills entirely (`code.claude.com/docs/en/skills`); `SKILL.md` is longer than that, its review framework, severity definitions and Key Principles come after that point, and the mode, procedure and resume files are not re-attached at all. Nothing in qc said to re-read them. The new bullet follows `skills/orchestrate/SKILL.md` hard rule 11. Its first wording said "before the next round", which let a round already under way when the compaction struck be adjudicated and closed before any re-read; the panel round of this release's own qc run (all three GPT arms) found it, and the bullet now names the rest of the current round. It also says that a compaction which drops the skill entirely is out of its reach.
+
+- **Added:** one bullet in § Load map, after the bullet that makes the mode files part of the specification.
+- **Not changed:** every other sentence of `SKILL.md` and `references/`; no gate, flag meaning, exit path or schema.
+- **Synced:** `SKILL.md` marker; `README.md` Version line and date; `tests/qc_v280_invariants.py` `CUR_PIN` and its 3 restatements; `tests/qc_v330_carrier_consistency.py` `CUR`; `memory/plugin-details.md` qc heading (version and date only).
 
 ## [v3.12.3] — 2026-11-17
 
@@ -1622,3 +1670,10 @@ Moved word for word from `references/gpt-procedure.md` in qc v3.12.0 (2026-11-15
 - S160, line 60: Naming `rc.txt` here is not tidiness: of the four dispatch artifacts it was the only one absent from every read-before-wipe sentence, and it is the one whose loss fails **silently and in the permissive direction**.
 - S161, line 60: Losing `gpt_out.txt` is loud (no verdict → degraded); losing `rc.txt` looks like nothing happened, because step 3 above makes an *unrecorded* status the sole state satisfying the wrapper-kill salvage.
 - S162, line 60: So an early wipe does not lose that status neutrally — it **manufactures the salvage precondition**, and erases the unrecorded-vs-unread distinction the `rc.txt` status-source paragraph (step 2 above) says the file exists to create.
+
+## SKILL.md Failure Modes historical-notes archive
+
+Moved verbatim from two bullets of `SKILL.md` § Failure Modes on 2026-11-26 (harness-quarterly run 2026-11-23-2342, item P17, finding D5-F5). Each parenthetical below was the last sentence of the named bullet, preceded by one space; the bullets keep their Mitigation sentences. No version change.
+
+- **WNF state loss under compaction**: (Historical: v1.3.0 added `## WNF Register` to qc_input_temp.md + `wnf_reidentified` JSON field + dispatch-logic cross-check to fix **Subagent WNF blindness**.)
+- **Subagent temp file race**: (Historical: v1.2.0 fixed **concurrent `--sub` temp collision** on the shared `C:/tmp/qc_sub/`.)

@@ -18,15 +18,15 @@ skills/
   orchestrate/    ← 规划者兼调度者，调度 herdr 窗格里的 1–3 个 worker 会话（/orchestrate）
   mental-model/   ← 为一个工作对象建立经核实的分层心智模型，并在引导式会话里传给你（/mental-model）
 
-commands/
-  work.md         ← 斜杠命令（/work）
+commands/         ← 斜杠命令
+  work.md         ← 会话工作小结（/work）
   handoff.md      ← 会话交接文档生成器（/handoff）
   rus.md          ← 轻量自审 "r u sure?"（/rus）
   prompt.md       ← 会话续接提示词（/prompt）
   pre-compact.md  ← /compact 前的上下文备份（/pre-compact）
   necess.md       ← 对 Claude 自身提案的 5 关必要性审查（/necess）
   brief.md        ← 增强版决策简报生成器（/brief）
-  days.md         ← 执行我上一条推荐选项（/days）
+  days.md         ← 执行我上一条推荐选项 "do as you suggested"（/days）
   explain.md      ← 大白话转译器（/explain）
   meta-think.md   ← 抽身式战略元审查（/meta-think）
   auto-run.md     ← 带安全边界的自主任务执行（/auto-run）
@@ -76,15 +76,15 @@ bash ~/my-agent-tools/sync.sh
 |------|---------|------|
 | work | `/work [--mem] [directive]` | 会话小结（已完成、待处理、剩余事项，带编号），并把这份列表快照到磁盘，供压缩之后恢复；带自由文本参数时，小结之后按该指令执行，`--mem` 再加一层深度恢复（v2.4.1） |
 | handoff | `/handoff [path]` | 四阶段会话交接文档生成器，带 QC 审查 |
-| rus | `/rus [--N]` | 对上一条回复做批判性自审（“r u sure?”）——换角度 + 三维检查 + 可选的 N 轮反事实汇总（v1.4.1） |
+| rus | `/rus [--N]` | 对上一条回复做批判性自审（“r u sure?”）——换角度（四个视角，其中一个对照你已给出的裁定和常设规则做检查）+ 三维检查 + 可选的 N 轮反事实汇总（v1.5.0） |
 | prompt | `/prompt [desc] [--file [path]]` | 会话续接提示词生成器（v0.3.8） |
-| necess | `/necess [--N]` | 对 Claude 自身提案的 5 关必要性审查——防的是行动偏误和钻牛角尖，可选 N 轮反事实（v1.1.1） |
+| necess | `/necess [--N]` | 对 Claude 自身提案的 5 关必要性审查——防的是行动偏误和钻牛角尖；对每条提案给出 KEEP / REFINE / RETRACT，默认跑 5 轮（可用 `--N` 指定），你已给出的裁定不在审查范围内（v1.2.2） |
 | pre-compact | `/pre-compact [topic hint]` | 压缩前的上下文备份——在 `/compact` 之前把只存在于上下文里的关键内容提取出来，免得丢掉（v0.3.0） |
-| brief | `/brief [target] [--N]` | 增强版决策简报生成器——识别显性和隐性的决策点，用 `/rus` 式多轮自审（默认 3 轮，可用 `--N` 指定），再转成大白话；输出一份不必读完整分析也能据以行动的简报（v0.1.12） |
+| brief | `/brief ["hint"] [-N] [--N] [--map] [--batch]` | 增强版决策简报生成器——识别显性和隐性的决策点，核对你已给出的裁定，用 `/rus` 式多轮自审（默认 5 轮，可用 `--N` 指定），再转成大白话；输出一份不必读完整分析也能据以行动的简报。`--batch` 输出 AskUserQuestion 字段而不是简报框，`--map` 恢复逐字的来源引文（v0.2.1） |
 | days | `/days ["" \| A \| 1 \| caveat]` | “照你说的做”快捷方式——确认并执行上一份决策简报里的推荐选项（不带参数）、指定的选项（字母或数字），或带一句附加说明的推荐选项（自由文本）。它不是绕过 QC 深度的后门（v0.1.0） |
 | explain | `/explain [target]` | 把技术性输出重讲一遍——数字、路径、术语一个不改，只把行话换成类比；不新增论断，不改变立场，也不做语言翻译（v1.0.1） |
-| meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.5） |
-| auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 在每次暂停和完成时提醒，`--lite` 把完成判定交给更轻的模型。需要 `scripts/autorun_prune.py`（v2.1.1） |
+| meta-think | `/meta-think [hint] [--deep] [--multi]` | 从当前任务的隧道视野里抽身——由资深评审人格从第一性原理出发，对项目／目标／计划／执行做元审查，输出按 ROI 排序的建议。`--deep` 为多轮问答，`--multi` 为三视角综合（v0.3.7） |
+| auto-run | `/auto-run [--notify] [--lite] [scope]` | 自主完成任务——在安全边界内把当前会话的任务跑到底：常规岔路做深度自审，重大岔路停下来给出增强版决策简报；全程留审计轨迹。`--notify` 在每次暂停和完成时提醒，`--lite` 把完成判定交给更轻的模型。需要 `scripts/autorun_prune.py`（v2.1.2） |
 | checkpoint | `/checkpoint [focus note]` | 手动 `/compact` 前的检查点——把会话状态收进一个可直接续接的 CHECKPOINT 块，并起草一条聚焦的 `/compact` 命令，让压缩之后工作能接得上。最多写两个有界的文件（scratch 目录里的一份溢出笔记；一条待定知识观察——见下），并会清理它自己在那个 scratch 目录里的旧笔记，手动 `/compact` 和后续续接交回给你（v1.6.1） |
 | user-action | `/user-action [--blocking \| --later] [--list]` | 列出所有只能由你来处理的待办——要你拍板的决策、要你运行／获取／批准的事——分成 ⛔ BLOCKING（有东西在等你）和 🕒 LATER / DEFERRED 两档，连续编号，每项逐字引用它的出处。决策展开成 `/brief --5` 的简报框，行动给出「去哪／做什么／命令／完成后」配方，命令逐字引用、引不到就标为不可运行；扫不到的来源会明说，不当作零。`--list` 只给索引。只读：不写任何文件（v0.2.0） |
 | update-progress | `/update-progress [--dry-run] [what changed]` | 刷新项目里快照型的指引文件（CLAUDE.md / AGENTS.md / 状态文档），让它们写的是工作现在的状态：替换，从不追加。裸调用 = 上次运行以来的变化（取自 git，非 git 项目取文件时间）；带自由文本 = 只处理你描述的变化，每条先对照磁盘或 git 核实。就地改对应的章节（找不到合适章节时写进一个生成块），修正已改名或删除路径的过时提及，并保留一行记录基线的标记；`--dry-run` 只打印计划、不写任何文件（v0.1.5） |
@@ -101,5 +101,5 @@ bash ~/my-agent-tools/sync.sh
 - **决策简报框的语言** — `/brief` 和 `/meta-think` 会按你的**会话语言**渲染决策简报*框*（英文会话出英文框，中文会话出中文框），和周围的分析保持一致。作者本地的版本保留了“框永远用中文”的个人习惯，这两份公开版则跟随会话语言，好让用英文工作的同事读起来自然。`/auto-run` 尚未做此适配：它暂停时输出的决策简报仍是中文。
 - **降级与兜底消息的语言** — 工具自带 Language 规则的（`/brief`、`/explain`、`/meta-think`、`/user-action`），边缘情况下的降级提示和兜底消息跟随会话语言，英文会话就出英文。`/handoff` 和 `/prompt` 审查结束时给出的证据行同样跟随会话语言。没有 Language 规则的工具，则按写定的字面串输出：例如 `/checkpoint` 有意把 CHECKPOINT 块里 `USER ACTION` 行的措辞（`none — nothing is blocked on you`、`unknown — …`）固定为英文，因为命令要靠字面匹配这些串来判断该行是已确认还是未确认。
 - **`/user-action` 依赖其他命令和作者的规则** — 它按 `commands/brief.md` 展开决策（所以要装 `/brief`；缺了它就退回普通决策简报，并说明自审没有跑），读取 `/work` 的 `[user action]` 标记和 `/checkpoint` 的用户待办段，并把用户指向 `/days`。它的来源清单还引用了作者个人 `CLAUDE.md` 的暂停清单（§ Workflow ③）、`rules/work-snapshot-activation.md`（`/compact` 之后选快照的步骤）、`rules/research-data-policy.md`（只能由用户运行的 `mirror` 命令，以及从不探测非 C 盘路径）、`rules/security.md`（deny 名单协商）、`/skill-vetter`，以及 `verify-inherited-state-before-acting` 这条原则；这些都没有在本仓库发布，请当作指向你自己对应文件的指针。读不到的来源会报为「覆盖未确立」，而不是空结果。它的整份清单（两档标题、字段标签、状态标记）都跟随会话语言；作者本地的版本则固定为中文。
-- **`/orchestrate` 需要 herdr，并默认运行在 Windows + Git Bash 上** — 它的 worker 是在 herdr 窗格里启动的独立 Claude Code 会话（`HERDR_ENV=1`），通过 Claude Code 的跨会话 `ListAgents` / `SendMessage` 联络；缺了这些，skill 会停下并建议改用普通的单会话。它的运行目录放在 `C:/tmp/orch-runs/` 下，herdr 用法是在作者的 Windows 机器上观察到的（PowerShell `Start-Process`、Git Bash 路径转换；herdr 把 worker 的参数拼成一个字符串传递，所以安装后的 skill 目录路径含空格时它会停下），检查模型和 effort 时读的是 `claude-hud` 状态栏。`references/worker-contract.md` 会追加到每个 worker 的系统提示词里，其中带着作者自己的红线（只用 C 盘、不 `git push`、不碰凭据），`SKILL.md` 的硬规则 2 又为调度者重述了这几条：使用前请把两处都改成你自己的。skill 里还提到了作者个人的 `rules/model-effort-routing.md`、全局暂停清单和 L0–L4 验证阶梯，请把它们当作指向你自己对应配置的指针。
+- **`/orchestrate` 需要 herdr，并默认运行在 Windows + Git Bash 上** — 它的 worker 是在 herdr 窗格里启动的独立 Claude Code 会话（`HERDR_ENV=1`），通过 Claude Code 的跨会话 `ListAgents` / `SendMessage` 联络；缺了这些，skill 会停下并建议改用普通的单会话。它的运行目录放在 `C:/tmp/orch-runs/` 下，herdr 用法是在作者的 Windows 机器上观察到的（PowerShell `Start-Process`、Git Bash 路径转换；herdr 把 worker 的参数拼成一个字符串传递，所以安装后的 skill 目录路径含空格时它会停下），检查模型和 effort 时读的是 `claude-hud` 状态栏。`references/worker-contract.md` 会追加到每个 Claude worker 的系统提示词里，其中带着作者自己的红线（只用 C 盘、不 `git push`、不碰凭据），`SKILL.md` 的硬规则 2 又为调度者重述了这几条：使用前请把两处都改成你自己的。某个单元也可以改由 Codex CLI worker 来做，但只在你给调度者的提示里点名要 Codex 时才会这样：这需要 Codex CLI，会把该单元的工作发给 OpenAI，它的契约 `references/worker-contract-codex.md` 里也带着这些红线，也请一并改掉。skill 里还提到了作者个人的 `rules/model-effort-routing.md`、全局暂停清单和 L0–L4 验证阶梯，请把它们当作指向你自己对应配置的指针。
 - **`/mental-model` 默认运行在 Windows + Git Bash 上，并指向作者 harness 的规则** — 它的本地目标只能在 `C:` 盘上（也可以用公开 URL；运行目录放在 `C:/tmp/mental-model/` 下），可能派出 `sonnet` 阅读子 agent，`build` 模式默认还会派一个 `opus` 核验子 agent，并用 Python 运行 `scripts/card_lint.py`（没有 Python 时改为手工做这些检查，并注明）。它的正文还指向用户的 harness：目标在其他盘时给出的 M3 mirror 指引、harness 安全规则里不许读取的文件，以及 harness 指定的验证等级；请把它们当作指向你自己对应配置的指针。它在“不适用”清单里提到的 `/teach` 和 `repo-analyzer` 没有在本仓库发布。

@@ -19,10 +19,11 @@ herdr pane split --current --direction right --cwd "<project root>" --no-focus
 # parse the new pane id from the JSON result; do not guess it
 
 herdr agent start <worker> --kind claude --pane <pane-id> --timeout 120000 -- \
-  --name <worker>-<pane-id> --permission-mode <orchestrator's mode> --effort <plan effort> \
+  --name <worker>-<pane-id> --permission-mode <orchestrator's mode> --effort medium \
   --append-system-prompt-file "<your-home>/.claude/skills/orchestrate/references/worker-contract.md"
 ```
 
+- `--effort medium` is the default SKILL.md Phase 3 step 3 sets. Pass another level only for a worker whose departure meets that step's approval condition.
 - Never add `--remote-control` or `--rc` to a worker's arguments: workers are started without that flag (whether they connect anyway depends on auto-connect). Start none until the auto-connect question of SKILL.md Phase 0 step 7 is settled for the run and that step's check just before each start allows it.
 - `agent start` returns only once herdr sees the agent ready for input; the herdr skill says a worker blocked during startup makes it return `agent_not_ready`. In the 2026-11-08 drill it returned `agent_started` with `agent_status: idle` while the folder-trust dialog was up (n=1). So its result alone does not show that the worker is ready; SKILL.md Phase 3 step 4's `ListAgents` check does.
 - `--name` sets the session's display name. That name is its `ListAgents` address and the pane's terminal title. A worker's display name is its worker name, a hyphen and its pane id (SKILL.md Phase 3, worker names); herdr knows the worker only by its worker name or its pane id. In the 2026-11-12 trial, `--name myproj-3f2a-w14-w35:p1B` passed the PowerShell start whole, `ListAgents` listed `myproj-3f2a-w14-w35:p1B` about ten seconds after the start (not in the first seconds), and `herdr agent get myproj-3f2a-w14` found the agent (n=1).

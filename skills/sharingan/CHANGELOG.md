@@ -6,6 +6,20 @@ Dates represent when the version was committed, not when development started.
 
 本文件记录所有重要变更。0.1 及以上的版本增量有独立标题（至 v1.1.5 为止；自 v1.1.6 起每个版本都有）。日期为提交时间，非开发开始时间。
 
+## [v1.1.9] — 2026-11-27
+
+### Changed
+
+- **Phase 5 necessity gate**: the necessity gate gains a branch for a converged `REFINE — defer until <trigger>` verdict: the proposal is not acted on now, and goes to the user with its trigger (it had been acted on at once, the trigger ignored); the held proposal, and any proposal that depends on it, stays out of the set passed to Phase 6 until the user decides. No other sentence of SKILL.md changed but its marker.
+- **Synced**: `README.md` Version; `memory/plugin-details.md` sharingan heading.
+
+## [v1.1.8] — 2026-11-27
+
+### Changed
+
+- **Phase 5 necessity gate**: the necessity-gate line is re-synced to its anchor, `memory/feedback_necess_proposal_gate.md`: (1) the `/necess --5` passes are described as 5 passes run in one shared context, so their independence is approximated, not enforced (it said "5 independent passes"); (2) when the passes return REFINE versions whose wording differs, those versions go to the user side by side, as mixed verdicts already did (the gate's routing named no branch for that case, although `/necess` § Aggregation has one). No other sentence of SKILL.md changed but its marker.
+- **Synced**: `README.md` Version and Last Updated; `memory/plugin-details.md` sharingan heading (version and date, in place).
+
 ## [v1.1.7] — 2026-11-15
 
 ### Changed
