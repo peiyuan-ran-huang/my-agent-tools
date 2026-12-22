@@ -1,14 +1,13 @@
 ---
-description: "Autonomous task completion — run the current in-session task to the end with safety-bounded decision autonomy; deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail under C:/tmp/"
+description: "Autonomous task completion — run the current in-session task to the end with safety-bounded decision autonomy; deep self-review at routine forks, pause with an enhanced Decision Brief at major forks; full audit trail under C:/tmp/. Not for subagents, nor for a message that only mentions the command"
 argument-hint: "[--notify] [--lite] [task scope / constraints]"
-disable-model-invocation: true
 allowed-tools: Bash(python ~/.claude/scripts/autorun_prune.py *)
 ---
-<!-- version: 2.1.3 (2026-12-12) — §6 status marker: a stop on a cap with in-scope work left is `PAUSED:`, naming the cap. v2.1.2 (2026-11-26) — Self-note (edits are L4; adding or removing it owes index and changelog updates) moved verbatim to history (size cap). -->
+<!-- version: 2.2.0 (2026-12-22) — `disable-model-invocation` removed: Claude may start it too, and `/auto-run` counts anywhere in a message. v2.1.3 (2026-12-12) — §6 status marker: a stop on a cap with in-scope work left is `PAUSED:`, naming the cap. -->
 
 # /auto-run — Autonomous Task Completion
 
-User-invoked only (`disable-model-invocation`); never ambient. Ignore `/auto-run` inside code fences or quotes.
+The user or Claude may start it, in the main conversation only: a subagent never does. At the start of a message `/auto-run` runs directly; later in the message, or when the user asks for a run in their own words, Claude starts it. Naming the command without asking for a run does not start it, whatever else the message asks for. Ignore `/auto-run` inside code fences or quotes. When Claude starts it, the arguments are the scope, limits and flags that the user gave, in the user's words. A start that the user did not ask for approves nothing beyond what they did ask for, commits included.
 
 ## 1. The authorization
 
