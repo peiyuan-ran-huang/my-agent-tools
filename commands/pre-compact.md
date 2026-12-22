@@ -4,7 +4,7 @@ argument-hint: "[topic hint]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Bash(date:*), TaskList, Bash(python ~/.claude/scripts/checkpoint_notes.py hold-backups --check)
 ---
-<!-- version: 0.3.0 (2026-11-13) — backups no longer carry a deletion licence: they leave only through the 7-day holding area of scripts/checkpoint_notes.py hold-backups. -->
+<!-- version: 0.3.1 (2026-12-09) — line 172 calls the pre-compact-auto files the retired PreCompact hook's. v0.3.0 (2026-11-13) — backups no longer carry a deletion licence: they leave only through the 7-day holding area of scripts/checkpoint_notes.py hold-backups. -->
 
 # Pre-Compact Context Preservation
 
@@ -169,5 +169,5 @@ this command loaded, any agent encountering the file understands its purpose.
 Backup files are temporary, and nothing deletes one directly:
 - A backup with `status: consumed`, or one older than 24 hours, leaves through `python ~/.claude/scripts/checkpoint_notes.py hold-backups --check`, then, only if that printed `todo: yes`, the same command with `--apply` in place of `--check` (not pre-approved, by design). "Owning session ended" cannot be observed by the script; the 24-hour condition stands in for it
 - `--apply` moves each such backup into the holding area `C:/tmp/_trash-pre-compact/` under an admission record with a 7-day window; a later pass removes an entry 7 days after its admission, never sooner
-- Only this command's own backups directly in `C:/tmp/` are considered (`pre-compact-<YYYYMMDD-HHMMSS>.md` or the day-level name, with `type: pre-compact-context-backup`); the hook's `pre-compact-auto-*.md` files and backups in the fallback directory are not
+- Only this command's own backups directly in `C:/tmp/` are considered (`pre-compact-<YYYYMMDD-HHMMSS>.md` or the day-level name, with `type: pre-compact-context-backup`); the retired PreCompact hook's `pre-compact-auto-*.md` files and backups in the fallback directory are not
 - At session end, the agent is encouraged (but not required) to run the `--check`
