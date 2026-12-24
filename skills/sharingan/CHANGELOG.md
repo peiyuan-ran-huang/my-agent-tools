@@ -6,6 +6,13 @@ Dates represent when the version was committed, not when development started.
 
 本文件记录所有重要变更。0.1 及以上的版本增量有独立标题（至 v1.1.5 为止；自 v1.1.6 起每个版本都有）。日期为提交时间，非开发开始时间。
 
+## [v1.1.10] — 2026-12-24
+
+### Changed
+
+- **Description**: pure repo analysis without config-optimization intent no longer points to `repo-analyzer`, a skill that is not part of this repository; it now says to read the repo directly. No other sentence of SKILL.md changed but its marker.
+- **Synced**: `README.md` Version and Last Updated.
+
 ## [v1.1.9] — 2026-11-27
 
 ### Changed

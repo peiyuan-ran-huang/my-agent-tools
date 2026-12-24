@@ -1,5 +1,9 @@
 # Changelog — mental-model
 
+## 0.2.3 — 2026-12-24
+
+- Description: "GitHub repo evaluation" no longer points to `repo-analyzer`, a skill that is not part of this repository; it now says "just answer". No other text changed.
+
 ## 0.2.2 — 2026-11-07
 
 - Hard boundaries, `references/verify-protocol.md` Rules line and `references/card-template.md` normalization: "a drive root keeps its own" now says what that means for a suffix that includes the root's separator: `C:/.` becomes `C:/`, not `C:` (measured in Git Bash, n=1: `ls -d C:` answers `No such file or directory`). Wording only; raised as a non-gating note by the 0.2.1 Opus gate and delta round.

@@ -1,8 +1,8 @@
 ---
 name: sharingan
-description: "Use when user explicitly invokes /sharingan to improve Claude Code config and explore capability-building opportunities from external resources. Do not use for security vetting (prefer skill-vetter), pure repo analysis without config-optimization intent (prefer repo-analyzer), or skill-internal rubric-driven optimization (prefer darwin-skill)."
+description: "Use when user explicitly invokes /sharingan to improve Claude Code config and explore capability-building opportunities from external resources. Do not use for security vetting (prefer skill-vetter), pure repo analysis without config-optimization intent (read the repo directly), or skill-internal rubric-driven optimization (prefer darwin-skill)."
 ---
-<!-- version: 1.1.9 (2026-11-27) — Phase 5 necessity gate holds a `REFINE — defer until <trigger>` verdict for the user instead of acting on it. History: CHANGELOG.md -->
+<!-- version: 1.1.10 (2026-12-24) — description no longer names the skill `repo-analyzer`. History: CHANGELOG.md -->
 
 # SHARINGAN: Self-Optimisation via External Resources
 

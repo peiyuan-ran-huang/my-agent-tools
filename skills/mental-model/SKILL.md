@@ -1,10 +1,10 @@
 ---
 name: mental-model
-description: "Build a verified, layered mental model of ONE work object (paper, tool, script, task, project or system of projects) and transfer it into the user's head: an evidence-anchored model card on disk, then a short guided session (diagnose what the user already knows, predict-then-reveal on load-bearing points, teach-back, transfer questions). Modes: build (default), refresh (object changed: re-verify affected claims, report the model delta), check (spaced re-test against an existing card). Use ONLY when the user runs /mental-model or explicitly asks to build, refresh or check a mental model of a named object. Not for one-off explanations (just answer, or /explain), artifact review (/qc, /audit), quiz-only blindspot diagnosis (/know-unknowns), topic learning (/teach) or GitHub repo evaluation (repo-analyzer)."
+description: "Build a verified, layered mental model of ONE work object (paper, tool, script, task, project or system of projects) and transfer it into the user's head: an evidence-anchored model card on disk, then a short guided session (diagnose what the user already knows, predict-then-reveal on load-bearing points, teach-back, transfer questions). Modes: build (default), refresh (object changed: re-verify affected claims, report the model delta), check (spaced re-test against an existing card). Use ONLY when the user runs /mental-model or explicitly asks to build, refresh or check a mental model of a named object. Not for one-off explanations (just answer, or /explain), artifact review (/qc, /audit), quiz-only blindspot diagnosis (/know-unknowns), topic learning (/teach) or GitHub repo evaluation (just answer)."
 argument-hint: "[build|refresh|check] <target> [--mission \"...\"] [--focus \"...\"] [--time <min>] [--card-only] [--verify|--no-verify]"
 ---
 
-<!-- version: 0.2.2 (2026-11-07). History: CHANGELOG.md. Design record: dev-docs/ (user-local). -->
+<!-- version: 0.2.3 (2026-12-24). History: CHANGELOG.md. Design record: dev-docs/ (user-local). -->
 
 # mental-model — build, transfer and maintain a correct mental model of one object
 
