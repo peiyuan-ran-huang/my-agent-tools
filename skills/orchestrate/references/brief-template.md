@@ -1,57 +1,37 @@
 # Brief template
 
-Write one brief per dispatch at `<run folder>/briefs/<brief id>.md`, in the project's repository language. Fill every section. Write "none" where a section does not apply; never leave one out.
+One brief per dispatch, `RUN/briefs/wN-b<k>.md`, in the project's language, `<k>` counting this worker's briefs. A brief holds only what is particular to the unit: the user's request, the approval, the project's rules and red lines stand in `RUN/common.md`, the way of working in the worker contract. Say what is wanted and where the limits are, not how a capable colleague would do it. Leave out a section that has nothing to say, but never `Write scope` or `Done when`.
 
 ```markdown
-# Brief: <worker name> (run <run-id>)
+# Brief: <the unit in a few words>
 
-- Brief id: <worker name>-b<n>, where <n> counts this worker's briefs from 1
-- Your worker name is `<worker name>`. Your display name, which `ListAgents` and the terminal title show, is that name, a hyphen and the id of the pane you were started in. Use the worker name in every report's first line, in the commit lock's `owner` file and for any scratch folder
-- Orchestrator name: <this session's ListAgents name> (reports go to the `from` address of the orchestrator's latest message; see the worker contract)
-- Project root: <path>
-- Baseline commit: <sha>
-- Commit lock: <run folder>/commit.lock (hold it as the worker contract says)
+- Brief id: <worker name>-b<k>
+- Run folder: <RUN> (read its `common.md` first, also if you know it: it may have changed)
+- Plan row: <copied from the ledger>
 
-## Approved plan
+## Goal
 
-- The user approved the plan with orchestrator <name> at <the UTC time, from the ledger's Plan status, at which the user approved the version of the plan that holds this unit's row as copied below: the `approved` time of `approved <time>`, the trailing `approved` time of `revised <time> (reason), approved <time>`, or, while a revision is pending, the leading `approved` time, and then only for a unit not named in that revision's `rows:` (a unit named there gets no brief until the user approves the revision; see the ledger template); a revision time alone, or a revision still pending approval, is not it>
-- This unit's plan row: <the row, copied from the ledger>
+<one or two sentences>
 
-## The user's request (verbatim)
+## Inputs
 
-<the request exactly as the user wrote it; do not paraphrase>
+<exact paths, URLs or quoted text; never a summary in place of the source>
 
-## Source material (verbatim or by exact path)
+## Write scope
 
-<files, URLs or quoted text the unit depends on; never a summary in place of the source>
+<exact paths or globs; shared files you may edit under the project's protocol>
 
-## Your unit
+## Not yours
 
-- Goal: <one or two sentences>
-- How it fits: <which other units exist and what they own, so you do not duplicate or collide>
-- Write scope (in the project, nothing outside this; the worker contract lists the only other places you may write): <exact paths or globs>
-- Shared files you may edit under the project's own protocol: <list, or none>
-- Depends on: <accepted units or commits this builds on, or none>
-- Out of scope: <what not to do, including tempting adjacent work>
+<neighbouring units, tempting extra work>
 
-## Project rules that apply
+## Done when
 
-<cite the constitution's sections by name: reservations, commit-message format, shared-file procedure, red lines, language, promotion limits>
+<commands or checks with the expected result; the orchestrator runs them again>
 
-## Done definition (the orchestrator will re-run these)
+## Milestones and messages
 
-<commands or checks with their expected result, e.g. the project's validator, a link check, file counts, `git show --name-only` listing only the write scope, reservation closed>
-
-## Reporting
-
-Follow the worker contract: the first line is `REPORT <worker> <state> <brief id>`, with this brief's id, send it to the `from` address of the orchestrator's latest message, and send a final report before you stop.
-
-- Progress reports: <milestones to report as `progress`, or none>
+<`ORCH note` when: <milestone>; <milestone>. A `progress` message only where the orchestrator has to act before you go on>
 ```
 
-Checklist before sending:
-- The request is quoted, not restated.
-- The write scope is disjoint from every other active worker's.
-- Each done check is something the orchestrator can run itself without writing anything in the project tree, not even an ignored cache; a check that writes is a step in the brief.
-- No write scope holds a path that the ledger's baseline status shows already changed, unless the user assigned that change to this unit.
-- Every red line is restated.
+Before you send it: no path of the scope belongs to another active worker or was already changed at the baseline, unless the user has given that change to this unit; you can run every done check without writing in the project tree, and a check that writes is a step for the worker; a rework brief gives each finding with its evidence; a replacement's brief adds: `A previous worker may have done part of this. Look at the folder, the git history and any remote state before you repeat an action.`
