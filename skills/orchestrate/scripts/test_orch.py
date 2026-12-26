@@ -708,6 +708,27 @@ class Orch(unittest.TestCase):
                 self.assertEqual(say(do, nothing, True), (1, f"{start}: in use"))
             self.assertEqual(orch.lock_owner(run), w1)
 
+    def test_lock_whose_owner_cannot_be_read(self):
+        lock = Path(self.run_folder) / "commit.lock"
+        (lock / "owner").mkdir(parents=True)  # a folder of that name cannot be read as a file
+        os.utime(lock, (1, 1))
+        self.assertIn("held by an owner that cannot be read", self.ok("lock", "show", self.run_folder))
+        for worker in ([], ["w1"]):
+            said = self.no("lock", "clear", self.run_folder, *worker)
+            self.assertIn("not removed: its owner cannot be read; delete nothing by hand, run `lock show` again", said)
+            self.assertIn("after ten minutes, tell the user", said)  # a way out if it stays so
+            self.assertIn("commit.lock", said)
+        self.assertTrue((lock / "owner").is_dir())
+
+    def test_lock_whose_owner_can_be_read_again_at_the_last_look(self):
+        orch, said = self.module(), io.StringIO()
+        self.ok("lock", "take", self.run_folder, "w1")
+        with (mock.patch.object(orch, "agents", lambda: {}), redirect_stdout(said), self.assertRaises(SystemExit),
+              mock.patch.object(orch, "remove_lock", lambda run, who: "its owner cannot be read")):
+            orch.cmd_lock(SimpleNamespace(run=self.run_folder, do="clear", worker="w1", wait=0))
+        self.assertIn("not removed: its owner cannot be read; delete nothing by hand", said.getvalue())
+        self.assertNotIn("the user has to clear", said.getvalue())
+
     def test_lock_given_back_during_the_look(self):
         orch, lock = self.module(), Path(self.run_folder) / "commit.lock"
         for do in ("show", "clear"):

@@ -1286,6 +1286,9 @@ def cmd_lock(a) -> None:
     if not who:
         print("free")
         return
+    if a.do == "clear" and who == "an owner that cannot be read":
+        sys.exit("not removed: its owner cannot be read; delete nothing by hand, run `lock show` again. If it still cannot be read "
+                 f"after ten minutes, tell the user that nobody can say whose lock {(run / 'commit.lock').as_posix()} is: they decide")
     if a.do == "clear" and who != (worker or "nobody named"):
         sys.exit(f"not removed: held by {who}. Once the user has agreed to clear that lock, name its owner as wN; "
                  "one whose owner is no worker of this run the user clears by hand")
@@ -1306,7 +1309,7 @@ def cmd_lock(a) -> None:
     if live is None or owner or (who == "nobody named" and age < 2):
         sys.exit("not removed: the owner is alive, or cannot be told yet")
     error = remove_lock(run, who)
-    by_hand = f", the user has to clear {(run / 'commit.lock').as_posix()} by hand" if error and lock_owner(run) == who else ""
+    by_hand = f", the user has to clear {(run / 'commit.lock').as_posix()} by hand" if error not in ("", "its owner cannot be read") and lock_owner(run) == who else ""
     print("removed" if not error else f"not removed{by_hand}: {error}" + ("" if by_hand else "; delete nothing by hand, run `lock show` again"))
     sys.exit(1 if error else 0)
 
