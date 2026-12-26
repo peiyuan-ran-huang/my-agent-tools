@@ -37,7 +37,7 @@ The same `ORCH watch` covers it. It wakes you at **every** end of a turn and pri
 
 - The report counts if its first line is also the last `REPORT` line in the pane, below the latest input there, and the event log does not hold it as handled: log each with its file, `report handled: <file name>`. One marked `OLDER THAN YOUR LAST PROMPT` does not count. If only the pane has a report, take that one. If there is none (an API error or a usage limit can end a turn), tell the user; do not guess. `REPORT <worker> blocked none` answers your latest prompt: the brief had no valid id.
 - `progress`: type a note that lets it go on.
-- `waiting`: `Needs the user's own consent: no` → write the user's answer verbatim into a note and type it. `yes`, or no such line → the user types the answer in the pane; the watch wakes you at the end of that turn too, whatever the row says.
+- `waiting`: `Needs the user's own consent: no` → write the user's answer verbatim, without your number, into a note and type it. `yes`, or no such line → the user types the answer in the pane; the watch wakes you at the end of that turn too, whatever the row says.
 - At a dialog while it holds the commit lock: tell the user that other workers wait for that lock.
 - A part of the work or review it could not do: tell the user.
 

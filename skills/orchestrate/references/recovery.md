@@ -42,7 +42,7 @@ Never start a replacement while the old worker lives. If it is stuck, the user c
 `ORCH lock show RUN` names the owner, whether it lives, and what is staged and changed.
 
 - **The owner is a living worker of this run**: leave the lock alone.
-- **The owner has exited, or nobody is named** for two minutes: show the user the staged paths and the changed shared files. When they agree that those are dealt with, `ORCH lock clear RUN <owner>` (without a name if nobody is named); it refuses if the owner lives or is another by now. If it cannot remove the lock, the user clears it by hand.
+- **The owner has exited, or nobody is named** for two minutes: show the user the staged paths and the changed shared files. When they agree that those are dealt with, `ORCH lock clear RUN <owner>` (without a name if nobody is named); it refuses if the owner lives or is another by now. If it does not remove the lock, the user clears it by hand only where it says so; otherwise look again later.
 - **A living worker names it as `LEFT BEHIND`**: that worker has given it up. Enter it once under `Items for the user` with path and error, and ask them to delete it by hand. Look again whenever the user says so and at each later event. If it then belongs to another living worker, it is theirs: tell the user not to touch it. Once it is free, log `sent: wN lock clear` with `--settle` for the item, and with `--row wN state=dispatched` if its row is `blocked`, then tell the worker that gave it up, if it still lives, before you send it anything else.
 
 Until a lock question is settled, send nobody a step that needs the lock, and do not put the question to the user a second time.
