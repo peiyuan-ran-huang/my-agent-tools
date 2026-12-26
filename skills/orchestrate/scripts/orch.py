@@ -8,14 +8,18 @@ Orchestrator
                                       make the run folder with ledger.md and common.md
   find <project folder>               the runs of this project, newest activity first
   status RUN [--events N]             digest of the ledger, live state of the workers, lock, watch
-  log RUN '<event>' [--row wN key=value ...] [--item '<text>'] [--settle '<words of it>'] [--ruling '<text>']
+  log RUN '<event>' [--row wN key=value ...] [--item '<text>'] [--settle '#N'] [--ruling '<text>']
                                       one line in the event log, with the clock's time; may also change a worker's row
-                                      (keys: pane brief state commits verdict), open or settle an item that waits for
-                                      the user, and record a ruling of the user. With state=dispatched it first compacts
-                                      an idle worker of 200,000 tokens or more (Bash timeout 310000), unless --no-compact.
-                                      Each option once per call
+                                      (keys: pane brief state commits verdict), open an item that waits for the user and
+                                      print its number, settle items that stood there before the call, by their numbers
+                                      ('#14 #15') or one by words of it, and record a ruling of the user. With
+                                      state=dispatched it first compacts an idle worker of 200,000 tokens or more
+                                      (Bash timeout 310000), unless --no-compact.
+                                      Each option once per call, only --item as often as there are items
       [--compacting '<words>']        the user has stopped or narrowed the compacting of workers;
                                       'not stopped or narrowed' lets it run by itself again
+      [--last-number N]               once, in a run begun before 0.2.7: the highest number that it has used towards the
+                                      user, 0 if none; its items are numbered from there on
   start RUN wN [--model sonnet] [--effort L] [--codex] [--replaces wM]
                                       open a pane, start the worker, log it, show the end of its pane
   watch RUN                           run in the background: ends only when a worker needs a look, and says why (at a dialog,
@@ -53,7 +57,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "0.2.6"
+VERSION = "0.2.7"
 RUNS = Path(os.environ.get("ORCH_RUNS", "C:/tmp/orch-runs"))
 SCRATCH = Path(os.environ.get("ORCH_SCRATCH", "C:/tmp"))
 PROJECTS = Path(os.environ.get("ORCH_PROJECTS", Path.home() / ".claude" / "projects"))
@@ -71,6 +75,12 @@ ACTIVE = {"starting", "dispatched", "rework", "stopping"}  # the states in which
 PAUSED = {"waiting", "blocked", "failed", "ready"}  # it has reported and is not over
 COLUMNS = ["worker", "pane", "brief", "state", "last event (UTC)", "commits", "verdict"]
 KEYS = {"pane", "brief", "state", "commits", "verdict"}  # what `log --row` may change
+ITEM = re.compile(r"- \[.\] #(\d+) ")  # an item for the user, with its number
+LAST = "Last number for the user"  # field of the ledger: a number closed or changed by hand is not given again
+NO_NUMBERS = ("NO NUMBERS YET: this run is older than the numbering of the items for the user. Its orchestrator first writes the number "
+              "of an open item that the user already knows by one into its line, `- [ ] #12 <the rest>`; then gives `--last-number N` "
+              "once, with any `log`: the highest number that the run has used towards the user, answered questions included, 0 if none; then logs each other open "
+              "item that still waits for the user again with --item, and settles its old line by its words")
 FREE = "not stopped or narrowed"  # the header line under which the script compacts by itself
 SIZES: dict = {}  # transcript -> (its time and length, tokens), so that the watch reads it again only after a change
 
@@ -338,6 +348,13 @@ class Ledger:
             b -= 1
         self.lines.insert(b, f"- {now()} " + one_line(text))
 
+    def last_number(self, said: str = "") -> int | None:
+        """The highest number of an item for the user; None in a run begun before 0.2.7 that has not said where it stands."""
+        if not (n := re.match(r"#?(\d+)", said or self.field(LAST))):
+            return None
+        i, j = self.section("Items for the user")
+        return max(int(n[1]), *(int(m[1]) for x in self.lines[max(i, 0):max(j, 0)] if (m := ITEM.match(x))), 0)
+
     def has(self, mark: str) -> bool:
         return any(re.search(re.escape(mark) + r"(?!\w)", x) for x in self.events())
 
@@ -436,6 +453,7 @@ LEDGER = """# Orchestrator ledger: {name} — run {run}
 - Skill folder (re-read SKILL.md from here after any compaction): {skill}
 - Baseline commit: {commit}
 - Compacting workers: {free}
+- Last number for the user: 0
 - Baseline status (`git --no-optional-locks status --porcelain`): {status}
 
 ## User request (verbatim)
@@ -577,6 +595,7 @@ def cmd_status(a) -> None:
     for f in ("Skill version", "Orchestrator address", "Permission mode", "Project root", "Compacting workers"):
         print(f"{f}: {cut(led.field(f), 300) or '-'}")
     print(who_compacts(led))
+    print(NO_NUMBERS if led.last_number() is None else f"{LAST}: {led.last_number()}")
     if not led.field("Skill version"):
         print("THIS RUN BEGAN BEFORE VERSION 0.2.0: read references/recovery.md § Resume, last paragraph")
     p, q = led.section("Plan")
@@ -633,6 +652,15 @@ def compact_first(run: str, w: str) -> None:
     print("not compacted: " + "; ".join(no) if no else type_compact(run, agent, context_of(agent), wait=True))
 
 
+class Each(argparse.Action):
+    """An option that may stand several times in a call, but not empty."""
+
+    def __call__(self, parser, a, value, option=None):
+        if not value.strip():
+            sys.exit(f"nothing done: {option} is empty")
+        setattr(a, self.dest, [*getattr(a, self.dest), value])
+
+
 class Once(argparse.Action):
     """An option that would be lost if it stood twice in a call or came empty out of a failed `$(cat …)`."""
 
@@ -659,26 +687,58 @@ def cmd_log(a) -> None:
         led = Ledger(a.run)
         if a.compacting:
             led.set_field("Compacting workers", one_line(a.compacting))
-        for title, text, mark in (("Items for the user", a.item, "- [ ] "), ("Rulings in force", a.ruling, "- ")):
-            if text:
+        last = led.last_number()
+        if a.last_number:
+            reached = led.last_number() or led.last_number("0")
+            if not a.last_number.isdecimal() or int(a.last_number) < reached:
+                sys.exit(f"nothing logged: --last-number wants a number, not below the {reached} that the run has reached")
+            last = int(a.last_number)
+            led.set_field(LAST, str(last))
+        over, opened = [], []
+        if a.settle:
+            i, j = led.section("Items for the user")
+            waiting = [k for k in range(max(i, 0), max(j, 0)) if led.lines[k].startswith("- [ ]")]
+            if re.fullmatch(r"#\d+([\s,，、]+#\d+)*", a.settle.strip()):
+                wanted = set(map(int, re.findall(r"\d+", a.settle)))
+                hits = [k for k in waiting if (m := ITEM.match(led.lines[k])) and int(m[1]) in wanted]
+                found = [int(ITEM.match(led.lines[k])[1]) for k in hits]
+                if sorted(found) != sorted(wanted):  # one is missing, or stands there twice
+                    sys.exit(f"nothing logged: of {a.settle}, the open items are: " + (", ".join(f"#{n}" for n in found) or "none"))
+            elif not re.search(r"[^\W\d_]", a.settle):  # digits alone also stand in times and paths of other items
+                sys.exit("nothing logged: each number for --settle wants its #, as in '#14 #15'")
+            else:
+                hits = [k for k in waiting if one_line(a.settle).lower() in led.lines[k].lower()]
+                if len(hits) != 1:
+                    sys.exit(f"nothing logged: {len(hits)} open items hold '{a.settle}'")
+            for k in hits:
+                over.append(led.lines[k][6:])
+                led.lines[k] = "- [x]" + led.lines[k][5:] + f" (settled {now()}: {one_line(a.event)})"
+        for title, texts in (("Items for the user", a.item), ("Rulings in force", [a.ruling] if a.ruling else [])):
+            for text in texts:
                 i, j = led.section(title)
                 if i < 0:
                     sys.exit(f"the ledger has no section '{title}'")
                 while j > i and not led.lines[j - 1].strip():
                     j -= 1
-                led.lines.insert(j, f"{mark}{now()} " + one_line(text))
-        if a.settle:
-            i, j = led.section("Items for the user")
-            hits = [k for k in range(max(i, 0), max(j, 0))
-                    if led.lines[k].startswith("- [ ]") and one_line(a.settle).lower() in led.lines[k].lower()]
-            if len(hits) != 1:
-                sys.exit(f"nothing logged: {len(hits)} open items hold '{a.settle}'")
-            led.lines[hits[0]] = "- [x]" + led.lines[hits[0]][5:] + f" (settled {now()}: {one_line(a.event)})"
+                line = f"{now()} " + one_line(text)
+                if title == "Items for the user":
+                    if last is not None:
+                        last += 1
+                        line = f"#{last} {line}"
+                        led.set_field(LAST, str(last))
+                    opened.append(line)
+                    line = "[ ] " + line
+                led.lines.insert(j, "- " + line)
         if pairs:
             led.set_row(worker, **pairs)
         led.log(a.event)
         led.write()
     print("logged", now(), *([who_compacts(led)] if a.compacting else []))
+    for word, items in (("settled:", over), ("for the user:", opened)):
+        for x in items:
+            print(word, cut(x, 100))
+    if opened and last is None:
+        print(NO_NUMBERS)
     remind(led)
 
 
@@ -1231,7 +1291,11 @@ def cmd_lock(a) -> None:
                  "one whose owner is no worker of this run the user clears by hand")
     live, led = agents(), Ledger(a.run)
     root, owner = led.field("Project root"), find(live or {}, led, who)
-    age = (time.time() - (run / "commit.lock").stat().st_mtime) / 60
+    try:
+        age = (time.time() - (run / "commit.lock").stat().st_mtime) / 60
+    except FileNotFoundError:  # given back since the first look
+        print("free")
+        return
     print(f"held by {who} for {age:.0f} minutes; herdr: "
           + ("no answer" if live is None else owner["agent_status"] if owner else "no such agent"))
     if a.do == "show":
@@ -1242,8 +1306,8 @@ def cmd_lock(a) -> None:
     if live is None or owner or (who == "nobody named" and age < 2):
         sys.exit("not removed: the owner is alive, or cannot be told yet")
     error = remove_lock(run, who)
-    by_hand = "" if error.startswith("held by ") else f", the user has to clear {(run / 'commit.lock').as_posix()} by hand"
-    print("removed" if not error else f"not removed{by_hand}: {error}")
+    by_hand = f", the user has to clear {(run / 'commit.lock').as_posix()} by hand" if error and lock_owner(run) == who else ""
+    print("removed" if not error else f"not removed{by_hand}: {error}" + ("" if by_hand else "; delete nothing by hand, run `lock show` again"))
     sys.exit(1 if error else 0)
 
 
@@ -1339,8 +1403,8 @@ def main() -> None:
     add("find", cmd_find, "project")
     add("status", cmd_status, "run", events=dict(type=int, default=8))
     once = dict(default="", action=Once)
-    add("log", cmd_log, "run", "event", row=once | dict(nargs="+"), item=once, settle=once, ruling=once,
-        compacting=once, **{"no-compact": flag})
+    add("log", cmd_log, "run", "event", row=once | dict(nargs="+"), item=dict(default=[], action=Each), settle=once, ruling=once,
+        compacting=once, **{"no-compact": flag, "last-number": once})
     add("start", cmd_start, "run", "worker", model=text, effort=text, codex=flag, replaces=text)
     add("watch", cmd_watch, "run", idle=dict(type=float, default=10), every=dict(type=float, default=30))
     add("compact", cmd_compact, "run", "worker")

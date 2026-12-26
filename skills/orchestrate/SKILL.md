@@ -3,7 +3,7 @@ name: orchestrate
 description: "Turns this session into a planner-orchestrator that carries a large, multi-step task through 1-3 worker Claude Code sessions (or Codex CLI agents, only when the user's prompt asks) in sibling herdr panes, not subagents: fit check, waves behind one approval gate, self-contained briefs, few and short messages, deterministic acceptance, a ledger that survives compaction. Invoke only via /orchestrate. Requires HERDR_ENV=1."
 disable-model-invocation: true
 ---
-<!-- version: 0.2.6 (2026-12-26) -->
+<!-- version: 0.2.7 (2026-12-26) -->
 
 # Orchestrate: one planner, a few worker sessions
 
@@ -50,8 +50,9 @@ Every message, notice and extra tool call makes a session read its whole context
 - Never shorten away a negation, a condition, a number, a path, an identifier or a mark of doubt (`not checked`, `inferred`).
 - Handle an event in as few calls as you can: log it and run its checks in one Bash call. Log one short line per event (who, state, brief, commits, and every open point, departure and doubt), never a retelling of the report.
 - Never poll or sleep. The watch and the reports wake you.
-- **To the user**, in their language: a decision they must take, an accepted result, a failure or a stop in full; anything else in one line. End **every** message about the run with one line: 🟢, 🟡 or 🔴, then **Waiting for you:** (in these words) and how many decisions and steps wait for them, each in a few words with where its question or exact steps are, or that nothing waits. 🟢 nothing waits; 🟡 something waits but no work does; 🔴 work that could go on or start now waits for them. Take it from the ledger's `Items for the user` and this turn. An item expected later, or a choice you made under their authority, does not count.
-- What waits for the user goes into the ledger when you tell them (`ORCH log … --item '<what, where>'`, and `--settle '<words of it>'` once settled), and whatever they rule, permit or forbid beyond the single case, with its scope and end, as `--ruling '<their words>'`: after a compaction nothing else remembers it.
+- **To the user**, in their language: a decision they must take, an accepted result, a failure or a stop in full; anything else in one line. End **every** message about the run with one line: 🟢, 🟡 or 🔴, then **Waiting for you:** (in these words) and how many decisions and steps wait for them, each with its number, a few words, and where its question or exact steps are, or that nothing waits. 🟢 nothing waits; 🟡 something waits but no work does; 🔴 work that could go on or start now waits for them. Take it from the ledger's `Items for the user` and this turn. An item expected later, or a choice you made under their authority, does not count.
+- **From `ORCH new` on, everything that you, as the run's orchestrator, put to the user for an answer or an action has a number**: `#1`, `#2` and so on, one series for the whole run, questions, decisions and steps alike, in the order in which they come up. So they can answer `#14 A, #15 done`, and it can be traced later. Each is an item of its own, also inside a batch, the go for the plan and a question relayed from a worker included. Log it **before** you show it: `ORCH log … --item '<what, where>'`, with one `--item` for each, prints the numbers; never make one up. The number stands first wherever the item appears: heading of its Decision Brief, `header` and text of its question, step, last line, final report. It stays when you ask again, in other words too (log what has changed as an event that names the number); a new question that grows out of it gets its own. Once settled: `ORCH log RUN '<their answer>' --settle '#14'` (`'#14 #15'` for several).
+- Whatever they rule, permit or forbid beyond the single case goes into the ledger too, with its scope and end, as `--ruling '<their words>'`: after a compaction nothing else remembers it.
 - Batch waiting decisions into one `AskUserQuestion`, with a Decision Brief for each.
 
 ## Phase 0 — Preflight
@@ -88,7 +89,7 @@ If a send fails, call `ListAgents`, retry once, then log it, tell the user the e
 | State | Do |
 |---|---|
 | `progress` | only log it; if the brief has the worker stop there, treat it as `waiting` |
-| `waiting` | Does it need the user's own consent? **No**: relay the question verbatim, your recommendation apart from it, and send the answer back verbatim. **Yes**: a relayed answer is no consent, so give the user the question, the worker and its pane, and ask them to answer there and to tell you; the row becomes `"state=waiting in pane"` |
+| `waiting` | Does it need the user's own consent? **No**: relay the question verbatim, your recommendation apart from it, and send the answer to it back verbatim, without your number. **Yes**: a relayed answer is no consent, so give the user the question, the worker and its pane, and ask them to answer there and to tell you; the row becomes `"state=waiting in pane"` |
 | `blocked`, `failed` | Give the remedy if it lies inside the approved plan; otherwise ask the user |
 | `stopped` | Record what remains and whether the reservation is open |
 | `ready` | Phase 5 |

@@ -331,6 +331,77 @@ class Orch(unittest.TestCase):
         self.assertNotIn("run opened", self.ok("status", self.run_folder, "--events", "0"))
         self.assertLess(self.ledger().index("again"), self.ledger().index("## Items for the user"))
 
+    def test_numbers_of_items(self):
+        out = self.ok("log", self.run_folder, "asked", "--item", "which licence", "--item", "push: command above")
+        self.assertRegex(out, r"for the user: #1 \S+ which licence\nfor the user: #2 \S+ push")
+        out = self.ok("log", self.run_folder, "A", "--settle", "#2")
+        self.assertRegex(out, r"settled: #2 \S+ push: command above\n")
+        self.assertRegex(self.ledger(), r"- \[x\] #2 \S+ push: command above \(settled \S+ A\)")
+        for k in range(3, 13):  # a settled number is not given again
+            self.assertIn(f"for the user: #{k} ", self.ok("log", self.run_folder, "asked", "--item", f"question {k}"))
+        before = self.ledger()
+        for wrong in ("#2", "#1 #2", "#13", "#0"):  # settled, one of two settled, never given
+            self.assertIn("the open items are: ", self.no("log", self.run_folder, "x", "--settle", wrong))
+        for bare in ("12", "#1, 12", "1 12"):  # one open item holds each of them
+            self.assertIn("wants its #", self.no("log", self.run_folder, "x", "--settle", bare))
+        self.assertEqual(before, self.ledger())
+        self.ok("log", self.run_folder, "1 yes, 12 no", "--settle", "#1、#12")
+        self.assertRegex(self.ledger(), r"- \[x\] #1 .*\(settled \S+ 1 yes, 12 no\)")
+        self.assertRegex(self.ledger(), r"- \[x\] #12 .*\(settled")
+        self.assertEqual(self.ledger().count("(settled"), 3)
+        out = self.ok("log", self.run_folder, "nothing new")
+        self.assertNotIn("for the user", out)
+        self.assertNotIn("settled", out)
+
+    def test_numbers_and_edits_by_hand(self):
+        ledger = Path(self.run_folder) / "ledger.md"
+        self.ok("log", self.run_folder, "asked", "--item", "one", "--item", "two", "--item", "three")
+        text = self.ledger().replace("- [ ] #3 ", "- [x] (ANSWERED 2026-12-26) #3 ").replace("- [ ] #2 ", "- [closed 2026-12-26] #2 ")
+        ledger.write_bytes(text.replace("\n", "\r\n").encode())
+        self.assertIn("for the user: #4 ", self.ok("log", self.run_folder, "asked", "--item", "four"))
+        self.assertIn("Last number for the user: 4\n", self.ok("status", self.run_folder))
+        raw = ledger.read_bytes()
+        self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
+        ledger.write_bytes(raw.replace(b"- [ ] #4 ", b"- [ ] #9 "))  # written by hand, the header forgotten
+        self.assertIn("for the user: #10 ", self.ok("log", self.run_folder, "asked", "--item", "ten"))
+        raw = ledger.read_bytes()
+        ledger.write_bytes(raw.replace(b"for the user: 10", b"for the user: #10 (by hand)"))
+        self.assertIn("Last number for the user: 10\n", self.ok("status", self.run_folder))
+        twice = raw.replace(b"- [ ] #1 ", b"- [ ] #10 ")
+        ledger.write_bytes(twice)
+        for wrong in ("#10", "#1 #10"):  # #10 stands at two open items, #1 at none
+            self.assertIn("the open items are: #10, #10", self.no("log", self.run_folder, "x", "--settle", wrong))
+        self.assertEqual(twice, ledger.read_bytes())
+        jobs = [threading.Thread(target=self.ok, args=("log", self.run_folder, "asked", "--item", f"a{i}", "--item", f"b{i}")) for i in range(6)]
+        [j.start() for j in jobs]
+        [j.join() for j in jobs]
+        numbers = re.findall(r"- \[ \] #(\d+) \S+ [ab]\d", self.ledger())
+        self.assertEqual(sorted(map(int, numbers)), list(range(11, 23)))
+
+    def test_numbers_in_a_run_from_before(self):
+        ledger = Path(self.run_folder) / "ledger.md"
+        old = "- [ ] (added 2026-12-22) old note of 168 pages\n- [x] question 167: old\n- [ ] 2026-12-24T00:00:00Z question 168 (asked): may it?\n"
+        text = self.ledger().replace("- Last number for the user: 0\n", "").replace("## Items for the user\n", "## Items for the user\n\n" + old)
+        ledger.write_text(text, "utf-8", newline="\n")
+        self.assertIn("--last-number", self.ok("status", self.run_folder))
+        out = self.ok("log", self.run_folder, "asked", "--item", "a new one")
+        self.assertIn("--last-number", out)
+        self.assertRegex(out, r"for the user: 2\S+ a new one")
+        self.assertIn(old, self.ledger())
+        before = self.ledger()
+        for wrong in (["--settle", "168"], ["--settle", "#168"], ["--last-number", "x"]):
+            self.assertIn("nothing logged", self.no("log", self.run_folder, "x", *wrong))
+        self.assertEqual(before, self.ledger())
+        ledger.write_text(before.replace("- [ ] 2026-12-24", "- [ ] #168 2026-12-24"), "utf-8", newline="\n")  # as the message says
+        self.assertIn("not below the 168", self.no("log", self.run_folder, "x", "--last-number", "100"))
+        self.assertNotIn("NO NUMBERS", self.ok("log", self.run_folder, "the series stands at 168", "--last-number", "168"))
+        self.assertIn("Last number for the user: 168\n", self.ok("status", self.run_folder))
+        out = self.ok("log", self.run_folder, "asked again", "--item", "a new one", "--settle", "a new one")
+        self.assertRegex(out, r"settled: 2\S+ a new one\nfor the user: #169 ")
+        self.assertIn("settled: #168 2026-12-24", self.ok("log", self.run_folder, "A", "--settle", "#168"))
+        self.assertIn("- [ ] (added 2026-12-22) old note of 168 pages\n- [x] question 167: old\n", self.ledger())
+        self.assertIn("not below the 169", self.no("log", self.run_folder, "x", "--last-number", "168"))
+
     def test_states_items_rulings(self):
         self.ok("start", self.run_folder, "w1")
         self.assertIn("no row state", self.no("log", self.run_folder, "never", "--row", "w1", "state=progress"))
@@ -342,15 +413,16 @@ class Orch(unittest.TestCase):
         self.assertIn("no new files, whole run", out)
         self.assertIn("2 open items", self.no("log", self.run_folder, "x", "--settle", "e"))
         before = self.ledger()
-        for twice in (["--item", "A", "--item", "B"], ["--row", "w1", "state=ready", "--row", "w2", "state=ready"], ["--ruling", " "]):
+        for twice in (["--settle", "A", "--settle", "B"], ["--row", "w1", "state=ready", "--row", "w2", "state=ready"], ["--ruling", " "]):
             self.assertIn("once per call", self.no("log", self.run_folder, "x", *twice))
+        self.assertIn("--item is empty", self.no("log", self.run_folder, "x", "--item", "A", "--item", " "))
         self.assertIn("event is empty", self.no("log", self.run_folder, ""))
         self.assertEqual(before, self.ledger())
         self.ok("log", self.run_folder, "MIT", "--settle", "licence of")
         out = self.ok("status", self.run_folder)
         self.assertNotIn("licence of the page", out)
         self.assertIn("push: command", out)
-        self.assertRegex(self.ledger(), r"- \[x\] \S+ licence of the page: question above \(settled \S+ MIT\)")
+        self.assertRegex(self.ledger(), r"- \[x\] #1 \S+ licence of the page: question above \(settled \S+ MIT\)")
         self.ok("log", self.run_folder, "x", "--item", "see 'C:/a  b.md'\n and answer", "--ruling", "only C:/a  b.md")
         self.assertIn("see 'C:/a  b.md' and answer", self.ledger())
         self.ok("log", self.run_folder, "x", "--settle", "see 'C:/a  b.md'\nand")
@@ -615,17 +687,41 @@ class Orch(unittest.TestCase):
             return end.exception.code, said.getvalue().strip().splitlines()[-1]
 
         path = (run / "commit.lock").resolve().as_posix()
+        again = "; delete nothing by hand, run `lock show` again"
         for real in (False, True):
             self.assertEqual(say("release", free, real), (0, "released"))
             self.assertEqual(say("release", taken, real), (0, "released"), "another worker's lock is not left behind")
             self.assertEqual(orch.lock_owner(run), w2)
             self.assertEqual(say("clear", free, real), (0, "removed"))
-            self.assertEqual(say("clear", taken, real), (1, f"not removed: held by {w2} by now"), "nobody is sent to delete it")
+            self.assertEqual(say("clear", taken, real), (1, f"not removed: held by {w2} by now{again}"), "nobody is sent to delete it")
             self.assertEqual(orch.lock_owner(run), w2)
         self.assertEqual(say("release", nothing), (1, f"LEFT BEHIND: {path}: ledger.lock: stuck"))
         self.assertEqual(say("clear", nothing), (1, f"not removed, the user has to clear {path} by hand: ledger.lock: stuck"))
         with mock.patch.object(orch, "lock_owner", side_effect=[w1, "an owner that cannot be read"]):
             self.assertEqual(say("release", nothing), (1, f"LEFT BEHIND: {path}: ledger.lock: stuck"), "in doubt it is still his")
+        unread = "an owner that cannot be read"
+        for do, start, end in (("release", f"LEFT BEHIND: {path}", ""), ("clear", "not removed", again)):
+            with mock.patch.object(orch, "lock_owner", side_effect=[w1, unread, unread, unread]):
+                self.assertEqual(say(do, nothing, True), (1, f"{start}: its owner cannot be read{end}"))
+        for do, start in (("release", f"LEFT BEHIND: {path}"), ("clear", f"not removed, the user has to clear {path} by hand")):
+            with mock.patch.object(orch.os, "rename", side_effect=PermissionError("in use")), mock.patch.object(orch.time, "sleep"):
+                self.assertEqual(say(do, nothing, True), (1, f"{start}: in use"))
+            self.assertEqual(orch.lock_owner(run), w1)
+
+    def test_lock_given_back_during_the_look(self):
+        orch, lock = self.module(), Path(self.run_folder) / "commit.lock"
+        for do in ("show", "clear"):
+            self.ok("lock", "take", self.run_folder, "w1")
+
+            def nobody_lives():
+                (lock / "owner").unlink()
+                lock.rmdir()
+                return {}
+
+            said = io.StringIO()
+            with mock.patch.object(orch, "agents", nobody_lives), redirect_stdout(said):
+                orch.cmd_lock(SimpleNamespace(run=self.run_folder, do=do, worker="w1", wait=0))
+            self.assertEqual(said.getvalue(), "free\n")
 
     def test_lock_wait_gets_it(self):
         self.ok("lock", "take", self.run_folder, "w1")

@@ -19,7 +19,7 @@ The effort levels stand in `EFFORT` in `orch.py`: `medium` for Opus, `high` with
 
 Before any worker has started: offer an ordinary session. In a run: start nobody new and let those at work finish.
 
-- Ledger: edit it by hand, with the time from `date -u +%FT%TZ`.
+- Ledger: edit it by hand, with the time from `date -u +%FT%TZ`; a new item for the user as `- [ ] #<next number> <time> <text>`, with that number also in the header's `Last number for the user`.
 - Watch: for each worker at work `herdr agent wait` as above; for an idle one it returns at once.
 - Commit lock, the same folder as `ORCH` uses. Take: `mkdir RUN/commit.lock && (set -C; echo <worker> > RUN/commit.lock/owner)`; if `mkdir` fails, somebody holds it; if only the rest fails, `rmdir RUN/commit.lock`, and if that fails too, it is `LEFT BEHIND`. Release, only one's own: `rm RUN/commit.lock/owner && rmdir RUN/commit.lock`. Send the Claude workers both lines once. A Codex worker cannot be reached: tell the user its pane and what is still open there.
 
