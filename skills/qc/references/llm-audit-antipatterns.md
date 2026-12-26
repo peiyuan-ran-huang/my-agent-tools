@@ -1,7 +1,8 @@
 # LLM-Facing Skill/Prompt Audit Anti-Patterns
 
-> **Portable distillation — bundled with qc skill (ship-ready, cross-machine portable).**
-> Snapshot from user-private memory ref `ref_llm_audit_antipatterns.md` at 2026-04-30. The memory copy may accumulate additional audit notes over time; **this bundled copy is the canonical reference for qc skill operations** (e.g., `/qc --loop --sub` consulting Skill/Prompt target overlay). Two-source separation is by design: memory = user-private append-only audit log, qc/references = portable snapshot for ship/share. Re-snapshot when the memory file's substantive content drifts.
+> **Where this file and the qc text differ, the qc text governs.** The criteria below are prompts, not a checklist to fill: a missing safeguard is a finding only if its absence has a consequence you can name, and a fix that adds text must earn it (`SKILL.md` § Five Dimensions).
+>
+> Snapshot of 2026-04-30, trimmed on 2026-12-25; the untrimmed text is in commit `8618db6` of `~/.claude`.
 
 > **Use when**: auditing any skill/prompt/agent designed for LLM consumption, running `/qc --loop --sub` on skill quality, stress-testing skill design before release, or filling rubric gaps when other audit skills omit a failure mode.
 >
@@ -114,20 +115,17 @@ Framework: for each pattern, check whether the target skill exhibits **defense i
 - **检测规则**: 若 rubric 权重相加 = 100%，则任何"附加"描述性词语 **必为修饰而非量化**；若自评总分 > rubric 最大可能分 → 必有 fabricated 项
 - **本轮实例**: skill-craft rubric = 60% 模块 + 25% 反模式 + 15% 完整性 = 100%；"实战检查为附加"是对检查项的描述性修饰，被误读为 +0.8 额外奖励。**只有独立 rubric re-read（非复用第一轮摘要）能捕获**
 
-### Meta-2: Self-Contradiction / Subagent 自相矛盾 (v1.6.0 历史 anchor: L122 Self-Contradiction)
+### Meta-2: Self-Contradiction / Subagent 自相矛盾
 - **现象**: subagent 返回 `verdict=confirmed` + `new_findings` 非空（本轮 R2/R3 连续触发 2 次）
 - **根因**: LLM 内部目标冲突——既想遵守 verdict 合约（"确认原评估"），又想展示"认真审核了有额外发现"；训练偏好让 LLM 倾向"更勤勉"输出
-- **协议补丁** (qc SKILL.md § Confirmed + new_findings — content anchor; v1.6.0 历史 L122 / v1.7.6 现行 L103): 丢弃 `new_findings`，保留 verdict，日志警告
-- **实战增强**: **透明面向用户展示被丢弃项**，让用户决策是否纳入未来修复。协议严格 + signal 保留并存，二者不矛盾
-- **适用范围**: 任何 subagent-based review/counterfactual protocol 都需要此规则；未防御 → signal 混乱或 protocol 违背
-- **交叉引用**: qc SKILL.md § Confirmed + new_findings 是当前已编码规则，其他 review skill 可参考此规则设计
+- **qc 的处理**: `subagent-spec.md` § Post-Dispatch Logic 第 5 步（逐条裁断，不得静默丢弃）
+- **适用范围**: 任何 subagent-based review/counterfactual protocol 都须写明如何处置这类意见；未写明 → signal 混乱或 protocol 违背
 
 ### Meta-3: Subagent JSON Invalid / Subagent 输出非 JSON
 - **现象**: 期望 subagent 返回 `{"verdict": ..., "new_findings": [...]}` 结构化 JSON，实际返回纯文本计划陈述（本轮 R4 实例: "Now let me read the skill-craft rubric reference files to verify the audit's scoring claims."）
 - **根因**: LLM plan-and-execute 模式下"计划"阶段返回前中断；长任务 + 不确定性较高时更常见；subagent 输出不稳定
-- **协议补丁** (qc SKILL.md § Invalid subagent response — content anchor; v1.6.0 历史 L226 / v1.7.6 现行 L139): 降级为 inline counterfactual，标签 `[degraded: subagent JSON invalid]`；**不重试**（避免 loop 卡死；inline counterfactual 是强制降级路径，非"跳过 counterfactual"的借口——主代理须自行产出 fresh 5-dim 补偿，不牺牲评级）
+- **qc 的处理**: `sub-mode.md` § Degradation（按角色区分：终门重试一次、绝不 inline；其余按表降级并加标签）
 - **通用原则**: 任何依赖 subagent 结构化输出的协议必须有降级路径，且**降级不能静默**——用户/日志必须能看到降级发生
-- **交叉引用**: qc SKILL.md § Invalid subagent response 是当前编码规则
 
 ### Meta-4: Counterfactual Angle Rotation / 反事实轮次角度轮换
 - **现象**: 若 R1/R2/R3 用同一审计角度，R3 Pass 可能只是"同样盲点重复通过"而非"确认无问题"。多轮验证失去独立性
@@ -139,77 +137,5 @@ Framework: for each pattern, check whether the target skill exhibits **defense i
   - R3: methodology/rubric-source fidelity (caught Pattern 5 N/A reasoning)
   - R4: actionability/fix-specificity (caught P1-1 extraction risks)
 - **通用角度候选**: 算术一致性 · 引用/行号核对 · 方法学 / rubric 源保真 · 可执行性 / fix 具体性 · blast radius · 零结果处理 · 降级路径 · 边界 case · 触发条件反例 · 输出膨胀抑制
-- **当前状态**: qc SKILL.md § No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds) point 3 — content anchor; v1.6.0 历史 L63-68 / v1.7.6 现行 L63 已编码基础形式——"cite an area **different** from the prior round"。本 ref 在此基础上新增 **rotating angle matrix + explicit candidate dimensions** 作为扩展（基础规则仅要求"不同区域"，扩展提出显式角度维度轮转以避免同一 meta-dimension 重复审视）
+- **qc 的处理**: `loop-mode.md` § Every round 只要求换一个区域；上面的角度候选是其扩展
 - **单角度深挖例外**: rotation 是 *防止 overfit* 的指导原则，非 *禁止重访*。对复杂发现做多轮同角度深入探查仍有效（e.g., Major finding 需多轮验证 fix 完整性 → 重访"surgical-fix verification"角度合理；新增 rule 需跨会话反复 stress-test 同一 edge case → 重访"边界 case"角度合理）
-
----
-
-## Cross-reference to qc SKILL.md edge-case rules
-
-本文件各 meta-antipattern 与 qc SKILL.md (v1.7.6 现行) 的编码对应关系如下（用 § 内容锚点引用以抗 line-number 漂移；历史版本 line 号附后供审计）：Meta-2 / Meta-3 对应已编码明文规则（§ Confirmed + new_findings / § Invalid subagent response）；Meta-4 在 § No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds) point 3 有**基础版**编码（"cite different area"），本 ref 提出的 rotating angle matrix 为扩展；Meta-1 目前无对应编码，属候选新增（详见下表与 Section C 各 meta 条目）：
-
-| Meta | qc SKILL.md anchor (v1.7.6 现行) | Status | Evidence (n-obs, as of 2026-04-20) |
-|------|---------------------|--------|--------------|
-| Meta-1 (Fabricated Bonus) | 无 | 候选新增 (arithmetic consistency self-check for self-scored rubrics — 超出 qc 当前 review-only scope) | n=1 (机制可泛化：rubric-权重误读是 well-understood LLM failure mode) |
-| Meta-2 (Self-Contradiction) | § Confirmed + new_findings 已编码 (v1.6.0 历史 L122 / v1.7.6 现行 L103) | 已编码 | n=6 (累积 file lifetime；本 ref audit 最强实证支持) |
-| Meta-3 (JSON Invalid) | § Invalid subagent response 已编码 (v1.6.0 历史 L226 / v1.7.6 现行 L139) | 已编码 | n=2 (含 2026-04-20 post-compact L4 R5 dogfooding event) |
-| Meta-4 (Angle Rotation) | § No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds) point 3 部分编码 (v1.6.0 历史 L63-68 / v1.7.6 现行 L63) | 候选扩展（基础版: "cite different area"；本 ref 扩展: rotating angle matrix + explicit candidate dimensions） | prescriptive (无 counter-example 记录；R2 2026-04-20 实证其 value：发现了 9 轮 vertical-source-fidelity 角度皆漏的 lateral cross-ref error) |
-
-未来 qc skill fix branch 可考虑：将 Meta-1 作为新增规则纳入（若 qc 扩展到自评 rubric 场景），或将 Meta-4 基础版升级为显式 angle matrix 要求。
-
----
-
-## Staleness & Upstream Drift
-
-Snapshot dates per upstream:
-- `~/.claude/skills/skill-craft/references/quality-standards.md` — **2026-04-19** (Section A/B source)
-- `~/.claude/skills/qc/SKILL.md` — **v1.7.6 verified 2026-05-01** (Section C cross-reference source; lineage: v1.6.0 2026-04-19 → v1.7.3 2026-04-27 → v1.7.6 2026-05-01 path-migration release)
-
-This file uses **content anchors** (markdown `§ heading` form) as the primary cross-reference convention; historical line numbers are retained for audit only and silently drift when upstream is edited. Readers MUST re-verify before relying on any specific line number.
-
-**Drift-resilient fallback**: anchor names below are stable across structural patches; line numbers are the historical/current pair pinned to v1.6.0 → v1.7.6 transition (v1.7.3 → v1.7.6 path-migration patch left these line numbers unchanged):
-- Pattern 5 N/A criterion: grep `"N/A 条件"` in quality-standards.md
-- Chain escalation rules: grep `"评估规则"` in quality-standards.md
-- Completeness scoring: grep `"评分汇总"` in quality-standards.md
-- Meta-2 protocol — `§ Confirmed + new_findings` (v1.6.0 L122 / v1.7.6 L103): grep `"Confirmed + new_findings"` in qc SKILL.md
-- Meta-3 degradation — `§ Invalid subagent response` (v1.6.0 L226 / v1.7.6 L139): grep `"Invalid subagent response"` in qc SKILL.md
-- Meta-4 basic form — `§ No-shortcut rule (qualifying rounds; pre-v2.9.0 title: pass rounds)` (v1.6.0 L63-68 / v1.7.6 L63): grep `"No-shortcut rule"` in qc SKILL.md
-
-**Upstream dependency list**:
-- `quality-standards.md` path: `~/.claude/skills/skill-craft/references/quality-standards.md`
-- `qc SKILL.md` path: `~/.claude/skills/qc/SKILL.md` (current version pin: v1.7.6, verified 2026-05-01)
-- If both upstream files are uninstalled / renamed / moved → Section A/B requires re-derivation from a new canonical source; Section C (4 meta-antipatterns) remains valid as LLM-as-auditor patterns generalize independently from specific skill
-
-**Re-verification cadence**: re-check line anchors when either source is explicitly modified (git log / source changelog evidence of edits) **or** every 3 months, whichever comes first. On detected drift → update this file's line anchors + snapshot date + bump this file's changelog.
-
----
-
-## See also
-
-Complementary references in the user's `~/.claude/` ecosystem:
-
-- `ref_verification_depth_ladder.md` — L0-L4 QC depth calibration (governs **WHEN** `/qc --loop --sub` fires on a target; this ref governs **WHAT** to check when it does)
-- `ref_skill_evaluation_gold_standard.md` — 7-dimension quantitative skill scoring framework (complementary at quantitative layer; this ref provides qualitative failure-mode catalog)
-- `references/skill-evaluation-routing.md` §3-§5 — routing disambiguation when multiple skill-audit tools could apply (skill-vetter / skill-craft / skill-reviewer（已禁用 2026-07-10，见该规则 § 1 availability note）/ darwin-skill / skill-creator)
-- `~/.claude/skills/qc/pitfalls.md` — concrete fail-case entries at skill-specific operational layer (complementary to this ref's cross-skill conceptual taxonomy; e.g., #40 canonical-site cascade, #48 count aggregation, #50/#52 subagent format issues surface here at meta-level as Meta-3)
-
----
-
-## Triggers for use
-
-- Auditing any LLM-facing skill/prompt/agent (primary)
-- Stress-testing skill design before release
-- Running `/qc --loop --sub` on skill/prompt quality
-- Evaluating whether target skill has all 3 completeness principles before production
-- Identifying which anti-patterns a skill is most vulnerable to (via defense/vulnerability indicator grep)
-- Filling rubric gaps when other audit frameworks (darwin-skill rubric / skill-reviewer compliance checklist) omit a failure mode
-
-**NOT triggered for** (≥2 negative scenarios per ref's own Section A Pattern 6 defense principle — dogfooding applied):
-- **NOT for**: auditing non-LLM-facing code (R scripts, data pipelines, compiled binaries — i.e., code **not consumed by an LLM at runtime**, regardless of whether generated by an LLM) — failure modes differ fundamentally (numeric overflow, memory leaks, race conditions) and do not map to LLM-specific patterns like instruction decay or output bloat
-- **NOT for**: evaluating end-user LLM chatbot products or application-layer prompt engineering — scope is meta-level skill/agent/prompt design within the Claude Code ecosystem, not production LLM app quality assurance
-
----
-
-## Changelog
-
-(See user-private memory `_archive/ref_llm_audit_antipatterns.md` for full historical changelog of v0.1 → v0.5 (moved there verbatim on 2026-10-05 from `ref_llm_audit_antipatterns.md` § Changelog). This portable copy carries the same content as memory v0.5 snapshot @ 2026-04-30, forked when qc skill `§ Skill/Prompt overlay → LLM audit anti-patterns` on-demand pointer was migrated from a hardcoded user-specific path to this bundled reference. Future memory updates require manual re-snapshot here; the two copies are intentionally allowed to diverge as memory accumulates user-private audit notes.)

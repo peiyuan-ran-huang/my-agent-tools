@@ -79,8 +79,8 @@ All three must pass. Present the draft to user only after passing: `Save as refe
 
 ## On User Approval
 
-1. Create `ref_<name>.md` in `memory/` with YAML frontmatter (`type: reference`)
-2. Add pointer to MEMORY.md References section
+1. Create `ref_<name>.md` in `memory/` with YAML frontmatter (`type: reference`). `memory/` is `~/.claude/projects/<YOUR_CLAUDE_PROJECT_SLUG>/memory/` for a note on configuration, harness, tools or general method, and `~/.claude/projects/<slug of that repository>/memory/` for a note about one repository, whatever folder the session runs in
+2. Add pointer to the MEMORY.md of the same folder (its References section, where it has one)
 3. Log to `memory/changelog.md`
 
 (Steps 1–3 above constitute the three-check for `ref_*.md` creation.)

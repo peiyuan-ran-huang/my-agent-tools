@@ -134,7 +134,7 @@ Trigger:
 - Auto-skipped if pressure valve already active (tag: `[degraded: external research skipped due to pressure valve]`)
 - No opt-out flag in this version (YAGNI — add `--no-research` if user feedback demands it)
 
-Checks (budget per Hard Limits table; tool preference: `ctx_fetch_and_index` > WebSearch per user preference):
+Checks (budget per Hard Limits table; tools: WebSearch to find a page, WebFetch to read it):
 1. **Maintenance signals**: search `<repo-name> "no longer maintained" OR archived OR abandoned`. Skim first 3 results for stale-project indicators.
 2. **Community reception**: search `<repo-name> review OR alternative OR comparison`. Capture 1-2 contrasting opinions.
 3. **Known issues** (conditional): if source is a GitHub repo with README mentioning active issues, fetch GitHub issues endpoint once for recent bug patterns.
@@ -450,8 +450,8 @@ After the Final Report, proceed to Leverage Exploration (see section below). Sup
 
 ## Context Management Strategy
 
-- **Phase 1**: Web → `ctx_fetch_and_index`; local → Read with limit; secondary sources → provenance assessment + primary source tracing (reads count toward global budget). If pressure valve already active before provenance tracing → cap primary tracing to 1 source, tag `[degraded: pressure valve active before provenance tracing]`. If >15 Reads threshold crossed during tracing → complete current primary source, skip remaining, tag `[degraded: pressure valve activated mid-tracing]`
-- **Phase 2-3**: `ctx_search` queries; compact Insights list
+- **Phase 1**: Web → WebFetch with a focused question; local → Read with limit; secondary sources → provenance assessment + primary source tracing (reads count toward global budget). If pressure valve already active before provenance tracing → cap primary tracing to 1 source, tag `[degraded: pressure valve active before provenance tracing]`. If >15 Reads threshold crossed during tracing → complete current primary source, skip remaining, tag `[degraded: pressure valve activated mid-tracing]`
+- **Phase 2-3**: compact Insights list
 - **Phase 4-5**: Only Read classified targets; no speculative reads
 - **Phase 6, 9**: QC on proposal/diff only; no source re-read
 - **Phase 10**: Only Read modified files + known dependencies

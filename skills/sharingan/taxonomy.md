@@ -17,7 +17,7 @@
 - **Three-check**: 被 CLAUDE.md 引用路径；被 MEMORY.md 间接引用
 
 ### `memory`
-- **Target**: `~/.claude/projects/<project>/memory/*`（MEMORY.md + topic files）
+- **Target**: `~/.claude/projects/<project>/memory/*`（MEMORY.md + topic files）；`<project>` 按笔记主题定：全局配置、harness、工具 = `<YOUR_CLAUDE_PROJECT_SLUG>`，单个仓库 = 该仓库自己的 slug
 - **典型 insights**: 新的操作经验、工具使用教训、配置变更记录
 - **审查要点**: MEMORY.md 150 行软上限（140+ 时警告）；lessons.md 仅收录高复发/高代价问题
 - **Three-check**: MEMORY.md 是全局索引文件，改动影响所有 session

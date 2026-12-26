@@ -6,13 +6,13 @@ Choose tools based on source type and rendering requirements. Prefer tools that 
 
 | Input Type | Preferred Tool | Fallback |
 |-----------|---------------|----------|
-| General web URL | `ctx_fetch_and_index` | WebFetch |
-| JS-rendered / SPA | Playwright CLI (`playwright-cli goto` + `playwright-cli snapshot`) | Playwright MCP (`browser_navigate` + `browser_snapshot`) → ctx_fetch_and_index |
-| WeChat articles | agent-reach Camoufox reader | ctx_fetch_and_index |
-| Bilibili / YouTube | agent-reach | ctx_fetch_and_index |
+| General web URL | WebFetch (or the `web-fetch` agent, where WebFetch is not offered) | Claude in Chrome |
+| JS-rendered / SPA | Claude in Chrome (`navigate` + `get_page_text`; the owner must be signed in to the extension) | Playwright CLI (`playwright-cli goto` + `playwright-cli snapshot`), if installed → WebFetch |
+| WeChat articles | Claude in Chrome | WebSearch for a public copy, then ask the owner for the text |
+| Bilibili / YouTube | agent-reach | WebFetch |
 | GitHub repo URL | `git clone --depth 1` to temp dir → selective Read | abort (no URL fallback) |
 | Local file (.md/.json/.R/.py/.txt) | Read | — |
-| Remote PDF (.pdf URL) | user runs `curl -sLo C:/tmp/<name>.pdf <url>` → AI Read (pages param); AI cannot run curl (hook-denied) | `ctx_fetch_and_index` only when the URL serves HTML/text — it does not parse binary PDFs (indexes them as unusable bytes) |
+| Remote PDF (.pdf URL) | WebFetch saves the file locally and names its path → Read (pages param) | the owner downloads it to `C:/tmp` → Read; AI cannot run curl (hook-denied) |
 | Local PDF | Read (pages param) | PDF_Viewer MCP (visual/rendered display only; if unavailable, Read already covers text + page images) |
 | Screenshot (.png/.jpg) | Read (multimodal) | — |
 
@@ -87,6 +87,6 @@ When primary sources are available, verify each claim the secondary source makes
 Provenance `Primary`/`Secondary` describes the **information chain position** (who created the content). This is distinct from Phase 2 taxonomy classification `(primary)`/`(secondary)` which describes **applicability ranking** (which optimization target is most relevant). The two uses do not interact.
 
 ## Context-Mode Degradation
-If `ctx_fetch_and_index` / `ctx_search` unavailable, fall back to WebFetch + manual summarization. Reduce Insights limit to 10.
+Without the context-mode plugin its `ctx_*` tools do not exist: use WebFetch with a question that asks for the parts you need. That is the normal path, not a degradation.
 
 **Core tools (Read, Grep, Glob)** are built-in Claude Code tools — always available, not MCP-dependent. No degradation path needed for these.
