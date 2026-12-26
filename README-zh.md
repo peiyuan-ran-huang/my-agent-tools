@@ -17,6 +17,7 @@ skills/
   know-unknowns/  ← 针对工作产物的测验式盲点诊断（/know-unknowns）
   orchestrate/    ← 规划者兼调度者，调度 herdr 窗格里的 1–3 个 worker 会话（/orchestrate）
   mental-model/   ← 为一个工作对象建立经核实的分层心智模型，并在引导式会话里传给你（/mental-model）
+  skill-slim/     ← 给过重的 skill 或斜杠命令瘦身而不丢功能（/skill-slim）
 
 commands/         ← 斜杠命令
   work.md         ← 会话工作小结（/work）
@@ -39,6 +40,7 @@ scripts/
   autorun_prune.py ← /auto-run 的运行目录创建、清单与日志留存（安装到 ~/.claude/scripts/）
   checkpoint_notes.py ← /checkpoint 溢出笔记与 /pre-compact 备份的命名、清理与退役（安装到 ~/.claude/scripts/）
   work_snapshot.py ← /work 快照目录：归属扫描、快照路径、陈旧探测与留存（安装到 ~/.claude/scripts/）
+  work_mem.py ← /work --mem：把一个会话的真实对话从会话记录写成文本文件（安装到 ~/.claude/scripts/）
 ```
 
 ## 首次安装（新设备）
@@ -67,6 +69,7 @@ bash ~/my-agent-tools/sync.sh
 | know-unknowns | `/know-unknowns [target] [--<coverage%>] [--focus "<topic>"] [--change [<range>]] [--save] [--verify]` | 针对你指定的工作产物做测验式盲点诊断，找出你不知道自己不知道的部分，逐条讲清楚，顺带标出产物里可疑的地方（它是 QC 的辅助，不能替代 QC）。通过用户确认的 Evolution 协议，逐步养出一份本地的易错点校准文件。除了 `/know-unknowns`，你点名这个 skill 时它也会启动。核心为英文，测验正文跟随会话语言。 |
 | orchestrate | `/orchestrate <task \| status \| resume [run-id] \| stop>` | 把当前会话变成规划者兼调度者，用相邻 herdr 窗格里的 1–3 个 worker Claude Code 会话（不是子 agent）推进一个多步骤的大任务：先做适配性检查（单会话更合适时会直说），只设一道计划审批关，用 `SendMessage` 下发自包含的任务简报，靠结构化汇报和空闲通知跟进，问题逐字转达，验收先跑确定性检查，并维护一份经得起上下文压缩的运行台账。需要 herdr（`HERDR_ENV=1`）；见下方前提说明。英文。 |
 | mental-model | `/mental-model [build\|refresh\|check] <target> [--mission "..."] [--focus "..."] [--time <min>] [--card-only] [--verify\|--no-verify]` | 为一个工作对象（论文、工具、脚本、任务、项目或多项目体系）建立经核实的分层心智模型，并传到你的脑子里：先在磁盘上写一张有证据锚点的模型卡，再走一段简短的引导式会话（诊断你已经知道什么、在关键点上先预测再揭晓、复述讲解、迁移提问）。三种模式：build（默认）、refresh（对象变了之后重新核实受影响的论断，报告模型的变化）、check（对照已有模型卡做间隔复测）。除 `/mental-model` 外，你明确要求为某个具体对象建立、刷新或检查心智模型时它也会启动。不用于一次性的解释、产物审查（`/qc`、`/audit`）或只做测验的盲点诊断（`/know-unknowns`）。文件为英文，会话正文跟随会话语言。 |
+| skill-slim | `/skill-slim [skill 或命令]` | 把已安装的 skill 或斜杠命令每次运行加载的内容至少减半，而不丢功能：先冻结副本，按模式测量，再改写（说得更短、删减、把照抄的代码变成脚本、少用的部分按需加载），然后证明没有丢失（独立规则清点、测试、盲考、`/qc`），经一次同意后安装。除了 `/skill-slim`，说某个 skill 太重或要求精简时也会启动。不用于评分、修复或扩展 skill。英文，带中文触发词。 |
 
 ## Commands
 
@@ -74,7 +77,7 @@ bash ~/my-agent-tools/sync.sh
 
 | 工具 | 触发方式 | 说明 |
 |------|---------|------|
-| work | `/work [--mem] [directive]` | 会话小结（已完成、待处理、剩余事项，带编号），并把这份列表快照到磁盘，供压缩之后恢复；带自由文本参数时，小结之后按该指令执行，`--mem` 再加一层深度恢复（v2.4.1） |
+| work | `/work [--mem] [directive]` | 会话小结（已完成、待处理、剩余事项，带编号），并把这份列表快照到磁盘，供压缩之后恢复；带自由文本参数时，小结之后按该指令执行，`--mem` 从会话记录中找回压缩丢掉的内容（`--broaden` 再加记忆笔记；v3.0.0） |
 | handoff | `/handoff [path]` | 四阶段会话交接文档生成器，带 QC 审查 |
 | rus | `/rus [--N]` | 对上一条回复做批判性自审（“r u sure?”）——换角度（四个视角，其中一个对照你已给出的裁定和常设规则做检查）+ 三维检查 + 可选的 N 轮反事实汇总（v1.5.0） |
 | prompt | `/prompt [desc] [--file [path]]` | 会话续接提示词生成器（v0.3.8） |
@@ -103,3 +106,4 @@ bash ~/my-agent-tools/sync.sh
 - **`/user-action` 依赖其他命令和作者的规则** — 它按 `commands/brief.md` 展开决策（所以要装 `/brief`；缺了它就退回普通决策简报，并说明自审没有跑），读取 `/work` 的 `[user action]` 标记和 `/checkpoint` 的用户待办段，并把用户指向 `/days`。它的来源清单还引用了作者个人 `CLAUDE.md` 的暂停清单（§ Workflow ③）、`rules/work-snapshot-activation.md`（`/compact` 之后选快照的步骤）、`rules/research-data-policy.md`（只能由用户运行的 `mirror` 命令，以及从不探测非 C 盘路径）、`rules/security.md`（deny 名单协商）、`/skill-vetter`，以及 `verify-inherited-state-before-acting` 这条原则；这些都没有在本仓库发布，请当作指向你自己对应文件的指针。读不到的来源会报为「覆盖未确立」，而不是空结果。它的整份清单（两档标题、字段标签、状态标记）都跟随会话语言；作者本地的版本则固定为中文。
 - **`/orchestrate` 需要 herdr，并默认运行在 Windows + Git Bash 上** — 它的 worker 是在 herdr 窗格里启动的独立 Claude Code 会话（`HERDR_ENV=1`），通过 Claude Code 的跨会话 `ListAgents` / `SendMessage` 联络；缺了这些，skill 会停下并建议改用普通的单会话。它的运行目录放在 `C:/tmp/orch-runs/` 下，herdr 用法是在作者的 Windows 机器上观察到的（PowerShell `Start-Process`、Git Bash 路径转换；herdr 把 worker 的参数拼成一个字符串传递，所以安装后的 skill 目录路径含空格时它会停下），检查模型和 effort 时读的是 `claude-hud` 状态栏。`references/worker-contract.md` 会追加到每个 Claude worker 的系统提示词里，其中带着作者自己的红线（只用 C 盘、不 `git push`、不碰凭据），`SKILL.md` 的硬规则 2 又为调度者重述了这几条：使用前请把两处都改成你自己的。某个单元也可以改由 Codex CLI worker 来做，但只在你给调度者的提示里点名要 Codex 时才会这样：这需要 Codex CLI，会把该单元的工作发给 OpenAI，它的契约 `references/worker-contract-codex.md` 里也带着这些红线，也请一并改掉。skill 里还提到了作者个人的 `rules/model-effort-routing.md`、全局暂停清单和 L0–L4 验证阶梯，请把它们当作指向你自己对应配置的指针。
 - **`/mental-model` 默认运行在 Windows + Git Bash 上，并指向作者 harness 的规则** — 它的本地目标只能在 `C:` 盘上（也可以用公开 URL；运行目录放在 `C:/tmp/mental-model/` 下），可能派出 `sonnet` 阅读子 agent，`build` 模式默认还会派一个 `opus` 核验子 agent，并用 Python 运行 `scripts/card_lint.py`（没有 Python 时改为手工做这些检查，并注明）。它的正文还指向用户的 harness：目标在其他盘时给出的 M3 mirror 指引、harness 安全规则里不许读取的文件，以及 harness 指定的验证等级；请把它们当作指向你自己对应配置的指针。它在“不适用”清单里提到的 `/teach` 没有在本仓库发布。
+- **`/skill-slim` 指向作者的 harness** — 它在 Windows + Git Bash 上运行过，把被替换的旧版放进 `C:/tmp/_trash/`，审查级别取自作者个人的 `references/workflow-contract.md` 和 `rules/model-effort-routing.md`；这两份没有在此发布，请当作指向你自己对应规则的提示。
