@@ -1,7 +1,7 @@
 # QC: Five-Dimensional Deep Review / 五维深度审查
 
-**Version**: v3.13.0
-**Last Updated**: 2026-12-25
+**Version**: v4.1.0
+**Last Updated**: 2026-12-26
 
 > History, batch by batch: `CHANGELOG.md`. / 逐版历史见 `CHANGELOG.md`。
 
@@ -55,7 +55,7 @@ I'm a biomedical researcher, not a programmer — this is prompt engineering wit
 | `tests/codex_arm_faults.py`, `tests/mock_codex.py`, `tests/f8scope_probe.py` | Fault injection for the GPT arm and for the fixtures |
 | `tests/hybrid_monitor.py` | Read-only report on GPT arms in the log |
 
-Each test explains itself in its header; run the file for its current figures.
+Each test explains itself in its header; run the file for its current figures. The public repository publishes neither `tests/` nor `pitfalls-id-map.md`; without the map, leave the `id:` out of a new entry. / 公共仓库不发布 `tests/` 和 `pitfalls-id-map.md`；没有编号表时，新条目不写 `id:`。
 
 **Reading the round log.** Role: `sub_gpt_reopens`, `sub_ds_reopens` and `sub_opus_reopens` count by family, the last one gate, re-lock, delta, substitute and Opus panel arm together. Position: the panel's intercepts are `sub_reopen_preexit`, the gate's are `sub_reopens` minus that; never use a role field for a question about position. Rows that share a state-file stem are one run: only the latest counts. Leave runs with a `flag-change` event out of comparisons between arms, and older rows that lack a field are missing, not zero. Recompute rates from the log; targets were not assigned at random, so figures describe and do not rank models.
 

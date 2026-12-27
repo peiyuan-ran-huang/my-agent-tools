@@ -6,7 +6,7 @@
 
 > **Use when**: auditing any skill/prompt/agent designed for LLM consumption, running `/qc --loop --sub` on skill quality, stress-testing skill design before release, or filling rubric gaps when other audit skills omit a failure mode.
 >
-> **Sources**: Section A/B distilled from `~/.claude/skills/skill-craft/references/quality-standards.md` (2026-04-19 snapshot); Section C codifies LLM-as-auditor-specific failure modes learned from the 2026-04-19 qc v1.6.0 `---qc --loop --sub` audit.
+> **Sources**: Section A/B distilled from references/quality-standards.md of the skill `skill-craft`, retired on 2026-12-26 (2026-04-19 snapshot); Section C codifies LLM-as-auditor-specific failure modes learned from the 2026-04-19 qc v1.6.0 `---qc --loop --sub` audit.
 
 ---
 

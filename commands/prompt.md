@@ -3,73 +3,27 @@ description: "Generate a session continuation prompt for the next Claude Code se
 argument-hint: "[task description] [--file [path]]"
 allowed-tools: Read, Write, Bash, TaskList, Glob, Skill
 ---
-<!-- version: 0.3.8 (2026-11-14) — § Parameter Parsing step 3 takes a bare file name with an extension standing right after `--file` as the output path when no token looks like a path (`--file next.md`), as Phase 3 step 1 expects. -->
+<!-- version: 0.4.4 (2026-12-27) — the written file is checked for completeness; a clear next task is enough for a prompt. -->
 
-# Session Continuation Prompt Generator
+# /prompt — continuation prompt for the next session
 
-Generate a precise, actionable prompt that enables a new Claude Code session to
-seamlessly continue the current session's unfinished work.
+Writes a precise prompt with which a new session finishes what this one leaves open. Runs only when the user invokes `/prompt`, not on a wish in prose (「生成提示词」, 「优化提示词」) or a `/prompt` inside a code fence or blockquote.
 
-## Trigger
+## Arguments: `[description] [--file [path]]`
 
-Activate only when invoked via `/prompt`. Do NOT activate on natural language
-such as "generate a prompt", "write a prompt", "优化提示词", "生成提示词", or
-similar phrases. Ignore `/prompt` appearing inside code fences or blockquotes.
+- **Description**: every word that is neither `--file` nor its path. It goes into the Task Specification.
+- **No `--file`** → conversation only; create no file.
+- **`--file`** → the path is the very next token, if it contains `/` or `\`, starts with `.` or is a bare file name with an extension (`next.md`, in the working directory); a later path or name (`--file fix the rules/README.md wording`) is description. A double-quoted string is one path, and a path with spaces needs the quotes. No path → `C:/tmp/prompt_<timestamp>.md` (`date +%Y-%m-%d_%H%M%S`). A folder → `prompt_<timestamp>.md` in it. An extension other than `.md` → ask. A file that stood at the path before this run → ask before writing over it.
 
-## Parameter Parsing
+## 1. Collect
 
-Syntax: `/prompt [description] [--file [path]]`
+The conversation first. TaskList if available, only tasks that belong to this session's topics: `completed` for Current State, `in_progress` and `pending` for the Task Specification. In a git repository `git status`, `git diff --stat`, `git log --oneline -5`.
 
-1. Scan all tokens for the `--file` flag.
-2. **Description**: all non-flag tokens before `--file` (and any tokens after
-   the resolved file path) are concatenated as the task description — merged
-   into Task Specification during generation.
-3. **File path**: the first token after `--file` that looks like a path
-   (contains `/`, `\`, or starts with `.`) is the output file path. If none
-   does, the token right after `--file` is the path when it is a bare file
-   name with an extension (`next.md` is written in the working directory; for
-   `notes.txt` Phase 3 asks the user to confirm); a later bare name, such as
-   `README.md` in `--file fix the README.md wording`, stays description. If the
-   token is a double-quoted string, treat the entire quoted string as the path
-   (handles paths with spaces). If neither test gives a path, use the default
-   path.
-4. **No `--file`**: output to conversation only (default).
+No next task in sight, neither in the description nor in the conversation → "No clear follow-up task identified. Please describe what the next session should do.", or, if nothing of substance was done either, "No substantive work was performed this session. Consider starting fresh in a new session."
 
-Examples:
-- `/prompt` — auto-generate from context, output to conversation
-- `/prompt finish the MR sensitivity analysis` — with task description
-- `/prompt --file` — output to conversation + default file path
-- `/prompt fix the STROBE table --file ./next.md` — description + custom path
+## 2. Write
 
-## Workflow
-
-Execute these four phases in order.
-
-### Phase 1: Collect Context
-
-Gather information from the following sources:
-
-| # | Source | Tool | Condition |
-|---|--------|------|-----------|
-| 1 | Conversation context | Context window | Always (primary source) |
-| 2 | Task states | TaskList | Always attempt; skip if unavailable or empty. Include tasks with status `in_progress`, `pending`, or `completed`; match subjects against session topics. Use `completed` for Current State, `in_progress`/`pending` for Task Specification. |
-| 3 | File changes | Bash: `git status`, `git diff --stat` | Only if current directory is a git repository |
-| 4 | Recent commits | Bash: `git log --oneline -5` | Only if current directory is a git repository |
-| 5 | User description | Parameter parsing | If description provided, merge into Task Specification |
-
-From these sources, identify:
-- **What was worked on** this session (tasks, files, topics)
-- **What remains unfinished** (the core of the next session's task)
-- **Key decisions and constraints** that the next session must know
-- **Critical file paths** the next session will need to read or modify
-
-### Phase 2: Generate Prompt
-
-Write in the **session's conversation language** (Chinese session → Chinese;
-English → English; mixed → majority language; if roughly equal, default to
-English). Template labels and section headers also follow this language rule.
-
-Generate a prompt using this structure:
+In the language of the conversation, headings included: if mixed, that of the majority; if even, English.
 
 ```markdown
 # Task: [one-sentence task title]
@@ -77,131 +31,42 @@ Generate a prompt using this structure:
 ## Context
 - Project/repo: [name]
 - Working directory: [full path]
-- Background: [1-2 sentence project context]
+- Background: [1-2 sentences]
 
 ## Current State
 - State captured at [timestamp] — re-verify cheap facts (git status; Key Files
   still exist / unchanged) before acting; live state wins over this snapshot
-- [completed work, ordered by importance]
-- [key decisions and their rationale]
+- [completed work, by importance]
+- [key decisions and why]
 
 ## Task Specification
-[Precise task description using EARS-inspired patterns]
-- **Goal**: [Ubiquitous] "The next session shall [specific action]"
-- **Success criteria**: [Conditional] "If [condition], the task is complete"
-- **Constraints**: [Unwanted] "Shall NOT [action] / If [situation], stop and
-  ask"; state what is explicitly out of scope
-- **Verify**: [the concrete check that proves completion — the exact command,
-  render, test, or diff review the next session can actually run; where no
-  executable check can prove it, say so and name the acceptance criterion
-  instead; never invent a runnable-looking one]
+- **Goal**: The next session shall [specific action]
+- **Success criteria**: If [condition], the task is complete
+- **Constraints**: Shall NOT [action] / If [situation], stop and ask; out of scope: […]
+- **Verify**: [the exact command, render, test or diff review that proves completion]
 
 ## Key Files
-| File path | Role |
+| File path | Role (Modify / Reference / Create) |
 |-----------|------|
-| path/to/file | Modify / Reference / Create |
 
 ## Notes
-- [special considerations, known pitfalls, dependencies]
+- [pitfalls, dependencies; leave the section out if there are none]
 ```
 
-**Reference, don't duplicate**: where content already lives in a durable
-artifact (project CLAUDE.md, plan/analysis docs, memory files, commits), point
-to it by path instead of restating it — the prompt stays lean and cannot go
-stale against its source.
+- Concrete, never vague: not 「继续完善」 but 「在 methods section 第 3 段后添加 sensitivity analysis 描述，包含 leave-one-out 和 MR-PRESSO 结果」. Outcomes rather than steps; steps only where their order matters.
+- Verify names a check that can really be run; if there is none, say so and name the acceptance criterion, never invent one.
+- What a durable file or commit already holds is given as a path, not repeated. As short as the task allows, but only Notes may be left out (short form: next line).
+- Little done and little said: title, Context and Task Specification only, `[simplified: limited session context]`. After a compaction: from what is there, `[note: early session details may be incomplete]`.
 
-**Length calibration**: match the prompt to what the next session actually needs
-in order to start — cover the substance, but do not pad with filler, redundant
-summaries, or boilerplate. The five required sections stay (Phase 3 verifies
-them) unless a Degradation Paths row prescribes fewer — then emit that row's
-reduced set with its stated note; keep each section as short as the task allows,
-and drop Notes when there is nothing to note.
+## 3. Check, review, present
 
-**EARS quality principles** (3 of 5 EARS patterns applicable to task prompts;
-Event-driven and State-driven patterns are omitted as session prompts are
-primarily goal-oriented):
-- **Goal** → Ubiquitous: "The session shall [specific action]"
-- **Success criteria** → Conditional: "If [condition], the task is complete"
-- **Constraints** → Unwanted behavior: "If [situation], shall NOT [action]"
-- Eliminate vague language: "继续完善" → "在 methods section 第 3 段后添加
-  sensitivity analysis 描述，包含 leave-one-out 和 MR-PRESSO 结果"
-- **Verification** (quality rule, not an EARS pattern): name the specific check
-  the next session can actually run (run / test / compare / render) — the value
-  is in identifying which check, which it cannot infer for itself. Where no
-  executable check can prove completion, say so and name the human or external
-  acceptance criterion instead; never invent a runnable-looking one
-- Prefer outcome over steps ("add rate limiting and make sure existing tests
-  still pass" beats a click-path); include ordered steps only when order is
-  load-bearing
+1. `--file`: make the folder, write, read back: complete, as you wrote it, every section that § 2 requires is there. Otherwise write once more; if it still fails, `[degraded: write verification failed]`, tell the user that the file at that path is not usable, then as without `--file`.
+2. Every key file that is not on disk gets `[unverified: file not found on disk]`, in the saved file too.
+3. Review at L2 (`~/.claude/references/workflow-contract.md` ④), the current L3 or L4 form if this prompt is itself high-stakes. With a file `Skill(qc, "<path> --loop")`, always with the path; without one give qc the prompt itself as an explicit in-context target. If qc does not start, put `/qc` in front. It checks the prompt against the conversation and that every value that cannot be regenerated survived. The exit round re-reads the file from disk; without a file, the prompt as written, and the evidence line says `in-context re-read`.
+4. Show the final prompt in a code fence, with `--file` read afresh from disk (unreadable or incomplete → as after the second failure in step 1). Then qc's rating, the evidence line `已核：<claim> via <tool + its output>；未核：<claim>` in the session's language (in an English session `Verified: <claim> via <tool + its output>; Unverified: <claim>`), the saved path, any degradation.
 
-### Phase 3: Establish the QC target
+## When something fails
 
-1. **`--file` present** — resolve the user's kept output path (generate
-   `<timestamp>` via Bash: `date +%Y-%m-%d_%H%M%S`):
-   - No path argument → default: `C:/tmp/prompt_<timestamp>.md`
-   - Directory path → generate `prompt_<timestamp>.md` inside it
-   - `.md` file path → use directly
-   - Other extension → prompt user to confirm
-   - Paths containing spaces **must be double-quoted**
-   Ensure the directory exists, write the prompt, then read it back and verify
-   that it is non-empty and carries the required section set (or the reduced
-   set prescribed by a Degradation Paths row). Retry the write once on a
-   mismatch; if it still fails, note `[degraded: write verification failed]`.
-
-2. **No `--file`** — the generated prompt itself is the explicit in-context QC
-   target. Do not create a transient file merely to satisfy L2's from-disk
-   wording. Phase 4 re-reads the rendered prompt as written and labels the
-   evidence as in-context.
-
-### Phase 4: Verify, QC & Present
-
-1. **Path verification**: for each file listed in Key Files, check if it exists
-   on disk (Glob). Non-existent paths → annotate the prompt with
-   `[unverified: file not found on disk]`; in `--file` mode, also write the
-   annotated prompt to the resolved file so the QC pass reviews the annotated
-   version; without `--file`, annotate the in-context prompt and create no file.
-
-2. **QC Review** — review the explicit QC target at L2: `/qc --loop` plus an
-   evidence line, per `CLAUDE.md` § Workflow ④. In `--file` mode the exit round
-   re-reads the resolved file from disk; in conversation-only mode it re-reads
-   the in-context prompt as actually written, and the evidence line must say
-   `in-context re-read`. The review's content: re-read the generated prompt
-   against the source conversation and confirm every non-regenerable value
-   survived. Close with `已核：<claim> via <tool + its output>；未核：<claim>`, written in the session
-   language (in an English session:
-   `Verified: <claim> via <tool + its output>; Unverified: <claim>`).
-   If this prompt is itself high-stakes, use the ladder's current L3/L4 form
-   instead. The Skill tool loads qc by name. In `--file` mode always pass the
-   resolved path explicitly — `Skill(qc, "<path> --loop")`; never rely on
-   auto-detection. In conversation-only mode pass the generated prompt itself
-   as the explicit in-context target. If qc does not activate, retry with
-   `/qc` prepended.
-
-3. **Present** (always): present the loop's final corrected prompt in a markdown
-   code fence. In `--file` mode, re-read the file first so the conversation copy
-   matches disk, and state the saved file path. In conversation-only mode,
-   re-read the latest corrected in-context version before presenting it.
-
-4. **Report**: qc's rating and the evidence line, plus the saved file location
-   (`--file` mode only) and any degradation notes.
-
-## Degradation Paths
-
-| Failure | Behavior |
-|---------|----------|
-| Very short session (1-2 exchanges) | Generate simplified prompt (Task + Context only), note `[simplified: limited session context]` |
-| Long session after compaction | Generate from available context, note `[note: early session details may be incomplete]` |
-| No clear next task identified | Prompt user: "No clear follow-up task identified. Please describe what the next session should do." |
-| No substantive work in session | Prompt user: "No substantive work was performed this session. Consider starting fresh in a new session." |
-| qc skill / Skill tool unavailable | Fall back to qc's drain-confirm methodology inline (review→fix until one full-coverage pass finds zero Critical/Major, then one zero-fix landing). Re-read from disk in `--file` mode or re-read the actual in-context prompt otherwise; label the latter in the evidence line. Note `[degraded: inline QC fallback]` |
-| Write tool unavailable (`--file` mode) | Output to conversation, switch the QC target to the generated in-context prompt, and note `[degraded: requested file unavailable — in-context QC]` |
-| File system lock (`--file` mode) | Retry Write once; if still failing, switch to conversation output and the in-context QC path |
-| Bash unavailable for timestamp (`--file` mode) | Use day-level precision from known date (e.g., `prompt_2026-03-29.md`) |
-| TaskList unavailable | Skip task collection, proceed normally |
-| Not a git repository | Skip git information collection, proceed normally |
-
-## QC Policy
-
-The generated prompt is reviewed at **L2** in Phase 4, the same treatment as
-`/handoff` output (`CLAUDE.md` § Workflow ④). To review without re-running
-generation, run `/rus` or `/qc` on the output file.
+- qc or the Skill tool unavailable → run the L2 loop of contract ④ inline (review and fix until one full pass finds nothing Critical or Major, then one pass without a fix), `[degraded: inline QC fallback]`.
+- Writing impossible → conversation only and in-context review, `[degraded: requested file unavailable — in-context QC]`. File locked → first try once more.
+- No Bash → date only in the file name.

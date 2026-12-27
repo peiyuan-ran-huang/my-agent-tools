@@ -1,76 +1,46 @@
-<!-- Report template. -->
+# Report form
 
-# Report Template
+Scripts read these headings, labels and table heads: keep them letter by letter, in English also in a Chinese report.
 
-This file is the canonical source for final report structure in this `audit` skill.
-
-This file defines report structure only.
-
-- It does not define report-language selection logic.
-- It does not define write policy or split-write behaviour.
-- It does not define failure or degradation handling.
-
-All sections, tables, and field labels below must appear in the final report unless a documented simplified all-zero path explicitly overrides the full structure.
-
-The minimal headers shown below are canonical anchors.
-
-Where this template explicitly says so, a documented richer variant is also acceptable as long as the same core structure and meaning are preserved.
-
+````markdown
 # AUDIT Report
 
 **Audit Target**: [name/path]
-**Target Type**: [Paper / Code / Plan / Data Analysis / Mixed (note primary + secondary type)]
+**Target Type**: [Paper / Code / Plan / Data Analysis / Mixed (primary + secondary type)]
 **Domain**: [Epidemiology / Bioinformatics / Clinical / Statistics / Other]
 **Audit Date**: [YYYY-MM-DD]
 **Audit Architecture**: Parallel subagent mode | [B] batches [N] subagents
 **Big Rounds Executed**: R1–R[N] ([N] rounds total)
 **Total Issues**: [n] (Critical [a] / Major [b] / Minor [c])
 **Cross-Round Independent Discoveries**: [n] ⭐
-**Model**: [actual model used, if known from session context; omit if unavailable] | Extended thinking: [ON/OFF, if determinable; omit if unavailable]
-**Tool Degradation**: None | [tool_name: error_type ×count (affected rounds)]
-
-Allowed richer full-report metadata variant:
-
-- instead of the minimal `**Total Issues**:` line, the header may use `**Total Issues (post-dedup)**: [n] (Critical [a] / Major [b] / Minor [c])`
-- when that richer total line is used, it must be accompanied by both `**Pre-dedup Total**: ...` and `**Cross-Round Dedup Merges**: ...`
-- `**Cross-Round Independent Discoveries**:` remains required and is not replaced by the richer dedup-accounting lines
+**Model**: [as known from the session; else leave the line out] | Extended thinking: [ON/OFF, if known]
+**Tool Degradation**: None | [tool: error ×count (rounds)]
 
 ---
 
-### Preflight Manifest (optional)
+### Preflight Manifest
 
-When the audit's pre-flight sanity gate (per SKILL.md `## Target-Content Sanity Gate` L93-L102) emits SOFT WARN entries, this section reproduces them as a header annotation in the final report.
-
-- Entry format: `[WARN] <trigger-name>: <one-line context>` (verbatim per SKILL.md L100)
-- One entry per line
-- Render order: chronological (preserve sanity gate emission order)
-- Section is OMITTED entirely when no entries exist (per SKILL.md L100 "Omit manifest section entirely when no entries exist")
-
-Source of truth: the inline pre-announcement Preflight Manifest emitted by `## Target-Content Sanity Gate` is the primary audit surface; this section is a passive reproduction.
+[the [WARN] lines in the order in which they came; without any, leave the section out]
 
 ## Issue List
 
-### R[k] · [big round theme name]
+### R[k] · [theme name]
 
 ---
 
-**P-[n]**: [short title (≤15 characters)] [⭐ cross-round independent discovery]
+**P-[n]**: [short title, at most 15 characters] [⭐ if found across rounds]
 
 | Field | Content |
 |-------|---------|
 | Category | R[k] · [theme name] |
 | Severity | 🔴 Critical / 🟡 Major / ⚪ Minor |
-| Location | [section/line number/paragraph opening/variable name — precise locator] |
-| Issue Description | [detailed description explaining why this constitutes an issue] |
-| Verification Source | [tool call result / in-text cross-reference / logical inference] |
-| Related Issues | [P-x: relation description / None] |
-| Potential Impact | [specific impact on the paper/code/plan/data analysis/mixed target if left unfixed] |
-| AI Preliminary Suggestion | [specific, actionable fix suggestion] |
+| Location | … |
+| Issue Description | … |
+| Verification Source | … |
+| Related Issues | [P-x: relation / None] |
+| Potential Impact | … |
+| AI Preliminary Suggestion | … |
 | User Response | _(to be filled)_ |
-
----
-
-[Repeat below; one entry per P-n]
 
 ---
 
@@ -78,23 +48,16 @@ Source of truth: the inline pre-announcement Preflight Manifest emitted by `## T
 
 | Big Round | Theme | Critical | Major | Minor | D/V Rounds | Tool Calls |
 |-----------|-------|----------|-------|-------|------------|------------|
-| R1        | ...   | [n]      | [n]   | [n]   | [d]D+[v]V  | [n]        |
-| ...       |       |          |       |       |            |            |
+| R1        | …     | [n]      | [n]   | [n]   | [d]D+[v]V  | [n]        |
 | Total     |       | [n]      | [n]   | [n]   |            | [n]        |
-
-Allowed richer full-report variant:
-
-- the table may insert `Total (pre-dedup)` between `Minor` and `D/V Rounds`
-- the totals block may distinguish `Pre-dedup Total` and `Post-dedup Total`
 
 ## Overall Assessment
 
-[3–5 sentences synthesizing findings from all big rounds, providing an overall quality judgment of the target and identifying the most critical areas for improvement]
+[3 to 5 sentences over all rounds: how good the target is, and what needs work most]
 
 ## Recommended Next Steps
 
-1. [Critical issue remediation suggestions, by priority]
-2. ...
+1. [by priority, Critical first]
 
 ---
 
@@ -104,30 +67,30 @@ Allowed richer full-report variant:
 
 | Final Number | Original Number | Big Round Theme |
 |--------------|-----------------|-----------------|
-| P-1          | R1-1            | ...             |
-| P-2          | R1-2            | ...             |
+| P-1          | R1-1            | …               |
 | P-3 ⭐       | R1-3 + R3-2     | Cross-round merge |
-| ...          | ...             | ...             |
 
 > Original numbers are listed in ascending R order (R1 before R2, etc.) within each merged entry.
-
-Allowed richer full-report variants:
-
-- the richer appendix header may use `| Final Number | Original Number(s) | Big Round Theme | Notes |` when a row maps to multiple original identifiers and the extra notes column improves merge traceability
-- the appendix note may also use the concise form `> Original numbers listed in ascending R order within each merged entry.`
 
 ### Cross-Round Independent Discoveries
 
 | Issue | Source | Explanation |
 |-------|--------|-------------|
-| P-[n] ⭐ | R[m]-[i] + R[n]-[j] | Two independent big rounds discovered the same issue from different perspectives |
+| P-3 ⭐ | R1-3 + R3-2 | Two independent big rounds discovered the same issue from different perspectives |
+````
 
-When cross-round independent discoveries = 0, use this zero-discovery variant instead of prose:
+**Issues were merged across rounds**: you may replace the Total Issues line by these three together, and then give the table a column `Total (pre-dedup)` after `Minor` and, instead of `Total`, the rows `Pre-dedup Total` and `Post-dedup Total`:
 
-| Issue | Sources | Explanation |
-|-------|---------|-------------|
-| None | None | No cross-round independent discoveries occurred in this run. |
+```markdown
+**Total Issues (post-dedup)**: [n] (Critical [a] / Major [b] / Minor [c])
+**Pre-dedup Total**: [n] raw issues across [N] big rounds
+**Cross-Round Dedup Merges**: [g] groups ([x] original → [g] merged entries; net reduction: [y] issues)
+```
 
-Allowed richer full-report variant:
+The mapping table may then also have the head `| Final Number | Original Number(s) | Big Round Theme | Notes |`, and the last table `Sources` for `Source`.
 
-- `Source` may appear as `Sources` when the table cell lists multiple contributing round-local identifiers
+**None found across rounds**: the last table stays, with the row `| None | None | No cross-round independent discoveries occurred in this run. |`.
+
+**Rounds ran in sequence**: `**Audit Architecture**: Sequential fallback ([reason]) | [N] rounds executed in-context`.
+
+**Short form** (every round complete, no issue at all): the header with `0 (Critical 0 / Major 0 / Minor 0)`; the Preflight Manifest if there is one; `## Summary Statistics` with the zero table; the line `Audit complete, no issues found.`; `## Overall Assessment`, saying that the target showed no issues requiring remediation across [N] dimensions. No Issue List, no Appendix.

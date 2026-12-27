@@ -1,94 +1,29 @@
-# Defense Line Checks
+# Defense line checks (`/relay done`)
 
-Read this file at `/relay done` to dispatch applicable defense checks.
+For each name in the config's `defense_lines`; results inform, they never block. A name in neither table → report it as unrecognised and skip it.
 
-Match defense_lines from config.json against the patterns below. Report results to user (informational, not blocking).
+**Run yourself (Grep, Glob, Read)**
 
-> **Precedence**: When a check name appears in both Complex Checks and Execution Checks sections, use the Execution Check version at `done` time. Complex checks will take full effect once the `review` command (Phase 2) is implemented.
+| Name | Pass |
+|---|---|
+| `seed-set` | `set.seed(<your-seed>)` in `*.R`, `*.Rmd`, or `random.seed(<your-seed>)` / `np.random.seed(<your-seed>)` in `*.py` (also `torch.manual_seed(<your-seed>)` with deep learning), before any stochastic step |
+| `no-hardcoded-paths` | no `C:/Users/`, `/home/` or `~/` in project scripts, comments, config and dotfile references (`~/.gitignore`) aside; else list files and lines |
+| `documented` | README or main script header says what it is for |
+| `raw-processed-separated` | separate `data/raw/` and `data/processed/`, or the like |
 
-## Simple Checks (Grep/Read by relay skill)
+**Ask the user [Y/N]**
 
-### seed-set
-- **Pattern**: Grep for `set.seed(<your-seed>)` in R scripts (`*.R`, `*.Rmd`) or `random.seed(<your-seed>)` / `np.random.seed(<your-seed>)` in Python scripts (`*.py`). Also check for `torch.manual_seed(<your-seed>)` if deep learning frameworks are present
-- **Pass**: at least one match found before any stochastic operation
-- **Fail**: no match — remind user per academic-workflow.md § Reproducibility
+| Name | Question |
+|---|---|
+| `code-runnable` | Has the code been run successfully? |
+| `tests-pass` | Have tests passed? [Y/N/NA] |
+| `word-limit` | Confirm word count is within funder limits |
+| `budget-justified` | Confirm budget justification is complete |
+| `timeline-realistic` | Confirm timeline is achievable |
+| `point-by-point-complete` | Confirm all reviewer comments addressed? |
+| `track-changes-match` | Confirm track changes match modifications? |
+| `no-orphan-comments` | Confirm no orphan comments in response letter? |
+| `results-reproducible` | Confirm results have been reproduced? |
+| `STROBE-checked` | Confirm STROBE checklist reviewed? |
 
-### no-hardcoded-paths
-- **Pattern**: Grep for absolute paths (`C:/Users/`, `/home/`, `~/`) in project scripts. Note: `~/` may match legitimate dotfile references (e.g., `~/.gitignore`); use judgment to exclude standard config file references
-- **Pass**: no matches (or only in comments/config/dotfile references)
-- **Fail**: list offending files and lines
-
-### documented
-- **Pattern**: Read project README or main script header; check for purpose description
-- **Pass**: documentation exists
-- **Fail**: suggest adding a brief description
-
-### raw-processed-separated
-- **Pattern**: Check project directory structure via Glob for separate `data/raw/` and `data/processed/` (or equivalent)
-- **Pass**: distinct directories exist
-- **Fail**: suggest separation
-
-## Complex Checks (delegated to reviewer agents)
-
-These are NOT run by the relay skill. They are listed here for reference — the `review` command (Phase 2) will dispatch them to the appropriate reviewer agent.
-
-### STROBE-checked
-- **Agent**: domain-reviewer
-- **Check**: STROBE compliance
-
-### results-reproducible
-- **Agent**: domain-reviewer + r-reviewer
-- **Check**: verify reproducibility
-
-### no-orphan-comments
-- **Agent**: domain-reviewer
-- **Check**: cross-reference response letter with manuscript changes
-
-### point-by-point-complete
-- **Agent**: domain-reviewer
-- **Check**: all reviewer comments addressed
-
-### track-changes-match
-- **Agent**: domain-reviewer
-- **Check**: track changes reflect claimed modifications
-
-### reviewer-signoff
-- **Agent**: domain-reviewer
-- **Check**: final approval
-- **Note**: Reserved for Phase 2 `review` command or custom configs; not referenced by any preset
-
-## Execution Checks (user confirmation)
-
-These require the user to confirm manually or run commands:
-
-### code-runnable
-- **Prompt**: "Has the code been run successfully? [Y/N]"
-
-### tests-pass
-- **Prompt**: "Have tests passed? [Y/N/NA]"
-
-### word-limit
-- **Prompt**: "Confirm word count is within funder limits [Y/N]"
-
-### budget-justified
-- **Prompt**: "Confirm budget justification is complete [Y/N]"
-
-### timeline-realistic
-- **Prompt**: "Confirm timeline is achievable [Y/N]"
-
-<!-- Complex Fallbacks (until review command is implemented) -->
-
-### point-by-point-complete
-- **Prompt**: "Confirm all reviewer comments addressed? [Y/N]"
-
-### track-changes-match
-- **Prompt**: "Confirm track changes match modifications? [Y/N]"
-
-### no-orphan-comments
-- **Prompt**: "Confirm no orphan comments in response letter? [Y/N]"
-
-### results-reproducible
-- **Prompt**: "Confirm results have been reproduced? [Y/N]"
-
-### STROBE-checked
-- **Prompt**: "Confirm STROBE checklist reviewed? [Y/N]"
+`reviewer-signoff` → report as deferred: it needs a reviewer agent (domain-reviewer), which `/relay` does not call yet.

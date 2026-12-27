@@ -1,6 +1,6 @@
 ---
 name: skill-slim
-description: "Slims an installed skill or slash command: cuts what it loads per run by at least half without losing function, proves that nothing was lost, installs after consent. Use when the user says a skill or command is too heavy, too long or eats the context, or asks to slim one (skill 瘦身、给某个 skill 或命令瘦身、精简这个 skill、skill 太重、太占上下文). Not for scoring, repairing or extending a skill (skill-craft, darwin-skill), nor for CLAUDE.md, rules or memory files."
+description: "Slims an installed skill or slash command: cuts what it loads per run by at least half without losing function, proves that nothing was lost, installs after consent. Use when the user says a skill or command is too heavy, too long or eats the context, or asks to slim one (skill 瘦身、给某个 skill 或命令瘦身、精简这个 skill、skill 太重、太占上下文). Not for scoring, repairing or extending a skill, nor for CLAUDE.md, rules or memory files."
 ---
 <!-- version: 0.3.0 (2026-12-26) -->
 

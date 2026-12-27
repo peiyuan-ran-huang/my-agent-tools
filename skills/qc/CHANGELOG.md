@@ -3,6 +3,34 @@
 All notable changes documented here. Every version, 0.0.1 patches included, gets its own heading (since v2.0.1; earlier patches and v3.1.1 are `### Patched` subsections naming their version); a `### Patched (<date>)` subsection records a change under the version above it with no version bump. Dates = commit date, not dev start.
 本文件记录所有重要变更。每个版本（含 0.0.1 补丁）有独立标题（自 v2.0.1 起；更早的补丁及 v3.1.1 为标明其版本号的 `### Patched` 子节）；`### Patched (<日期>)` 子节记录挂在上方版本下、不升版本号的改动。日期=提交日期。
 
+## [v4.1.0] — 2026-12-26
+
+**Two rules for repairs and severities, at the owner's request (2026-12-26).** They answer a small test of `/qc` on errors that had really happened.
+
+- **Repairs cover the class:** before a fix, the target and the files that state the same thing are searched for the defect's other forms. Inside the target each is a finding of its own, at its own severity, and is fixed; a Critical or Major found while a Minor is repaired counts for that review, at the gate as the gate table's C/M row. Outside it they are named, not edited; the same defect in the file that a scratch copy stands for does not make the exit `out-of-scope`. `SKILL.md` § Judging and `references/loop-mode.md`; the delta packet carries what the search found. Tests inside the target cover each form; tests outside it are not edited.
+- **Consequence before severity:** a Critical or Major from a GPT arm is checked on the target before it is applied, adjudicated or rated. Real but smaller → lowered, with both severities and the evidence; not checkable → it stands. In `references/subagent-spec.md` § Post-Dispatch Logic, step 2, so it holds for a panel and for a single `--sub --gpt`. A round is now rated after adjudication; a single review lists what was declined or lowered, with the reason. The disposal's `reason` records the lowering; in `cm_upheld` a finding declined or lowered to Minor counts as retracted unless the gate restores it as Critical or Major.
+- **Evidence, weak:** 5 errors and 5 controls, ten files, one GPT and one Opus model. Of 54 Critical or Major findings by GPT none was false, but 35 were rated too high; for Opus 3 of 30. The judge was Opus and may lean to its own scale. The first rule rests on one case: the gate had reported one spelling, the repair closed that one only, its neighbour stayed.
+- **A limit on packet size, asked for with the same ruling, was not added:** with the same five errors in packets of 122 to 144 KB, 26 of 30 chances were hits, 3 partial, 1 missed (13% short of a hit, the three partial ones included, 95% CI 5% to 30%); the threshold fixed beforehand was 6 of 30. So harm from large packets is not ruled out. All four concern one error; in the three partial ones the reviewer had named a neighbouring spelling or the defect without its real consequence, which fits the first rule.
+- **A trial of the second rule did not show that it changes decisions:** Opus adjudicated 12 GPT Majors of the test, 6 valid and 6 overrated by its judge, twice under the 4.0.0 text and twice under the first wording of 4.1.0. Overrated ones lowered: 5 of 6 in all four runs. Valid ones lowered: 1 of 12 under the old text, 0 of 12 under the new, so no harm was seen. The form asked how each finding had been checked, which may have made the old text look better. Certain is only the duty to check and the visible mark.
+- **`pitfalls.md`:** the P value format applies only where a P value is due; effect estimate and 95% CI stay a preference.
+- **Not changed:** flags, phases, caps, the set of exits, consent rules, tags, record formats, the reviewer's prompt and the blocks copied into packets, the scripts.
+- **Review before release:** three GPT reviewers read a first version (nine points repaired, among them the order of check, adjudication and rating, and what a loop may edit), then an Opus gate found two Minors, repaired. An Opus re-check found one Minor, on the wording of the sentence on tests; its own wording was taken over after the loop and has not been reviewed again.
+- **Tests:** twelve pins more in `tests/qc_spec_contract.py`.
+- **Synced:** `SKILL.md` marker; `README.md`; `tests/qc_v280_invariants.py` `CUR_PIN` and its restatements.
+
+### Patched (2026-12-27)
+
+- **The sentence on tests in `references/loop-mode.md`**, which no reviewer had read in its final form, was read by an independent Opus reviewer: it could be taken as an order to write tests for every repair. It now says: if a test in the target covers the repaired defect, extend it to every form repaired.
+- **`cm_upheld`:** a finding that the gate lowers to Minor counts as retracted; the old wording left it open.
+- **Review:** three GPT reviewers and an Opus gate read earlier wordings of both sentences, an Opus re-check the final ones; pins and record formats are unchanged.
+
+## [v4.0.0] — 2026-12-26
+
+**The rewrite of v3.13.0 gets a major version number, at the owner's request.** No rule, flag, exit, record format or script changes against v3.13.0; the number now says how large that step was.
+
+- **Why major:** v3.13.0 replaced the whole runtime text (about three quarters shorter), changed the file layout and changed behaviour: concision findings can gate, `pitfalls.md` is read by selection, adopted Critical or Major findings revoke a `confirmed` exit, a gate that reopens no longer replaces the last drain rating. Details are under v3.13.0.
+- **Synced:** `SKILL.md` marker; `README.md`; `tests/qc_v280_invariants.py` `CUR_PIN` and its restatements.
+
 ## [v3.13.0] — 2026-12-25
 
 **qc rewritten for brevity, and concision added as a review principle.** The owner found that a call used about 10% of the context window before any work, and asked for at least half the length with no loss of function; during the work they added that every review must also check that the target is as short as it can be.

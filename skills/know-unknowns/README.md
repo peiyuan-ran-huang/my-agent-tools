@@ -1,17 +1,19 @@
 # know-unknowns — Quiz-Based Blindspot Diagnosis / 测出你“未知的未知”
 
-**Version**: v1.3.4
-**Last Updated**: 2026-11-08
+**Version**: v1.4.0
+**Last Updated**: 2026-12-26
 
 ---
 
 ## What is this? / 这是什么？
 
-A prompt-only skill that quizzes **you** on a work artifact you specify (a plan, spec, script, config, skill, manuscript section, wiki page, directory, or something discussed in the conversation) to locate your blindspots: the things you don't know you don't know. It samples the artifact's knowledge points deterministically, administers a small multiple-choice quiz, explains every gap thoroughly, and, as a by-product, flags suspicious points in the artifact itself (a QC aid, never a QC replacement).
+A skill (a prompt, plus one small script for its run log) that quizzes **you** on a work artifact you specify (a plan, spec, script, config, skill, manuscript section, wiki page, directory, or something discussed in the conversation) to locate your blindspots: the things you don't know you don't know. It samples the artifact's knowledge points deterministically, administers a small multiple-choice quiz, explains every gap thoroughly, and, as a by-product, flags suspicious points in the artifact itself (a QC aid, never a QC replacement).
 
-纯 prompt skill：对你指定的工作产物（计划、spec、脚本、配置、skill、手稿章节、wiki 页面、目录、或会话中讨论的产物）向**你本人**出题，定位盲区：那些你不知道自己不知道的点。它按确定性规则抽样知识点、出一小组选择题、逐题深入讲解，并顺带把产物本身的可疑点标记出来（QC 辅助，不是 QC 替代）。
+一个 skill（prompt，加一个写运行日志的小脚本）：对你指定的工作产物（计划、spec、脚本、配置、skill、手稿章节、wiki 页面、目录、或会话中讨论的产物）向**你本人**出题，定位盲区：那些你不知道自己不知道的点。它按确定性规则抽样知识点、出一小组选择题、逐题深入讲解，并顺带把产物本身的可疑点标记出来（QC 辅助，不是 QC 替代）。
 
 ### Changelog / 版本历史
+
+v1.4.0 — rewritten for brevity; the run log is written by `scripts/ku_log.py`. / 精简重写；运行日志改由 `scripts/ku_log.py` 写入。
 
 v1.3.1–v1.3.4 — progressive disclosure into `references/`; three-dot range and small-inventory fixes; a referral to a model-building session for high-stakes blindspots that no single focus phrase covers; "administered" defined as answered; an atomic claim step for the run-log archive. Details in `CHANGELOG.md`. / 规则按需拆入 `references/`；修正三点范围与小清单问题；新增转介：高风险盲区无法被单一 focus 短语覆盖时，建议做一次建模会话；「已施测」定义为已作答；run-log 归档增加原子认领步骤。详见 `CHANGELOG.md`。
 
@@ -56,6 +58,8 @@ Explicit invocation only: it never auto-activates on generic "quiz me / test me"
 |------|----------|------|
 | `SKILL.md` | English | Core workflow (10 steps; quality floor; NEVER red lines; degradation table) |
 | `references/object-type-lenses.md` | English | 7 type-specific enumeration lens tables |
+| `references/change-targets.md`, `references/verify-protocol.md`, `references/run-log.md` | English | Rules for `--change`, for `--verify` and for the run log |
+| `scripts/ku_log.py` | English | Checks and writes the run-log entry (Python standard library, no network) |
 | `pitfalls.md` | Any | User-local calibration ("错题本"); ships with starter entries; grows only via the user-approved Evolution protocol |
 | `examples.md` | English | Question-quality calibration: one good / one bad rendering of the same point |
 | `README.md` | EN/ZH | This file |
@@ -64,9 +68,9 @@ Explicit invocation only: it never auto-activates on generic "quiz me / test me"
 
 ## Prerequisites / 前置条件
 
-Built for Claude Code (AskUserQuestion for the quiz UI, Read, an optional subagent for `--verify`). The core protocol adapts to any runtime that can present multiple-choice questions; a text-mode degradation path is built in. Optional integrations degrade gracefully when absent: the `/necess` command (Evolution necessity gate — shipped in this repo's `commands/`) falls back to an inline filter; the `--verify` model-routing rule falls back to a built-in default.
+Built for Claude Code (AskUserQuestion for the quiz UI, Read, Python for the run log, an optional subagent for `--verify`). The core protocol adapts to any runtime that can present multiple-choice questions; a text-mode degradation path is built in. Optional integrations degrade gracefully when absent: the `/necess` command (Evolution necessity gate — shipped in this repo's `commands/`) has its definition run inline, and nothing is proposed if that cannot be read; the `--verify` model-routing rule falls back to a built-in default.
 
-为 Claude Code 设计（AskUserQuestion 出题界面、Read、`--verify` 可选子代理）。核心协议可适配任何能呈现选择题的 runtime；内置文字模式降级路径。可选集成缺失时优雅降级：`/necess` 命令（Evolution 必要性闸，见本仓库 `commands/`）缺失时回落内联过滤器；`--verify` 的模型路由规则缺失时回落内置默认值。
+为 Claude Code 设计（AskUserQuestion 出题界面、Read、写运行日志用的 Python、`--verify` 可选子代理）。核心协议可适配任何能呈现选择题的 runtime；内置文字模式降级路径。可选集成缺失时优雅降级：`/necess` 命令（Evolution 必要性闸，见本仓库 `commands/`）缺失时按其定义内联执行，定义也读不到就不提建议；`--verify` 的模型路由规则缺失时回落内置默认值。
 
 ## Disclaimers / 免责声明
 

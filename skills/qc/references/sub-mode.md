@@ -35,9 +35,9 @@ Runs once per confirmation cycle, after drain.
 **Panel (one round, whatever the number of arms).** All arms get the same packet, each with its own lens block, in parallel.
 
 1. **Aggregate**: the union of all arms' `new_findings`, `severity_adjustments` and `wnf_reidentified`, each with its arm; same site and same claim → one finding, at the higher severity, with every arm's evidence. An arm's silence never outweighs another arm's finding.
-2. **Adjudicate** each against the severity definitions. Adopted → fix all in this round (under `--lite`, C/M only). Declined → into the WNF register as `Path: n/a` with the reason, never dropped.
+2. **Adjudicate** each, after step 2 of § Post-Dispatch Logic, against the severity definitions. Adopted → fix all in this round (under `--lite`, C/M only). Declined → into the WNF register as `Path: n/a` with the reason, never dropped.
 
-**Opus gate (one round).** A full packet built from the fixed target on disk, with the whole WNF register. The gate may overrule a `Path: n/a` decline with independent evidence, never a user-consented WNF.
+**Opus gate (one round).** A full packet built from the fixed target on disk, with the whole WNF register and all open lowered findings. The gate may overrule a `Path: n/a` decline with independent evidence, never a user-consented WNF.
 
 | Gate finds | Do | Then |
 |---|---|---|
@@ -51,7 +51,7 @@ Declining a Minor of a `reopened` gate is WNF path 3: ask and wait (one that cam
 
 - at dispatch: `{"kind":"panel-dispatch","date":"<YYYY-MM-DD>","loop_id":"<…>","phase":"<panel|gate|relock|delta>","arms":[{"arm_id":"<unique in this loop>","family":"<claude|gpt|deepseek>","model":"<alias>","lens":"<id>"}]}`
 - as each arm returns, before aggregation: `{"kind":"arm-return","loop_id":"<…>","arm_id":"<…>","findings":[{"site":"<path and line, or section>","severity":"<Critical|Major|Minor>","claim":"<one line>"}]}` (`[]` if none)
-- after adjudication, one line per **aggregated** finding: `{"kind":"disposal","loop_id":"<…>","site":"<copied verbatim>","claim":"<one line>","outcome":"<adopted-fixed|adopted-deferred|declined>","reason":"<if declined>","from_arms":["<…>"]}`
+- after adjudication, one line per **aggregated** finding: `{"kind":"disposal","loop_id":"<…>","site":"<copied verbatim>","claim":"<one line>","outcome":"<adopted-fixed|adopted-deferred|declined>","reason":"<why declined, or the lowered mark>","from_arms":["<…>"]}`
 
 A DeepSeek fallback arm gets its own dispatch record before it goes out: phase `panel`, that one arm, a new `arm_id`, plus `"fallback_for":"<arm_id of the failed arm>"`. A new confirmation cycle writes new records with new arm ids; a retry in the same round keeps its record and arm id. The Opus substitute gets its own `panel` record; the `dispatch-count` line it draws is expected.
 

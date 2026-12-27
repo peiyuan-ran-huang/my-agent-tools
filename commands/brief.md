@@ -1,16 +1,18 @@
 ---
-description: "Enhanced Decision Brief — detect explicit or implicit decision-points, check standing rulings, self-review with /rus-style multi-pass (default 5, --N to override), translate to plain language; --batch emits AskUserQuestion fields, --map restores verbatim source quotes"
+description: "Enhanced Decision Brief: finds the open decision in the conversation, checks the user's earlier rulings, reviews itself in several passes (default 5, --N to override) and explains it in plain language; --batch emits AskUserQuestion fields, --map verbatim source quotes"
 allowed-tools: ""
 ---
-<!-- version: 0.2.1 (2026-10-14) — Escalation's necessity audit now `/necess --5`; v0.2.0: slimmed, default 5 passes, pointer-style 原文映射, standing-ruling scan, --batch, 反方, consistency line. -->
+<!-- version: 0.3.3 (2026-12-27) — batch mode: options of a binary Brief, place of the divergence warning. -->
 
 # /brief — Enhanced Decision Brief
 
-The Decision Brief of `~/.claude/CLAUDE.md` § Workflow, plus multi-pass self-review and a plain-language pass, so the user decides **painlessly** — fully informed and fully understanding. Phase 3 follows `/rus.md@v1.5.0`; Phase 4 follows `/explain.md@v1.0.1`. Where this file and a source disagree, the source is canonical.
+The Decision Brief of `~/.claude/references/workflow-contract.md`, reviewed in several passes and put in plain language, so that the user decides **painlessly**: fully informed, fully understanding. Phase 3 follows `/rus.md@v1.5.1`, Phase 4 `/explain.md@v1.0.1`; where this file and a source disagree, the source wins, except that options are rewritten in plain language here (Phase 4).
+
+Only an explicit `/brief` starts it, never natural language ("give me a brief") nor `/brief` inside a code fence or blockquote. It calls no tool.
 
 ## Language
 
-This published version renders the **entire Decision-Brief box in the session's language** — mirror whatever language the user is working in (English session → English box; Chinese session → Chinese box; mixed → majority language). This applies to the box title, all six field labels, the conditional sections (原文映射 / 自审分歧 / 审查摘要), the footer, and every degradation / annotation string in this file.
+This published version renders the **entire Decision-Brief box in the session's language** — mirror whatever language the user is working in (English session → English box; Chinese session → Chinese box; mixed → majority language). This applies to the box title, all six field labels, the conditional sections (原文映射 / 自审分歧 / 审查摘要), the footer, and every other string that this file prints, the `--batch` fields included.
 
 The template and examples below are written with **Chinese labels** (the author's original working language). They show *layout*, not a language mandate — in an English session, render the English equivalents:
 
@@ -31,36 +33,32 @@ Degradation/annotation strings likewise follow the session language — e.g., re
 
 > Note: this is the one intentional behavioral difference from the author's local version, where the box is always Chinese (a personal global-config preference). It is changed here so colleagues working in English get an English Brief.
 
-## Trigger
-
-Only an explicit `/brief` invocation; never natural language ("give me a brief"). Ignore `/brief` inside code fences or blockquotes.
-
 ## Arguments
 
 | Input | Meaning |
 |---|---|
-| `/brief` | Most recent decision-point, 5 passes |
-| `"<hint>"` / `'<hint>'` | Restrict detection to turns matching the hint (Phase 1). Empty or whitespace-only → as bare |
-| `-N` | Nth-most-recent **decision-point** (counted per decision, not per message or turn); pure digits |
-| `--N`, N ∈ {1,2,3,4,5} | Pass count override; default 5 |
-| `--map` | Print 原文映射 with verbatim quotes |
-| `--batch` | Every detected decision-point → AskUserQuestion fields, no boxes (§ Batch mode) |
+| none | the most recent decision-point, 5 passes |
+| `"<hint>"` / `'<hint>'` | only turns that match the hint; empty or whitespace → as none |
+| `-N` (pure digits) | the Nth most recent **decision-point**, counted per decision, not per message |
+| `--N`, 1 to 5 | number of passes |
+| `--map` | 原文映射 with verbatim quotes |
+| `--batch` | every decision-point as AskUserQuestion fields, no boxes (§ Batch mode) |
 
-Any subset combines, in any order. **Each class appears at most once**: two hints, two `-N` (`-1 -2`) or two `--N` (`--2 --5`) → print this table and refuse with 「同类参数只能出现一次」. Malformed → print this table and refuse: `--0`, `--6+`, `--abc`, `-0`, positional `3`, `--N=3`.
+Any combination, any order, **each class at most once**: two hints, two `-N` or two `--N` → print this table and refuse with 「同类参数只能出现一次」. Malformed (`--0`, `--6` and above, `--abc`, `-0`, `3`, `--N=3`) → print this table and refuse; for `-0` add 「-N 必须为正整数；裸 /brief 等价于最近的决策点。」
 
 ## Detection
 
-**Scan window**: the ~10 most recent assistant turns (user turns excluded), widened to 20 before falling to the no-decision-point row of § Degradation.
+**Scan window**: the ~10 most recent assistant turns, user turns not counted; widen to 20 before saying that there is no decision-point.
 
-**Stage 0 (precedence)**: a turn carrying `决策简报（增强版）`, or its rendering in any session language (§ Language, e.g. `Decision Brief (Enhanced)`), is removed from the candidate sequence before anything is counted, so it never consumes a `-N` slot. Exception: a `/brief` with no hint, `-N`, `--map` or `--batch` whose most recent decision-bearing turn is an enhanced Brief takes the "already enhanced" row of § Degradation instead of skipping back past it.
+- **Stage 0**: a turn carrying `决策简报（增强版）`, or its rendering in the session's language (§ Language, e.g. `Decision Brief (Enhanced)`), leaves the candidates before anything is counted, so it never takes a `-N` slot. Exception: with no hint, `-N`, `--map` or `--batch`, and an enhanced Brief as the most recent decision-bearing turn, print `检测到目标已是 /brief 增强版输出。要审查它请用 /rus --5；要做项目级重审用 /meta-think。` instead of skipping back past it.
+- **Explicit**: a plain `决策简报` header, or its rendering (e.g. `Decision Brief`), or a `━━━` box; or two or more of these in one turn: options listed, a trade-off, a recommendation, a request to decide (你怎么看 counts), "if you want X, A; if Y, B".
+- **Implicit**, only when nothing is explicit: a hedged comparison (X 更简洁但 Y 更安全), an unresolved tension between two approaches, a user question answered with analysis but no recommendation, X described as done with Y mentioned but not chosen.
 
-**Stage 1 — explicit Brief**: a literal `决策简报` header or its session-language rendering, e.g. `Decision Brief` (not the enhanced one), or `━━━` box markers.
+**A hint matches a turn** iff `hint.lower()` is a contiguous substring of the turn's full text, lower-cased; no fuzzy or regex matching. No match → `未在近期上下文中找到与 "[hint]" 相关的决策点。请确认话题描述。`
 
-**Stage 2 — explicit signals** (2+ in one turn = a decision-point): option enumeration (option／选项／approach／方案); trade-off language (on one hand…／一方面…另一方面／tradeoff／权衡／pro/con); recommendation (I recommend／建议／最好／preferred approach); decision request (which approach／你怎么看／需要你决定); conditional framing (if you want X, A; if Y, B).
+**None found** → `当前上下文未检测到决策点。可：① 先描述要决定的事再 /brief；② /brief "<既有回复中的话题>"`
 
-**Stage 3 — implicit signals** (only when Stages 1–2 find nothing): hedged comparison (X 更简洁但 Y 更安全); unresolved tension between two approaches; a user question answered with analysis but no recommendation; X described as done with Y mentioned but not chosen.
-
-**Several decision-points**, no `-N` and no `--batch` → print, replacing every placeholder:
+**Several**, also several turns that match a hint, without `-N` or `--batch` → print this with every placeholder filled, one line and one `-N` per candidate; letters in source order ((a) = first mentioned), `-1` = newest = last letter; a hint was given → repeat it in every `-N` line, before the `-N`, as the user typed it, with its quotes, since without it `-N` counts all decision-points; from 3 candidates on, add `若需项目层统筹审视（这些决策是否相互依赖、顺序如何）→ /meta-think`:
 
 ```
 检测到 N 个决策点：
@@ -74,96 +72,65 @@ Any subset combines, in any order. **Each class appears at most once**: two hint
 - 或 /brief "<具体话题>"
 ```
 
-One line and one `-N` per candidate; letters follow source order ((a) = first mentioned); `-1` = newest = highest letter. With 3+ candidates add the line `若需项目层统筹审视（这些决策是否相互依赖、顺序如何）→ /meta-think`.
-
 ## Internal Phases
 
 ### Phase 1 — Resolve target
 
-Apply Detection. `-N` counts back N decision-points; if only M < N exist (M ≥ 1; M = 0 is the no-decision-point row), use `-M` and print `只检测到 M 个决策点，已按 -M 处理`. A hint matches a turn iff `hint.lower()` is a contiguous substring of the turn's full text, lower-cased: literal, no fuzzy or regex matching; several matching turns → the several-decision-points path, scoped to them.
+Apply § Detection. `-N` beyond the M found (M ≥ 1) → take `-M` and print `只检测到 M 个决策点，已按 -M 处理`.
 
 ### Phase 1.5 — Standing-ruling scan
 
-Before drafting, scan the context for rulings the user has already given on **the same decision object**: a letter reply to an earlier Brief; 批准／拒绝／不要／以后一律 or a named authorization; a `/days` execution.
+Look in the context for rulings the user already gave on **the same decision object**: a letter in reply to an earlier Brief; 批准／拒绝／不要／以后一律 or a named authorization; a `/days` execution.
 
-- **Hit** → end 📍背景 with `既有裁决：<一句话>（第 K 条）`. Options and recommendation must not contradict it; if contradiction is warranted, 💡建议 says 「与既有裁决 X 冲突，理由…」.
-- **Unread ruling carrier**: a file recording user rulings (task manifest, rulings file, decision log) whose path is in context but whose content is not → draft as usual, and print above the box `⚠️ 既有裁决未核：<path> 未读，建议先读取再决定`. **Caller duty**: a caller seeing this line reads that file before making or presenting the decision, and never adopts the recommendation as given. This command does not read it (`allowed-tools: ""`). **Exception**: audit logs this session wrote itself (the `/auto-run` decision log, the qc round-log) record this session's decisions, not the user's, and never trigger the line.
-- No hit and no unread carrier → print nothing.
+- **Hit** → 📍背景 ends with `既有裁决：<一句话>（第 K 条）`. Options and recommendation do not contradict it; if that is warranted, 💡建议 says 「与既有裁决 X 冲突，理由…」.
+- **A file that records user rulings** (task manifest, rulings file, decision log), its path in the context but not its content → draft as usual, and print above the box `⚠️ 既有裁决未核：<path> 未读，建议先读取再决定`. **A caller that sees this line reads the file** before it makes or presents the decision, and never adopts the recommendation as given. Not for this session's own logs of its own decisions (`/auto-run` decision log, qc round log).
+- Neither → print nothing.
 
 ### Phase 2 — Draft Brief
 
-Assemble the six fields of the CLAUDE.md Decision Brief and record, per field, the source turn for 原文映射. When Phase 3 adds content, the mapping entry says so, in one of two forms:
-
-- **Entirely new** (no upstream source): `← Phase 3 完整性审查补入（原文未列）`.
-- **Augmented** (upstream source plus Phase 3's addition): `← 第 K 条回复 + Phase 3 完整性审查补入（追加考量）`.
-
-Both forms apply to every field. They separate what the conversation said from what self-review added.
+Fill the six fields and note, per field, its source turn for 原文映射. What Phase 3 adds is marked there, in any field, in one of the two forms of § Output Template: 原文未列 if entirely new, 追加考量 if added to an upstream source.
 
 ### Phase 3 — Multi-pass self-review
 
-Run N passes (default 5). Each opens with this internal prompt:
+N passes (default 5). Each does the whole review (lenses, dimensions, gates) on the draft afresh, disregards the findings of the others, neither agrees nor disagrees with them on purpose, and decides for itself whether a gate fires. Aggregate only after all N.
 
-> "This is Pass {k}/{N}. Pretend you have never seen Pass 1..{k-1}. Re-read the Draft Brief from scratch, ignore prior findings, and run angle rotation + three-dimension check + the shared gates (where they trigger) again. Do not reference prior conclusions; do not intentionally agree or disagree with them."
+**Dimensions**: Correctness (facts, numbers, logic, what is attributed to which option); Completeness (caveats, edge cases, options); Confidence calibration. **Lenses**, merged into them and not printed: 用户视角 (can the user decide painlessly; options exhaustive, recommendation explicit?); 敌方评审视角 (the strongest argument against the recommended option; is 核心权衡 a strawman, 等级 right?); 未来自己视角 (clear on its own in six months?); 既有约束视角 (does it contradict a ruling or standing rule?).
 
-Each pass decides for itself whether a gate fires. Independence is approximated, not enforced: passes share one context (§ Escalation for isolation).
+**Splice**: an actionable gap (missing option or question, unstated escalation path, conflated risk) is fixed in the field itself and marked as in Phase 2. It never invents a decision-point. If every pass agrees on a "best of all" option that a splice added, the trade-offs between the original options still stand in ⚖️核心权衡.
 
-**Lenses** (merged into the dimensions, not output): 用户视角 — can the user decide painlessly; are the options exhaustive and the recommendation explicit? 敌方评审视角 — the strongest argument against the recommended option; is 核心权衡 a strawman; is 等级 calibrated? 未来自己视角 — standalone in six months, nothing over-confident? 既有约束视角 — does the Brief contradict a user ruling or standing rule (Phase 1.5)?
+**Five-question gate** — fires when the target asserts a PMID/DOI/citation; a product, feature or config-key attribution; a historical or empirical claim; or a negative claim ("X is not Y", "X does not exist"). **候选**: what other answers exist? **权威**: what is the first-party source? **便宜**: what is the cheapest check available now? **独立**: is it independent of the claim's own source? **置信**: after it, is the confidence calibrated and the hedge right? Any question without a clean answer → hedge the claim; if it cannot be checked cheaply, flag it under Correctness.
 
-**Dimensions**: Correctness (facts, numbers, logic, option attributions); Completeness (missing caveats, edge cases, options); Confidence calibration (certainty beyond the evidence).
-
-**Splice**: an actionable gap (missing option or follow-up question, unstated escalation path, conflated risk) is fixed in the Brief field itself, annotated per Phase 2. Splice fires only when Detection found a decision-point; it never invents one. When a splice adds a synthesized "best of all" option and every pass then agrees on it, the trade-offs between the original options still belong in ⚖️核心权衡, not absorbed into the new option.
-
-**Five-question gate** — fires when the target asserts a PMID/DOI/citation; a product, feature or config-key attribution; a historical or empirical claim; or a negative claim ("X is not Y", "X does not exist").
-
-1. **候选** — what other answers exist besides the one claimed?
-2. **权威** — what is the first-party source (Anthropic docs, PubMed, DOI, WHO ATC, the tool's own docs)?
-3. **便宜** — what is the cheapest check available now (one grep, one fetch, one doc page)?
-4. **独立** — is the check independent of the claim's own source?
-5. **置信** — after the check, is the confidence calibrated and the hedge right?
-
-Any question without a clean answer → hedge the claim; if it cannot be checked cheaply, flag it under Correctness.
-
-**Negative-assertion scope gate** — fires on a negative claim in confident tone, the highest-risk combination (`ref_real_time_attribution_detection.md`):
-
-- Was the search space complete? (empty grep ≠ absent; missing file ≠ missing feature)
-- Absence of evidence, or evidence of absence?
-- A broader scope (directories, branches, versions) left unchecked?
-- Current state confused with permanent state?
+**Negative-assertion scope gate** — fires on a negative claim in confident tone, the highest-risk combination (`ref_real_time_attribution_detection.md`). Was the search space complete (empty grep ≠ absent; missing file ≠ missing feature)? Absence of evidence, or evidence of absence? A broader scope (directories, branches, versions) left unchecked? Current state confused with permanent state?
 
 Any concern unresolved → hedged wording ("I did not find X in Y"), never "X does not exist".
 
-**Aggregation — Strategy A strict, no majority vote** (divergence is the finding).
+**Aggregation: never by majority vote**; divergence is the finding.
 
-Layer A, per dimension: all OK → `N/N`; all issue with identical lists → one list; all issue, lists differ → each list; mixed → every pass verbatim.
+Per dimension: all OK → `N/N`; all with the same issue list → that list once; all with issues, lists differ → each list; some OK, some not → every pass verbatim.
 
-| Layer B — recommendation | Output |
+| Recommendation (Layer B; in a binary Brief 批准／否决 is the letter) | Output |
 |---|---|
-| All passes agree on the letter | that letter; no 自审分歧 |
-| Same letter, different rationale | that letter + one unified rationale |
-| Any divergence | the Draft's letter; 自审分歧 with every pass's rationale |
-| Full divergence (N ≥ 2, every pass a different letter) | the Draft's letter; 自审分歧 + `⚠️ <N> 次审查完全分歧 — 建议运行 /meta-think 进行项目级审视` |
-| Binary Brief | 批准／否决 is each pass's letter in every row above |
+| Same letter | that letter, one unified rationale; no 自审分歧 |
+| Any divergence | the draft's letter; 自审分歧 with every pass's rationale |
+| N ≥ 2 and every pass a different letter | the same + `⚠️ <N> 次审查完全分歧 — 建议运行 /meta-think 进行项目级审视` |
 
 ### Phase 4 — Plain-language pass
 
-**Translate, don't transform**: no new facts or sources; no stance shift (hedged stays hedged); no silent error correction (errors belong to Phase 3); no language change (the box stays in the language § Language set).
+**Translate, don't transform**: no fact or source added or removed, no hedge or stance shifted, no L-tier, stakes type or recommendation letter changed, no error silently fixed (flag it: errors belong to Phase 3). The box is in the language that § Language sets.
 
-**Depth by field**: 📍背景 and ❓请决定 get a light parenthetical gloss; ⚖️核心权衡, 🎯选项 and 💡建议 a full plain-language rewrite; 🎚️等级 always an inline gloss naming one tier, or a range with a per-option mapping:
-
-- `L4（最高 stakes：影响所有未来会话或持久化状态 — /qc --loop --sub，隔离子代理排干-确认；用于改 Claude 运行时行为的文件）`
-- `L3（高 stakes 但仍可修订 — /qc --sub，一遍隔离复核；用于近终稿 / 终版分析流水线）`
-- `L2（中等 stakes — /qc --loop，inline 排干-确认，不派发子代理，另加证据行；用于多文件代码、首稿章节、分析摘要）`
-- `L1（routine — 自审 + 证据行；用于单文件小改、单 citation 验证、临时脚本）`
-- `L0–L3（视选项不同：B 保持现状无代码改动 → L0；A 切到 data.table 通常涉及 5+ 文件 → L3 复杂 refactor；C 选择性混合视影响范围 L1–L2）`
-
-**Style**: gloss a term on first use, `matcher（针对某类操作的拦截规则）`, then keep the term; analogies precise, never tautological ("hook 是钩子"); code and commands verbatim with the gloss adjacent (`` `/days A`（动作：执行建议选项） ``); 3–5 dense lines per field at most.
-
-**Fidelity check** (internal, every field): no fact added or removed; no L-tier renamed or stakes type swapped; no recommendation letter changed; no error silently fixed (flag it, never patch); every first-use technical term glossed — re-scan 📍⚖️🎯💡 for missed glosses, a known drift. A field that fails reverts to its original wording with a gloss on its heaviest term.
+- 📍背景 and ❓请决定: light glosses in brackets. ⚖️核心权衡, 🎯选项, 💡建议: a full plain-language rewrite.
+- 🎚️等级: always glossed inline, one tier or a range with a mapping per option (`L0–L3（视选项不同：B 保持现状 → L0；A 涉及 5+ 文件的复杂重构 → L3）`):
+  - `L4（最高 stakes：影响所有未来会话或持久化状态 — /qc --loop --sub，隔离子代理排干-确认；用于改 Claude 运行时行为的文件）`
+  - `L3（高 stakes 但仍可修订 — /qc --sub，一遍隔离复核；用于近终稿 / 终版分析流水线）`
+  - `L2（中等 stakes — /qc --loop，inline 排干-确认，不派发子代理，另加证据行；用于多文件代码、首稿章节、分析摘要）`
+  - `L1（routine — 自审 + 证据行；用于单文件小改、单 citation 验证、临时脚本）`
+- **Style**: gloss a term at its first use, `matcher（针对某类操作的拦截规则）`, then keep the term; analogies precise, never tautological; code and commands verbatim with the gloss beside them; at most 3–5 dense lines per field.
+- **Last check**: compare every field with its wording before this pass, by the rules above; then look through 📍⚖️🎯💡 for terms without a gloss, a known drift. A field that fails a rule above goes back to its wording before this pass, with a gloss on its heaviest term.
 
 ## Output Template
 
 ```
-[⚠️ 既有裁决未核：<path> 未读，建议先读取再决定 — only per Phase 1.5]
+[the ⚠️ line of Phase 1.5, if any]
 
 **🔴 决策简报（增强版）** ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -203,46 +170,24 @@ Layer A, per dimension: all OK → `N/N`; all issue with identical lists → one
 > 决定后可用 `/days [字母 1]`（[一句话动作]）或 `/days [字母 2]`（[一句话动作]）。
 ```
 
-- `<N>` and every `k` print the actual numbers, never the placeholder; k counts passes agreeing with the final letter, or OK on that dimension; in `自审分歧 k/N`, k counts dissenting passes.
-- **原文映射**: one pointer per field. `--map` appends each quote: `← 第 K 条回复："[引用片段]"`. A compacted source adds `[partial: 原回复已压缩]`.
-- **自审分歧** appears only when Layer B diverges.
-- **审查摘要** is printed on every Brief. Its first line, the consistency line, is always present; the per-dimension lines follow only for dimensions not N/N OK.
-- **Footer**: per-option form for ≤3 options (each action ≈8 Chinese characters or 5 English words); bare `/days [选项字母]` for 4+. A clearly non-competitive option may be omitted from the footer, noted inline (「A 未列出 — 见 ⚖️ 核心权衡」).
-- **Binary decision footer**: a binary Brief (approve/reject) omits 选项 per CLAUDE.md, keeps 等级, still glosses 核心权衡 and 建议 (with its 反方), and replaces the `/days` line with `> 决定后告知决定结果即可（无字母选项可传给 /days）`.
+- Print the actual numbers for `<N>` and `k`: k = passes that agree with the final letter, or that are OK on the dimension; in `自审分歧 k/N` the dissenting passes.
+- **原文映射**: one pointer per field. `--map` appends the quote: `← 第 K 条回复："[引用片段]"`. A source that a compaction cut or lost adds `[partial: 原回复已压缩]`; build from what remains.
+- **自审分歧** only when the recommendation diverges.
+- **审查摘要** on every Brief, its first line always.
+- **Footer**: one form per option for up to 3 options (action of about 8 Chinese characters or 5 English words); from 4 on, bare `/days [选项字母]`. A clearly non-competitive option may be left out, with an inline note (「A 未列出 — 见 ⚖️ 核心权衡」).
+- **Binary Brief** (approve/reject): no 选项; 等级, 核心权衡 and 建议 with its 反方 stay, glossed; the footer is `> 决定后告知决定结果即可（无字母选项可传给 /days）`.
+- **Length**: the box at most 1,000 characters (`len(str)`), 1,400 with 自审分歧 or 4 or more options. Cut nothing for it: over the cap, print everything and add `[degraded: cap exceeded]` at the footer.
 
 ## Batch mode (`--batch`)
 
-Run Phases 1.5–4 for each detected decision-point (a hint or `-N` narrows the set), then print, instead of boxes, a field list for one AskUserQuestion call per group of ≤4 questions, grouped by topic (an oversized topic splits), groups in source order:
+Phases 1.5–4 for each decision-point (a hint or `-N` narrows the set). Then, instead of boxes, a field list for one AskUserQuestion call per group of at most 4 questions, grouped by topic (a larger topic splits), in source order:
 
-- `header` ≤ 12 characters: the decision object.
-- `question`: 📍背景 in one sentence + ❓请决定, ending with `自审 N/N 一致` or `自审分歧 k/N，详见 Other`; its 自审分歧 table prints below the list for the caller to show on Other.
-- `options` (2–4): `label` = option name, the recommended one first with `(Recommended)`; `description` = its one-line trade-off + 🎚️等级 (per option when they differ). `multiSelect`: false unless the options are not exclusive. An option or question text that Phase 3 created or augmented carries `（Phase 3 补入）`.
+- `header`, at most 12 characters: the decision object.
+- `question`: 📍背景 in one sentence + ❓请决定, ending `自审 N/N 一致` or `自审分歧 k/N，详见 Other`; its 自审分歧 table goes below the list, for the caller to show on Other.
+- `options`, 2 to 4: `label` = option name, the recommended one first with `(Recommended)`; `description` = its trade-off in one line + 🎚️等级 (per option where they differ). `multiSelect`: false unless the options are not exclusive. An option or question text that Phase 3 created or augmented carries `（Phase 3 补入）`. A binary Brief has the options 批准 and 否决.
 
-This command calls no tool: the caller (main session, `/user-action`, `/auto-run`) makes the AskUserQuestion call. A Phase 1.5 ⚠️ line prints above the list. A decision with 5+ options gets its full box, not fields. `--map` adds each question's quoted 原文映射 below the list.
-
-## Word Cap
-
-The box ≤ 1,000 characters, or ≤ 1,400 with 自审分歧 or 4+ options, counted as `len(str)`. The cap trims nothing: the box, its 🎚️等级 gloss, the consistency line, a Phase 1.5 ⚠️ line and every section after the box print whole. Over cap → `[degraded: cap exceeded]` at the footer.
-
-## Degradation
-
-| Failure | Behavior |
-|---|---|
-| No decision-point in context | `当前上下文未检测到决策点。可：① 先描述要决定的事再 /brief；② /brief "<既有回复中的话题>"` |
-| Several decision-points, no `-N`/`--batch` | the candidate list (§ Detection) |
-| Context compacted | build from what remains, tagged per § Output Template |
-| Full divergence | § Phase 3 Layer B |
-| Most recent candidate already enhanced (Stage 0 exception) | `检测到目标已是 /brief 增强版输出。要审查它请用 /rus --5；要做项目级重审用 /meta-think。` |
-| Hint matches nothing | `未在近期上下文中找到与 "[hint]" 相关的决策点。请确认话题描述。` |
-| `-N` beyond the M found | Phase 1 fallback |
-| `-0` | `-N 必须为正整数；裸 /brief 等价于最近的决策点。` |
-| Malformed or repeated argument | § Arguments |
-| Box over cap | § Word Cap |
+The caller (main session, `/user-action`, `/auto-run`) makes the call. A ⚠️ line, of Phase 1.5 or of full divergence, prints above the list. A decision with 5 or more options gets its full box, not fields. `--map` puts each question's quoted 原文映射 below the list.
 
 ## Escalation
 
-- Quality review of a Brief without language change → `/rus --5`
-- Necessity audit of the recommended option → `/necess --5`
-- Is this the right decision at all → `/meta-think`
-- Execute after deciding → `/days [字母]`
-- Real isolation (persistent divergence, or self-review bias dominant) → the ladder's current L4 `--sub` form (CLAUDE.md § Workflow)
+Quality review of a Brief → `/rus --5`; necessity of the recommended option → `/necess --5`; whether it is the right decision at all → `/meta-think`; real isolation, when divergence persists or self-review bias dominates (the passes share one context) → the L4 `--sub` form of `~/.claude/references/workflow-contract.md` ④.

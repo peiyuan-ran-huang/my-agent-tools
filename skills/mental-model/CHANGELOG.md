@@ -1,5 +1,9 @@
 # Changelog — mental-model
 
+## 0.3.0 — 2026-12-26
+
+- Rewritten for brevity: SKILL.md and the five reference files are shorter. New: `scripts/card_files.py`, which makes the run folder, checks links before a path is opened and names the card folder.
+
 ## 0.2.3 — 2026-12-24
 
 - Description: "GitHub repo evaluation" no longer points to `repo-analyzer`, a skill that is not part of this repository; it now says "just answer". No other text changed.

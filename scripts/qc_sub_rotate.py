@@ -31,7 +31,8 @@ What one call does, in this order:
      QUARANTINED: left in place and named in the summary, never purged. So
      is an entry that is a symlink or junction: nothing is ever written or
      deleted through a link, and a link found inside an expiring entry is
-     removed as a link, never followed.
+     removed as a link, never followed. Read-only files (Git objects, for
+     instance) are removed too.
      Anything else in the holding area (another session's hand-moved
      directories, for instance) is untouched and not reported.
   2. If C:/tmp/qc_sub_<id> exists and is non-empty: write the sentinel into
@@ -65,6 +66,7 @@ The expiry pass never fails the call: an error there is reported in the
 summary and the rotation continues. Nothing here deletes a file that did not
 first sit in the holding area for its declared window.
 """
+import ctypes
 import datetime
 import os
 import pathlib
@@ -77,6 +79,7 @@ import tempfile
 WINDOW_DAYS = 7
 SENTINEL = ".trashed-by-qc"
 HOLD_NAME = "_trash-qc-sub"
+RMTREE_CALLBACK = "onexc" if sys.version_info >= (3, 12) else "onerror"
 ID_RE = re.compile(r"^[0-9]+(?:_[0-9]+)+$")
 ENTRY_RE = re.compile(r"^trashed-(\d{4}-\d{2}-\d{2})--qc_sub_[0-9_]+--\d{6}(?:-\d+)?$")
 
@@ -132,6 +135,52 @@ def read_sentinel(d):
     return adm, int(win)
 
 
+def delete_read_only(path):
+    """Delete one read-only file, empty folder or link (Windows; never follows).
+    The attribute is not cleared first: all hard links of a file share it, and a
+    local `git clone` hard-links its objects with the repository it came from."""
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    ptr, dword = ctypes.c_void_p, ctypes.c_uint32
+    k32.CreateFileW.argtypes = [ctypes.c_wchar_p, dword, dword, ptr, dword, dword, ptr]
+    k32.CreateFileW.restype = ptr
+    k32.GetFinalPathNameByHandleW.argtypes = [ptr, ctypes.c_wchar_p, dword, dword]
+    k32.SetFileInformationByHandle.argtypes = [ptr, ctypes.c_int, ptr, dword]
+    k32.CloseHandle.argtypes = [ptr]
+    # DELETE access, all sharing, OPEN_EXISTING, BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+    h = k32.CreateFileW(str(path), 0x00010000, 7, None, 3, 0x02200000, None)
+    err = ctypes.get_last_error()
+    if h != ptr(-1).value:
+        # What was really opened: a folder on the way may have become a link meanwhile.
+        real = ctypes.create_unicode_buffer(32768)
+        k32.GetFinalPathNameByHandleW(h, real, len(real), 0)
+        if os.path.normcase(real.value) != os.path.normcase("\\\\?\\" + os.path.abspath(path)):
+            k32.CloseHandle(h)
+            raise OSError("not deleted, reached through a link: %s" % path)
+        # FileDispositionInfoEx: DELETE | POSIX_SEMANTICS | IGNORE_READONLY_ATTRIBUTE
+        flags = dword(0x13)
+        done = k32.SetFileInformationByHandle(h, 21, ctypes.byref(flags), ctypes.sizeof(flags))
+        err = ctypes.get_last_error()
+        k32.CloseHandle(h)
+        if done:
+            return
+    raise OSError(None, ctypes.FormatError(err).strip(), str(path), err)
+
+
+def retry_read_only(func, path, _exc):
+    """Error callback of shutil.rmtree: tries again a deletion refused with "access
+    denied" (WinError 5), as Windows does for read-only files; raises any other error."""
+    if func not in (os.unlink, os.rmdir) or getattr(sys.exc_info()[1], "winerror", None) != 5:
+        raise
+    delete_read_only(path)
+
+
+def unlink(path):
+    try:
+        path.unlink()
+    except OSError as exc:
+        retry_read_only(os.unlink, path, exc)
+
+
 def expire(hold, today):
     purged, quarantined, errors = [], [], []
     if is_link(hold):
@@ -165,11 +214,11 @@ def expire(hold, today):
                     elif is_link(child):
                         os.rmdir(child)  # a junction: rmdir removes only the link
                     elif child.is_dir():
-                        shutil.rmtree(child)
+                        shutil.rmtree(child, **{RMTREE_CALLBACK: retry_read_only})
                     else:
-                        child.unlink()
+                        unlink(child)
                 sentinel_text = (e / SENTINEL).read_text(encoding="utf-8")
-                (e / SENTINEL).unlink()
+                unlink(e / SENTINEL)
                 try:
                     e.rmdir()
                 except OSError:
@@ -383,6 +432,36 @@ def selftest():
         rc = rotate(root, "3_3_3", late, "190000")
         check("... and rotation still rc0 with both kept", rc == 0 and bad_utf8.exists() and bad_win.exists())
 
+        if sys.platform == "win32":  # the attribute blocks deletion only on Windows
+            ro = entry("trashed-2026-10-03--qc_sub_7_7_8--010101", "admitted: 2026-10-03\nwindow_days: 7\n")
+            (ro / "d").mkdir()
+            shared = root / "shared.txt"
+            shared.write_text("s", encoding="utf-8")
+            os.link(shared, ro / "d" / "hard")
+            (ro / "d" / "own.txt").write_text("o", encoding="utf-8")
+            for p in (ro / "x.txt", ro / "d" / "own.txt", shared, ro / "d", ro / SENTINEL):
+                os.chmod(p, stat.S_IREAD)
+            fh = open(ro / "d" / "own.txt", "rb")
+            try:
+                rotate(root, "3_3_3", late, "191000")
+                check("read-only file held open -> entry and sentinel kept for the next pass",
+                      (ro / "d" / "own.txt").exists() and read_sentinel(ro) == (datetime.date(2026, 10, 3), 7))
+                refused = None
+                try:
+                    delete_read_only(ro / "d" / "own.txt")
+                except OSError as exc:
+                    refused = exc
+                check("a deletion that Windows refuses is raised, with its file name",
+                      isinstance(refused, OSError) and str(refused.filename).endswith("own.txt"))
+            finally:
+                fh.close()
+            rotate(root, "3_3_3", late, "192000")
+            check("expired entry with read-only files, folder and sentinel purged", not ro.exists())
+            check("a hard link elsewhere keeps its content and its read-only attribute",
+                  shared.read_text(encoding="utf-8") == "s"
+                  and os.lstat(shared).st_file_attributes & stat.FILE_ATTRIBUTE_READONLY)
+            os.chmod(shared, stat.S_IWRITE)
+
         rmfail = entry("trashed-2026-10-03--qc_sub_7_7_3--010101", "admitted: 2026-10-03\nwindow_days: 7\n")
         real_rmdir = pathlib.Path.rmdir
 
@@ -413,6 +492,13 @@ def selftest():
             check("aged junction entry is quarantined, its target untouched",
                   rc == 0 and junc.exists() and (outside / "valuable.txt").exists()
                   and (outside / SENTINEL).exists())
+            through = ""
+            try:
+                delete_read_only(junc / "valuable.txt")
+            except OSError as exc:
+                through = str(exc)
+            check("nothing is deleted through a folder that is a link",
+                  "through a link" in through and (outside / "valuable.txt").exists())
             os.rmdir(junc)
 
             # An aged junction entry on a Python without Path.is_junction (before

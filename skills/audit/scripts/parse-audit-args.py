@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import sys
 
@@ -38,7 +39,10 @@ def main() -> int:
 
     raw = raw.lstrip("\ufeff")
     try:
-        args = shlex.split(raw, posix=True)
+        # An unquoted backslash is part of a Windows path; as in a shell it escapes only a blank, a quote or a backslash.
+        # Before a blank and a flag it is the end of a folder name.
+        parts = r"""\\(?=\s+--)|\\[\s"'\\]|"(?:\\.|[^"\\])*"|'[^']*'|\\"""
+        args = shlex.split(re.sub(parts, lambda part: "\\\\" if part[0] == "\\" else part[0], raw, flags=re.S), posix=True)
     except ValueError as exc:
         print(json.dumps({"ok": False, "raw": raw, "error": str(exc)}, ensure_ascii=False))
         return 1

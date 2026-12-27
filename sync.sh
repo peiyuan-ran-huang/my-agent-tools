@@ -106,6 +106,19 @@ for cmd_file in "$REPO_DIR/commands/"*.md; do
   fi
 done
 
+# ── Reference files ───────────────────────────────────────
+# Commands read these at run time by their installed path, ~/.claude/references/<name>
+# (e.g. /auto-run reads auto-run-detail.md). Always overwritten, like the commands,
+# because a command and its reference file belong to the same version.
+REFERENCES_DIR="$HOME/.claude/references"
+echo "Syncing reference files to $REFERENCES_DIR ..."
+for reference_file in "$REPO_DIR/references/"*.md; do
+  [[ -f "$reference_file" ]] || continue
+  mkdir -p "$REFERENCES_DIR"
+  cp "$reference_file" "$REFERENCES_DIR/$(basename "$reference_file")"
+  echo "  ✓ $(basename "$reference_file")"
+done
+
 # ── Helper scripts ────────────────────────────────────────
 # Skills call these by their installed path, ~/.claude/scripts/<name>
 # (e.g. qc's --sub runs `python ~/.claude/scripts/qc_sub_rotate.py <id>`).

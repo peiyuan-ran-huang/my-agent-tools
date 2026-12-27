@@ -6,8 +6,8 @@
 
 # Sharingan: Self-Optimisation via External Resources / 写轮眼：外部资源自优化
 
-**Version**: v1.1.10
-**Last Updated**: 2026-12-24
+**Version**: v1.2.0
+**Last Updated**: 2026-12-26
 **Author**: Peiyuan (Ran) Huang, with (*significant*) assistance from Claude Code
 **Status**: Personal demo / 个人 demo
 
@@ -27,11 +27,11 @@ A prompt-only skill (no code, no dependencies) that provides a structured 10-pha
 - **14-category taxonomy** — classifies insights across skills, hooks, MCP, security, memory, patterns, and more
 - **L0/L1/L2 Implementation Depth Assessment** — three-level depth evaluation replacing binary "already implemented" filter, with two-column comparison across Coverage/Depth/Quality dimensions
 - **Built-in QC** — inline quality checks with two-sided counterfactual, requiring 2 consecutive passes (max 6 rounds) before changes are applied
-- **Reference Value Assessment** — even when no config changes are warranted, optionally captures long-term reference value via 4-step gated distillation
+- **Reference Value Assessment** — even when no config changes are warranted, optionally captures long-term reference value through a short series of gates
 - **Non-config Insight Routing** — pattern-only and user-growth-only insights follow dedicated evaluation paths
 - **Security preflight** — refuses to read credentials, flags prompt injection attempts
 - **Leverage Exploration** — post-pipeline capability-building proposals with 5 opportunity types, feasibility matrix, and ai-dev-idea-todo.md integration
-- **Source Provenance Assessment** — classifies sources as Primary/Secondary/Tertiary+ and traces secondary sources back to primary origins before analysis, with 7 decision rules and degradation paths
+- **Source Provenance Assessment** — classifies sources as Primary/Secondary/Tertiary+ and traces secondary sources back to primary origins before analysis, with rules for the cases where that is not possible
 
 一个纯 prompt 的 skill（无代码、无依赖），提供结构化的 10 阶段工作流，从外部资源中提取洞察并应用到你的 Claude Code 配置中。包含：
 
@@ -39,18 +39,18 @@ A prompt-only skill (no code, no dependencies) that provides a structured 10-pha
 - **14 类分类体系** — 涵盖技能、hooks、MCP、安全、记忆、模式等
 - **L0/L1/L2 实现深度评估** — 三级深度评估替代二值"已实现"过滤，通过覆盖度/深度/质量三维二列对比
 - **内置 QC** — 含两侧反事实测试的行内质量检查，需连续 2 轮通过（最多 6 轮）才能执行修改
-- **参考价值评估** — 即使不需要修改配置，也通过 4 步门控蒸馏从资源中提取长期参考价值
+- **参考价值评估** — 即使不需要修改配置，也通过几道简短的关卡判断资源是否有长期参考价值
 - **非配置洞察路由** — 模式和用户成长类洞察走专用评估路径
 - **安全预检** — 拒绝读取凭据，标记 prompt 注入尝试
 - **能力建设借鉴** — 流程后能力建设提案，含 5 种机会类型、可行性矩阵和 ai-dev-idea-todo.md 集成
-- **信息来源溯源评估** — 将信息源分类为 Primary/Secondary/Tertiary+，在分析前追溯二手来源的原始出处，含 7 条决策规则和降级路径
+- **信息来源溯源评估** — 将信息源分类为 Primary/Secondary/Tertiary+，在分析前追溯二手来源的原始出处，并规定了追溯不到时的处理
 
 ## Disclaimers / 免责声明
 
 **This is a personal demo.** Built for my own workflow, shared for reference. Specifically:
 
 - **Not designed for generality** — hardcoded assumptions about my file structure, memory layout, and tool ecosystem
-- **Bilingual mess** — the skill prompt is English, but calibration files (`pitfalls.md`, `examples.md`) freely mix English and Chinese
+- **Bilingual mess** — the skill prompt is English, but the calibration file `pitfalls.md` freely mixes English and Chinese
 - **Opinionated** — reflects how *I* want my agent to handle external resources, which may not match your preferences
 
 If you find something useful, feel free to adapt it. But don't expect plug-and-play.
@@ -58,7 +58,7 @@ If you find something useful, feel free to adapt it. But don't expect plug-and-p
 **这是一个个人 demo。** 为自己的工作流打造，分享仅供参考。具体来说：
 
 - **没有追求通用性** — 硬编码了我自己的文件结构、记忆布局和工具生态的假设
-- **中英混杂** — skill prompt 是英文，但校准文件（`pitfalls.md`、`examples.md`）中英文随意切换
+- **中英混杂** — skill prompt 是英文，但校准文件 `pitfalls.md` 中英文随意切换
 - **有主见** — 反映的是*我*希望 agent 如何处理外部资源，未必适合你
 
 如果你觉得有用，欢迎自行适配。但别指望开箱即用。
@@ -76,7 +76,7 @@ Users are responsible for ensuring their use of this skill complies with applica
 ## Trigger / 触发方式
 
 ```
-/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore]
+/sharingan <source> [--target <category>] [--auto] [--dry-run] [--no-ref] [--explore] [--no-explore] [context...]
 ```
 
 Source can be: GitHub URL, any URL, local file/directory, or an image.
@@ -106,14 +106,13 @@ Phase 10 Safety Verification — final safety check (max 4 rounds)
 |------|----------|------|
 | `SKILL.md` | English | Core workflow (loaded by Claude Code) |
 | `taxonomy.md` | English | 14-category classification taxonomy |
-| `examples.md` | EN/ZH | Output calibration: good patterns + anti-patterns |
 | `pitfalls.md` | EN/ZH | Pitfall checklist (starter entries; extend with your own) |
-| `references/` | English | Parameter parsing, source handling, edge cases, test scenarios, TDD summary, leverage exploration |
+| `references/` | English | Reference value assessment, leverage exploration |
 | `CHANGELOG.md` | English | Version history |
 
 ## Prerequisites / 前置条件
 
-[Claude Code](https://claude.ai/claude-code) — the skill uses Read, Grep, WebFetch, and context-mode tools. Pure markdown prompt, zero external dependencies.
+[Claude Code](https://claude.ai/claude-code) — the skill uses Read, Grep, WebFetch (or a web-fetch agent) and `git` for repositories; Claude in Chrome helps with pages that need JavaScript. Pure markdown prompt, no packages.
 
 ## See Also / 相关
 

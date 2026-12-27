@@ -2,7 +2,7 @@
 name: qc
 description: "Use when the user invokes /qc for a structured five-dimensional review of code, plans, documents, data, advice, or skills/prompts — by any of the three entry points the body defines: /qc as the first token of the message, direct invocation of this skill with args, or a /qc instruction embedded in prose. Do not activate on natural-language check/review/audit carrying no /qc token, or on /qc inside code fences or quotes."
 ---
-<!-- version: 3.13.0 (2026-12-25) — the specification rewritten for brevity; flags, exits and record formats unchanged. History: CHANGELOG.md -->
+<!-- version: 4.1.0 (2026-12-26) — two rules. History: CHANGELOG.md -->
 
 # QC: Deep Review
 
@@ -118,6 +118,7 @@ Type tokens are tags such as `code`, `skill`, `prompt`, `academic`, `file-modifi
 - **Severity.** *Critical*: factually wrong, dangerous or fundamentally broken. *Major*: significant gap or risk with a concrete failure scenario. *Minor*: small real defect with an observable consequence. *Note*: wording, style or format preference without one; it is listed, not fixed in a loop, and never rates or gates.
 - **Rating**: the worst finding; notes only, or nothing → Pass. A clean target is a normal result: never invent a finding.
 - **Every finding needs evidence** (quote, `file:line`, or what is absent and where you looked) **and a consequence**: what observably goes wrong if it stays. No consequence → note. Not enough evidence → Open Questions.
+- **Before you suggest or make a fix**, search the target, and files that state the same, for the defect's other forms (plural, abbreviation, case, order, language, paraphrase). In the target each is a finding at its own severity, fixed too; outside it, or unreadable, it is named, not edited.
 - **Before calling something fabricated or absent**, search for the proposition, not only its literal wording: two or three content words, separately, and read around the hits. Text that was there when cited and deleted later (git history, backups) is outdated, not fabricated.
 - **Counterfactual, before the Summary.** Pass or Minor: "if a stranger submitted exactly this, would I still find nothing Critical or Major?" Major or Critical: "is the severity right, inflated or understated?" Re-examine the weakest area with adversarial intent and cite it; "Confirmed" without a named place does not count. Start from what executes, not from the documentation: does code enforce what a comment or label claims? Do IDs or names collide? Why could this bug exist? From round 2 of a loop: are the last fixes correct and complete?
 - **Never pre-judge for a reviewer you brief**: no "ignore X", "Minor at most", "this was intentional". The author's own rationale is an unverified claim and never lowers severity.

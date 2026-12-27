@@ -3,198 +3,68 @@ description: "Generate a session handoff document for seamless work continuity a
 argument-hint: "[output path]"
 allowed-tools: Read, Write, Bash, Grep, Glob, TaskList, Skill
 ---
-<!-- version: 0.3.7 (2026-11-13) — Phase 4 regains the operative sentence for qc's auto-detect confirmation: confirm and proceed when the target is the handoff just written, else pass its path again. -->
+<!-- version: 0.4.0 (2026-12-26) — slimmed, same behaviour. -->
 
-# Session Handoff
+# /handoff — session handoff document
 
-Generate a thorough, accurate, and well-structured handoff document that enables
-a new session to seamlessly continue the current session's work.
+Writes a document from which a new session can carry on this one's work. Runs only when the user invokes `/handoff`, not on a wish in prose or a `/handoff` inside a code fence or blockquote.
 
-## Trigger
+## Output path (`$ARGUMENTS`)
 
-Activate only when invoked via `/handoff`. Do not activate on natural language
-such as "summarize session", "create handoff", "write a handoff document", or
-similar phrases. Ignore `/handoff` appearing inside code fences or blockquotes.
+- None → `C:/tmp/handoff_<timestamp>.md`, with `date +%Y-%m-%d_%H%M%S`.
+- An existing path is what it is on disk. A new one: trailing `/` or no extension → folder; `.md` → file; another extension → ask. In a folder the file is `handoff_<timestamp>.md`.
+- A path with spaces must stand in double quotes; several unquoted words → ask for it again in quotes.
 
-## Parameter Parsing
+## 1. Collect
 
-Syntax: `/handoff [output path]`
+The conversation first. TaskList if available: `in_progress` and `completed` tasks that belong to this session's topics (it has no timestamps). In a git repository `git status`, `git diff --stat`, `git log --oneline -10`.
 
-1. **No arguments**: output to default path:
-   `C:/tmp/handoff_<timestamp>.md`
-   Generate `<timestamp>` via Bash: `date +%Y-%m-%d_%H%M%S`
-   <!-- Note: C:/tmp/ chosen to avoid OneDrive folder redirection (~/Desktop/ is cloud-synced on this machine). Users can override via /handoff [path]. -->
+## 2. Write
 
-2. **With arguments**: the argument is the output path.
-   - Paths containing spaces **must be double-quoted**
-     (e.g., `/handoff "C:/My Projects/notes/"`)
-   - **Path type detection**:
-     - Path exists on disk: use its actual type (file or directory)
-     - Path does not exist: trailing `/` or no file extension → directory;
-       `.md` extension → file; other extensions → prompt for clarification
-   - Directory path → generate `handoff_<timestamp>.md` inside it
-   - File path (`.md`) → use directly
-   - Unquoted multi-token path detected → prompt to re-enter with double quotes
-
-3. **Degradation**: if Bash is unavailable for timestamp generation, use the
-   current date at day-level precision (e.g., `handoff_2026-03-26.md`) and
-   prompt the user to confirm the output directory exists.
-
-## Workflow
-
-Execute these four phases in order.
-
-### Phase 1: Collect Context
-
-Gather session information from the following sources:
-
-| # | Source | Tool | Condition |
-|---|--------|------|-----------|
-| 1 | Conversation context | Context window | Always (primary source) |
-| 2 | Task states | TaskList | Always attempt; skip if unavailable, empty, or errored. Include tasks with status `in_progress` or `completed`; match subjects against session topics. Note: TaskList lacks timestamps — session scope is inferred heuristically from status and subject. |
-| 3 | File changes | Bash: `git status`, `git diff --stat` | Only if current directory is a git repository |
-| 4 | Recent commits | Bash: `git log --oneline -10` | Only if current directory is a git repository |
-
-### Phase 2: Generate Document
-
-Produce a Markdown document with the following 8 sections. Write in the
-**session's conversation language** (if the session was in Chinese, write in
-Chinese; if English, write in English). For mixed-language sessions, use the
-language of the majority of substantive discussion; if roughly equal, default
-to English.
+In the language of the conversation: if mixed, that of most of the substance; if even, English. All eight headings stay (step 3 checks them); one with nothing to report gets one line saying so, never invented content. Match the length to the substance; after very little work say "minimal activity" in the overview.
 
 ```markdown
 # Session Handoff — <date>
-
 ## 1. Session Overview
-- Date and estimated session duration
-- Main objectives for this session
-- Overall outcome summary (completed / partially completed / blocked)
-
+Date, estimated duration, objectives, outcome (completed / partially completed / blocked)
 ## 2. Completed Work
-For each completed task:
-- What was done (concise description)
-- Which files were created, modified, or deleted
-- Key decisions made and their rationale
-Order by importance, not chronology.
-
+By importance: what was done, files created, modified or deleted, decisions and why
 ## 3. Incomplete / In-Progress Work
-For each unfinished item:
-- Current status and what has been done so far
-- What is blocking progress (if anything)
-- Suggested next steps
-- Priority label (High / Medium / Low)
-
+Per item: status, what has been done so far, blocker, next steps, priority (High / Medium / Low)
 ## 4. Key Decisions & Context
-- Important trade-off decisions (why option A was chosen over B)
-- User instructions or constraints that shaped the work
-- Assumptions made that the next session should be aware of
-- Explicitly out of scope (adjacent work a fresh session might wrongly resume)
-
+Trade-offs and why, the user's instructions and constraints, assumptions, what is explicitly out of scope
 ## 5. File Change Log
-| File Path | Operation | Description |
-|-----------|-----------|-------------|
-| path/to/file | Added / Modified / Deleted | Brief description |
+From `git diff --stat` if available, otherwise from the conversation
 
-Source from git diff --stat when available; otherwise from conversation records.
-
+| File Path | Operation (Added / Modified / Deleted) | Description |
+|---|---|---|
 ## 6. Known Issues & Risks
-- Potential pitfalls or edge cases discovered
-- Things that could go wrong if not handled carefully
-- Technical debt introduced (if any)
-
+Pitfalls and edge cases found, what could go wrong, technical debt introduced
 ## 7. Action Items for Next Session
-Prioritized TODO list for the inheriting session:
-- [ ] High priority items first
-- [ ] Medium priority items
-- [ ] Low priority / nice-to-have items
-Suggest what the next session should do first.
-Where a check exists, append it to the item: "— verify: <the command/output
-that proves it done>"; where no executable check can prove an item done, say so
-and name the acceptance criterion instead, never inventing a runnable-looking
-one. Where an end-to-end check exists (full render/run) rather than only a spot
-check, name that one for the top-priority item.
-
+- [ ] by priority, what to do first at the top, each with "— verify: <the command or output that proves it done>"
 ## 8. Suggested Skills for Next Session
-Skills, slash commands, or agents the inheriting session should invoke to
-continue this work. For each, state when and why to use it:
-- `/skill-or-command` — its role in the pending work
-List only items genuinely relevant to the Action Items above; if none apply,
-write "None". The next session should confirm each item still exists before
-relying on it.
+- `/skill-or-command`, or an agent — when and why, only for the items above, or "None"; the next session confirms that each still exists
 ```
 
-Match each section's length to what the session actually produced: cover the
-substance, but do not pad with filler, redundant summaries, or boilerplate.
-All 8 headings stay (Phase 3 verifies them); a section with nothing to report
-gets one line saying so, never invented content. If the session had very little
-work, note "minimal activity" in the overview and keep the rest correspondingly
-short.
+- **§7 opens with**: this is a snapshot of <time>; first re-verify the cheap facts (`git status` and `git log` against §5, key files exist); live state wins.
+- A check in §7 must be one that can really be run; if there is none, say so and name the acceptance criterion, never invent one. For the top item name the end-to-end check, if one exists.
+- What a durable file, commit or issue already holds is linked, not repeated.
+- **No secrets**: name where a credential is kept, never its value; copy nothing from a `.env` file. The file may be synced or read by others.
 
-**Reference, don't duplicate**: where content is already captured in a durable
-artifact (project CLAUDE.md, plan/analysis docs, memory files, GitHub issues,
-commits, diffs), link to it by path or URL instead of restating it. This keeps
-the handoff lean and avoids stale duplicate copies.
+## 3. Save
 
-**Verify-before-acting**: the handoff records state as of its timestamp — the
-inheriting session may start hours later, and parallel sessions or the user
-may have moved things since. Instruct the inheriting session (in §7's preamble) to
-re-verify cheap live facts first — `git status`/`git log` against §5, the
-existence of key files — and to treat live state as the truth over this
-snapshot.
+`mkdir -p` the folder, write, read back: not empty, not cut off, `## 1` to `## 8` all there. Otherwise write once more; if it still fails, report `[degraded: write verification mismatch]` and go on.
 
-**Content safety**: the handoff is a persistent file that may be synced (e.g.,
-OneDrive) or read by another person or session. Do not transcribe credentials,
-API tokens, `.env` contents, passwords, or other secrets into it — reference
-their location instead (e.g., "API key stored in project `.env`"). Per
-`~/.claude/rules/security.md` § Data Protection.
+## 4. Review and report
 
-### Phase 3: Write File
+L2 (`~/.claude/references/workflow-contract.md` ④), the current L3 or L4 form if this handoff is itself high-stakes (submission-grade or persistent state). Call `Skill(qc, "<path> --loop")`, always with the path; if qc does not start, put `/qc` in front. What it checks: the file against the conversation, and that every value that cannot be regenerated (paths, IDs, commands, thresholds) was carried over. If qc asks to confirm a target it found itself: confirm only if it is this document, otherwise reject it and give the path once more; a second time → as if qc were unavailable.
 
-1. Ensure the output directory exists: `mkdir -p <directory>`
-2. Write the document using the Write tool
-3. **Verify the write**: Read the file back and confirm:
-   - File is non-empty
-   - All 8 section headings (`## 1` through `## 8`) are present
-   - If content appears truncated → retry Write once
-   - If still failing → report `[degraded: write verification mismatch]`
-     and proceed to Phase 4
+Report: qc's rating, the evidence line `已核：<claim> via <tool + its output>；未核：<claim>` in the session's language (in an English session `Verified: <claim> via <tool + its output>; Unverified: <claim>`), the full path, any degradation.
 
-### Phase 4: QC Review
+## When something fails
 
-Review the handoff document at L2: `/qc --loop` plus an evidence line, per
-`CLAUDE.md` § Workflow ④. The review's content is two checks: re-read the
-generated file against the source conversation, and confirm every
-non-regenerable value (paths, IDs, commands, thresholds) was carried across.
-Close with `已核：<claim> via <tool + its output>；未核：<claim>`, written in the
-session language (in an English session:
-`Verified: <claim> via <tool + its output>; Unverified: <claim>`). If this
-handoff is itself high-stakes (a submission-grade or persistent-state
-artifact), use the ladder's current L3/L4 form instead.
-
-Invoke qc through the Skill tool and **always pass the handoff document's path
-explicitly**: `Skill(qc, "<path> --loop")`. If qc does not activate, retry with
-`/qc` prepended.
-If qc could not take the path and falls back to an auto-detected target, it asks
-for confirmation before entering a loop on that target (qc's § Loop Mode step 5);
-if that target is the handoff document just written: Confirm and proceed; if it
-is anything else, reject it and give qc the handoff document's path again, once;
-if qc falls back again, follow the "qc skill unavailable" row of § Degradation Paths.
-
-Then report to the user:
-- qc's rating and the evidence line
-- File location (full path)
-- Any degradation notes
-
-## Degradation Paths
-
-| Failure | Behavior |
-|---------|----------|
-| qc skill unavailable | Run qc's drain-confirm method inline (`CLAUDE.md` § Workflow ④), deliver it with the evidence line and report `[degraded: qc unavailable — inline drain-confirm]`; if an escalation was also wanted, its `--sub` isolation cannot be reproduced inline, so also report `[degraded: escalation unavailable — no isolation]` |
-| Skill tool unavailable | Same as "qc skill unavailable" above |
-| Write tool failure | Report the error with the attempted path; suggest the user create the file manually or specify an alternative path |
-| Bash unavailable | Use day-level timestamp from known date; skip `mkdir -p` and prompt the user to confirm the directory exists |
-| Read verification failure | Warn but do not block; note `[degraded: write unverified]` |
-| Write verification mismatch | Retry Write once; if still failing, report `[degraded: write verification mismatch]` |
-| OneDrive file lock | Retry once; if still failing, suggest `C:/tmp/` as an alternative output location |
-| Insufficient context (long session after compaction) | Generate a simplified document covering available context; note `[degraded: partial context — some early session details may be missing]` |
+- qc or the Skill tool unavailable → run the L2 loop of contract ④ inline, with the evidence line and `[degraded: qc unavailable — inline drain-confirm]`; if an isolated review was wanted, add `[degraded: escalation unavailable — no isolation]`.
+- Writing fails → report error and path, and suggest another path or that the user creates the file. File locked by OneDrive → try once more, then suggest `C:/tmp/`.
+- Reading back fails → warn and go on, `[degraded: write unverified]`.
+- No Bash → date only in the name, and ask the user to confirm that the folder exists.
+- Early context lost to a compaction → write what is there, `[degraded: partial context — some early session details may be missing]`.

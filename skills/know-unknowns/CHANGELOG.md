@@ -2,6 +2,10 @@
 
 Version history moved out of SKILL.md at v1.3.1 (SKILL.md keeps a single `<!-- version: … -->` marker pointing here). Entries before v1.3.1 are the original SKILL.md header comments, copied verbatim, newest first.
 
+## [v1.4.0] — 2026-12-26
+
+Rewritten for brevity: SKILL.md and the four reference files are shorter. New: `scripts/ku_log.py`, which checks a run-log entry, writes it and archives the buffer.
+
 ## [v1.3.6] — 2026-11-27
 
 Step 10's necessity gate: the necessity gate gains a branch for a converged `REFINE — defer until <trigger>` verdict: the proposal is not acted on now, and goes to the user with its trigger (it had been acted on at once, the trigger ignored). No other sentence of SKILL.md changed but its marker; `memory/plugin-details.md` heading synced.

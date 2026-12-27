@@ -1,107 +1,33 @@
-# Object-type lens prompts
+# What each lens looks for, by type of target
 
-Type-specific scan prompts for Step 2's 8-lens enumeration. Pick the table by the pinned target_kind mapping in SKILL.md (prompt targets use the config/rule/skill table; directories apply each file's own table, cross-file relations go to lens ⑥; change targets use the change/diff table alone, never per-file tables; unknown kinds use the generic fallback). The 8 lenses themselves are defined in SKILL.md — these tables only sharpen what each lens looks for in each target type. Scan every lens even when its row here feels thin; the tables are prompts, not limits.
+Prompts, not limits: pass every lens even if its cell looks thin. One table per target, never several on top of each other:
 
-## 1. Spec / plan
+spec or plan → 1 · code → 2 · config, rule, skill, **prompt** → 3 · manuscript or document → 4 · wiki page → 5 · data output → 6 · directory → each file by its own type, relations between files under ⑥ · `--change` → 7 alone · anything else → the lenses as they are
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Which thresholds, orderings, defaults, and scope cuts did the AI pick without the user deliberating? Which alternatives were silently discarded? |
-| ② Domain concepts | Methodology terms the plan leans on (e.g. idempotency, determinism, clamping, blast radius) — does the user know what they buy? |
-| ③ Key logic/data flow | The step pipeline: what feeds what? Which step consumes which earlier artifact? Where does state live between steps? |
-| ④ Implicit assumptions | What must be true of the environment/tools/user behavior for the plan to work? Unstated preconditions of each step. |
-| ⑤ Risks/edge cases | Degradation rows, degenerate inputs (empty, zero, oversized), interrupted runs, concurrent runs. |
-| ⑥ Cross-file dependencies | Which other files/rules/tools does the plan reference, and what happens when they drift or vanish? |
-| ⑦ Parameters/thresholds | Every literal number (caps, floors, defaults, window sizes): why this value? What breaks at the boundary? |
-| ⑧ Other | Naming/versioning conventions, rollback provisions, acceptance criteria semantics. |
+## 1. Spec or plan
 
-## 2. R / Python code
+① thresholds, order, defaults, cuts in scope picked without the user; alternatives dropped in silence ② terms of method the plan leans on (idempotency, clamping, blast radius): does the user know what they buy? ③ what feeds what; where state lives between steps ④ what must be true of environment, tools and user behaviour ⑤ empty, zero, oversized input; interrupted and concurrent runs; fallback rules ⑥ files, rules and tools it relies on, and what if they drift ⑦ every literal number: why this one, what breaks at the boundary ⑧ naming, versions, rollback, meaning of the acceptance criteria
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Library/function choices, join strategies, default arguments the AI picked; vectorization vs loops; error-handling style. |
-| ② Domain concepts | Statistical/algorithmic concepts the code embodies (e.g. an estimator, a correction, a data-contract assertion) — does the user know why it's there? |
-| ③ Key logic/data flow | Data lineage: input → transforms → output; which variables are derived where; mutation vs copy; group/join keys. |
-| ④ Implicit assumptions | Input schema/type/encoding assumptions; missing-value semantics; sort-order dependence; seed and reproducibility expectations. |
-| ⑤ Risks/edge cases | Empty inputs, NA/NaN propagation, off-by-one windows, join cardinality surprises, silent recycling/broadcasting. |
-| ⑥ Cross-file dependencies | Sourced scripts, config files, data paths, package versions; what the script expects other files to have done already. |
-| ⑦ Parameters/thresholds | Cutoffs, tolerances, iteration caps, filter values; units; why these numbers. |
-| ⑧ Other | Performance characteristics, logging/side effects, licensing of embedded snippets. |
+## 2. R or Python code
 
-## 3. Config / rule / skill
+① choice of library and function, join strategy, default arguments, error handling ② the statistics or algorithm it embodies (estimator, correction, data contract): why is it there? ③ lineage from input to output; what is derived where; mutation or copy; keys of groups and joins ④ schema, types, encoding, meaning of missing values, dependence on sort order, seeds ⑤ empty input, spread of NA, windows off by one, join cardinality, silent recycling ⑥ sourced scripts, configs, data paths, package versions, work other files must have done before ⑦ cut-offs, tolerances, iteration caps, filters, units ⑧ performance, logging and side effects, licences of copied snippets
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Which keys/flags/trigger conditions did the AI set without discussion? Which precedence and default choices? |
-| ② Domain concepts | The host system's semantics the artifact relies on (matcher syntax, precedence order, frontmatter fields, tool contracts). |
-| ③ Key logic/data flow | Activation path: what triggers what, in what order; how state (files, counters, logs) moves through the mechanism. |
-| ④ Implicit assumptions | Assumed environment (paths, tool availability, permission model); assumed user behavior; assumed stability of upstream formats. |
-| ⑤ Risks/edge cases | Failure/degradation behavior; conflicting rules; repeated or concurrent invocation; partial writes. |
-| ⑥ Cross-file dependencies | Companion files, registries, indexes that must stay in sync (three-check surfaces); who else reads this file. |
-| ⑦ Parameters/thresholds | Caps, timeouts, retention windows, size limits; escalation levels; why these tiers. |
-| ⑧ Other | Versioning/changelog discipline, rollback path, distribution boundary (what is user-local vs shareable). |
+## 3. Config, rule, skill or prompt
 
-## 4. Manuscript / document
+① keys, flags, triggers, precedence and defaults set without discussion ② semantics of the host it relies on (matcher syntax, precedence, frontmatter, tool contracts) ③ what triggers what in which order; how files, counters and logs carry state ④ assumed paths, tools, permissions, user behaviour, stable upstream formats ⑤ failure and fallback, rules in conflict, repeated or concurrent calls, partial writes ⑥ companion files, registries and indexes to keep in step; who else reads this ⑦ caps, time-outs, retention, size limits, escalation levels ⑧ versioning, rollback, what is local and what can be shared
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Framing, emphasis, structure, and wording choices the AI made; what was left out of scope. |
-| ② Domain concepts | Field-specific methods/terms cited (estimators, guidelines, statistical language) — can the user defend each one to a reviewer? |
-| ③ Key logic/data flow | The argument chain: claim → evidence → interpretation; which section supports which conclusion; number provenance. |
-| ④ Implicit assumptions | Audience/journal assumptions, causal or generalizability assumptions embedded in phrasing. |
-| ⑤ Risks/edge cases | Overclaims, hedge calibration, limitation coverage, reviewer attack surfaces. |
-| ⑥ Cross-file dependencies | Tables/figures/supplements the text references; citation ↔ claim alignment; numbers that must match analysis outputs. |
-| ⑦ Parameters/thresholds | Reported estimates, CIs, cutoffs, sample sizes: where each number comes from and what it means. |
-| ⑧ Other | Style/format constraints (reporting guidelines, journal rules), authorship/attribution statements. |
+## 4. Manuscript or document
+
+① framing, emphasis, structure, wording; what was left out ② methods and terms (estimators, guidelines, statistical language): could the user defend each to a reviewer? ③ claim → evidence → interpretation; origin of the numbers ④ assumptions on audience and journal; causal or generalising ones hidden in the phrasing ⑤ overclaiming, hedging, limitations, points of attack for reviewers ⑥ tables, figures, supplements; citation against claim; numbers that must match the outputs ⑦ estimates, CIs, cut-offs, sample sizes: source and meaning ⑧ reporting guidelines, journal rules, authorship
 
 ## 5. Wiki page
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Categorization, cross-linking, and synthesis choices made when the page was written; verification status labels. |
-| ② Domain concepts | The concepts the page defines or leans on; boundary with neighboring pages' concepts. |
-| ③ Key logic/data flow | How the page's claims chain together; which sections derive from which sources. |
-| ④ Implicit assumptions | Assumed reader background; assumed stability of the sources; assumed page scope. |
-| ⑤ Risks/edge cases | Claims near the edge of the cited evidence; content that could silently go stale. |
-| ⑥ Cross-file dependencies | Links in/out, shared glossaries, index pages that reference this page. |
-| ⑦ Parameters/thresholds | Any concrete numbers/dates/versions asserted, and their sources. |
-| ⑧ Other | Provenance/verification conventions of the wiki itself (how this page's trust level is marked). |
+① categories, links, synthesis, verification labels ② concepts it defines, and their border with neighbouring pages ③ how the claims chain; which section rests on which source ④ assumed reader, stable sources, scope ⑤ claims at the edge of the evidence; content that ages unseen ⑥ links in and out, glossaries, index pages ⑦ numbers, dates, versions and their sources ⑧ how the wiki marks this page's level of trust
 
 ## 6. Data output
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Aggregation levels, rounding, exclusion rules, and labeling the AI chose when producing the output. |
-| ② Domain concepts | What each statistic actually measures; the estimand behind each column. |
-| ③ Key logic/data flow | The pipeline that produced each figure/table cell; denominator definitions; filter order. |
-| ④ Implicit assumptions | Population/window/units assumptions baked into the numbers; missing-data handling upstream. |
-| ⑤ Risks/edge cases | Small cells, suppression rules, boundary categories, double counting. |
-| ⑥ Cross-file dependencies | Which script/version produced this; which report consumes it; sync between output and its description. |
-| ⑦ Parameters/thresholds | Every cutoff, band edge, and rounding rule visible in the output. |
-| ⑧ Other | Disclosure/egress constraints, naming/versioning of output files. |
+① level of aggregation, rounding, exclusions, labels ② what each statistic measures; the estimand behind each column ③ the pipeline behind each cell; denominators; order of filters ④ population, window and units; missing data upstream ⑤ small cells, suppression, boundary categories, double counting ⑥ which script and version made it, which report uses it ⑦ every cut-off, band edge and rounding rule ⑧ limits on disclosure and release, naming and versions
 
-## 7. Generic fallback
+## 7. Change
 
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Any choice visible in the artifact the user did not explicitly make. |
-| ② Domain concepts | Terms of art the artifact uses without defining. |
-| ③ Key logic/data flow | The artifact's internal structure: what depends on what. |
-| ④ Implicit assumptions | What must hold for the artifact to make sense or work. |
-| ⑤ Risks/edge cases | Where it breaks: extremes, absences, interruptions, repetitions. |
-| ⑥ Cross-file dependencies | Anything outside the artifact it references or requires. |
-| ⑦ Parameters/thresholds | Any literal values and their rationale. |
-| ⑧ Other | Anything testable that fits none of the above — state why in one sentence. |
-
-## 8. Change / diff
-
-| Lens | Type-specific prompts |
-|---|---|
-| ① AI-autonomous decisions | Why this change, this way — the motivation, the alternatives silently dropped, and what was deliberately left unchanged. |
-| ② Domain concepts | Concepts the change newly introduces or newly depends on — does the user know what they buy? |
-| ③ Key logic/data flow | The behavioral delta, before → after: what a given input produced then vs produces now; where the change rewires data flow or call order. |
-| ④ Implicit assumptions | What the change assumes about the code/text it did NOT touch — preconditions expected to keep holding around the hunks. |
-| ⑤ Risks/edge cases | The regression surface: which existing behaviors could this change break; boundary cases the delta creates or moves. |
-| ⑥ Cross-file dependencies | Interactions between changed and unchanged parts — much of the behavior still rides on existing code paths; which unchanged consumers read the changed pieces. |
-| ⑦ Parameters/thresholds | Every changed literal, old value → new value: why the new value, and what the old one did (the old value is a natural distractor). |
-| ⑧ Other | Commit-narrative consistency (does the stated intent match what actually changed), leftover debris, unintended hunks — still state in one sentence why it fits none of the first 7. |
+① why this change and in this way; alternatives dropped; what was left alone on purpose ② concepts newly introduced or relied on ③ behaviour before → after for a given input; rewired data flow or call order ④ what it assumes of the parts it did **not** touch ⑤ what existing behaviour it could break; boundary cases it creates or moves ⑥ unchanged consumers of the changed pieces, unchanged paths it still rides on ⑦ each changed literal, old → new: why the new one, what the old one did (a natural distractor) ⑧ does the stated intent match the change; debris, unintended hunks

@@ -1,209 +1,138 @@
 ---
 name: audit
-description: Use when the user explicitly invokes /audit for a high-stakes paper, codebase, plan, data analysis, or mixed multi-component target where missed issues would be costly. Do not use for routine scans (prefer /qc) or when the task is to fix rather than audit.
+description: Deep audit of a high-stakes paper, codebase, plan, data analysis or mixed target by several independent Opus subagents, with a written report. Use only when the user explicitly types /audit. Not for routine scans (use /qc), and not for fixing the target.
 ---
 
 # AUDIT
 
-## Trigger
+Start only on an explicit `/audit` (any letter case, leading whitespace and blank lines ignored), never on 检查, 审查, 审计, 复核, "audit this" or other wording. If the user is unsure whether a deep audit is needed, `/qc` is the better first step.
 
-Activate only when the user explicitly invokes `/audit` in any letter case.
-Tokenization ignores leading whitespace and blank lines before the sentinel.
+You are the orchestrator: plan, dispatch, merge. Each **big round** (one theme) runs in its own subagent; that physical isolation is what makes the rounds independent.
 
-Do not activate on:
-- `检查`
-- `审查`
-- `审计`
-- `复核`
-- `audit this`
-- any other natural-language phrasing that does not use the explicit trigger
+## Always
 
-## When To Use
+- **Audit only**: never change the target. Write only the report and temp files.
+- **Check with a tool** whatever a tool can check; never memory or inference instead.
+- Thorough before fast: rather one round more, rather a suspected issue too many than a real risk missed. A mere matter of taste is no Major issue.
+- Every issue has a **precise place** (section, paragraph, line, variable) and a suggestion that the user can act on.
+- `model: "opus"` on **every** Agent call, whatever model this session has.
+- Never change the model, the effort or a settings file: say what is wanted and go on.
+- Do not wait for the user between the steps. Only a halt (step 2) or a missing target stops the run.
+- Apply `~/.claude/rules/academic-workflow.md`, or the project's own academic rules, above all to citations and reported numbers.
+- Any departure from the normal path is stated in the report and in the conversation, never passed off as equal to it.
 
-Use for high-stakes deliverables where missing issues would be costly, such as:
-- submission-bound papers or reports
-- production or safety-relevant code
-- mixed targets that combine multiple high-risk components
-- major plans or decision documents
-- consequential data analyses
+| | Standard | `--lite` |
+|---|---|---|
+| Big rounds | 3 to 8 | 2 to 4 |
+| Subagents at a time, batches | 5, at most 2 batches | 4, 1 batch |
+| Discovery rounds, all sub-rounds, for each subagent | 7, 14 | 3, 6 |
 
-If the user is unsure whether a deep audit is necessary, a lighter pre-scan such as `/qc` is often a better first step.
+`--lite` may skip lesser checks, never these: that citations exist, security holes in code, agreement of numbers. A failed subagent is retried once.
 
-## When Not To Use
+**Severity**: 🔴 Critical = factual error, security hole, risk of data loss, fundamental defect. 🟡 Major = affects conclusions or function. ⚪ Minor = style, format, precision of documentation, defensive improvement. A short target does not raise the severity.
 
-Do not use when:
-- the user did not explicitly trigger `/audit`
-- a quick lightweight scan is sufficient
-- the task is to modify or fix the target rather than audit it
+## 1. Arguments
 
-## Core Architecture
+`/audit [type] [paths …] [--focus "topic"]… [--out path] [--lang zh|en] [--lite]`
 
-This skill uses a parallel subagent architecture.
+- Types: `paper`/`论文`, `code`/`代码`, `plan`/`方案`, `data`/`数据`, `mixed`/`混合`. If the first word is both a type and an existing file, it is the file. After a type, everything without `--` is a path.
+- **Quotes, spaces or doubt**: split with `python ~/.claude/skills/audit/scripts/parse-audit-args.py` (raw text on stdin, from a heredoc with a quoted end mark) and use its JSON. A quoted path is **one** target, exactly as typed: never test or shorten it to a part such as `C:/Users/x/OneDrive`. Before you look at it, print `Parsed Args: type=… | target=… | out=…`; if a quoted path, target or output, is not there letter by letter, parse again. If the session still cuts it, say that this is a known limit of the platform, do not claim that the direct path worked, and go on with a copy at a path without spaces or with the text in `audit_object_temp.md`.
+- No argument: the last substantial piece of work in this conversation. No target to be found: stop and ask for one.
+- `--out`: default `audit_reports/audit_<target>_<YYYYMMDD>.md` below the current folder; in a redirected OneDrive folder better an absolute path. If the file exists, `_2`, `_3` … `<report_dir>` is the folder of the report; create it.
+- `--lang`: otherwise the language of the target.
+- A target that was pasted into the conversation: save it as `<report_dir>/audit_object_temp.md` and give the subagents that path. Above 50,000 characters warn that coverage may be incomplete.
 
-- Each big round is executed by an independent subagent.
-- Big round independence is guaranteed primarily by physical isolation, not by natural-language reminders.
-- The main agent acts as orchestrator for planning, dispatch, merge, and degradation handling.
-- Subagents must use `model: "opus"` regardless of the orchestrator model.
+## 2. Check the target
 
-## Parameter Parsing
+Check **every** target path. **Halt** if one of these holds for any of them, print `[AUDIT HALT] Target sanity gate failed: <trigger-name>. Suggested remediation: <hint>. Skill did not dispatch subagents.` and stop:
 
-Read arguments after `/audit`.
+- the path does not exist, cannot be read, or is an empty folder;
+- the file has 0 bytes and there is a `--focus`;
+- `file --mime-type` shows `image/*`, `audio/*`, `video/*` or `application/` with octet-stream, x-executable, x-sharedlib, vnd.microsoft.portable-executable, zip, x-tar, gzip, x-7z-compressed or wasm (**not** a script, PDF, Word, Excel, JSON or another document) **and** a `--focus` topic is about text: PMID or citation checks, prose, reference list, statistical wording, code style, security holes, agreement of numbers.
 
-- First capture arguments with quote-aware grouping. Any substring enclosed in matching quotes is one raw argument before further interpretation.
-- When quoted arguments are present or path parsing is ambiguous, you must feed the raw args after `/audit` to `python scripts/parse-audit-args.py` via stdin or a single string argument, then treat its JSON output as the canonical parse before further heuristics.
-- The first token may identify the audit target, a target type, or a file path.
-- If the first token matches both a type keyword and an existing file path, file path takes priority.
-- Quoted target paths that contain spaces must remain a single path argument during target identification.
-- If a type keyword is followed by a quoted path, strip only the outer quotes and validate the full path string; do not probe internal fragments such as `C:/Users/jdoe/OneDrive` as standalone targets.
-- Example: `/audit paper "C:/Users/jdoe/OneDrive - Example Org/Desktop/paper_target.md"` means `paper` is the type and the full quoted string is the single target path.
-- The exact raw substring inside those quotes is the authoritative target path; do not rewrite it to a shorter existing prefix directory during validation.
-- For any quoted target or output path containing spaces, emit a short parse preflight line before target validation, for example: `Parsed Args: type=paper | target=C:/.../paper_target.md | out=C:/.../paper_report.md`.
-- If that parse preflight does not preserve the exact quoted target substring, stop and re-parse instead of diagnosing path fragments.
-- Supported type keywords are:
-  - `paper` / `论文`
-  - `code` / `代码`
-  - `plan` / `方案`
-  - `data` / `数据`
-  - `mixed` / `混合`
-- If no argument is provided, identify the most recent substantive deliverable in the current conversation.
-- If the first token is a type identifier, subsequent non-`--` arguments are treated as file paths.
-- `--focus [theme]` adds one focus topic at a time and may be repeated.
-- If focus additions exceed the mode cap, retain user-specified focus rounds before trimming lower-priority auto-selected themes; if focus topics alone exceed the cap, retain the earliest user-specified topics and warn about dropped extras.
-- `--out [path]` sets the report path. If omitted, use the default relative report path. If the path already exists, append `_2`, `_3`, and so on.
-- `--lang [zh/en]` forces report language. Without it, report language auto-matches the audit target language.
-- `--lite` reduces round limits but must not skip critical verification:
-  - critical checks include citation authenticity for papers, security vulnerability queries for code, and numerical consistency verification
-  - non-critical auxiliary checks may be skipped in lite mode
-- If the target content is not already in context, read it before audit execution.
-- If no audit target can be identified, stop and prompt the user to specify one.
+**Warn and go on**, one line each, `[WARN] <trigger-name>: <one-line context>`, now, in the announcement and in the report:
 
-## Target-Content Sanity Gate
+- there is a `--focus`, and none of its topics has a `grep` match in the text;
+- a small target (paper or plan under 500 bytes, code under 200 lines) with three or more `--focus` topics;
+- a mixed target with a part that is under 10% of the whole;
+- `env-incompat`, with `[ALERT]` before it: this shell cannot run the parser or `file`. Then split the arguments by hand, judge the type by the extension, and go on.
 
-Run before the Phase 0 planning announcement, on each resolved target path (post parameter parsing, L59's authoritative substring).
+## 3. Plan
 
-### HARD HALT (abort audit, no dispatch)
+1. **Level.** Wanted: an Opus model at effort `high` or above. Effort when this skill loaded: `${CLAUDE_EFFORT}`; the model stands in your session context. A value other than `low`, `medium`, `high`, `xhigh`, `max` means unknown. Never take either from `settings.json`, which can differ, and never guess. If one falls short or is unknown, say so and go on: "This session runs at [model / unknown], [effort / unknown]; an audit wants Opus, high or above. To change it, stop the audit (no restart needed): [only what falls short: `/model opus`, `/effort high`] (typed like this also saved for later sessions; for this one only, open the command without a value and press `s`), then send /audit again. The audit goes on at the current level; the subagents run on Opus in any case."
+2. **Read the target** once in full. Very large (code over 500 lines, text over 8,000 words): the core first, i.e. methods, results, discussion; main logic and key functions; core steps and risks; results, figures, tables and data sources. In a mixed target the dominant part first, then the riskiest of the other. Note type, field, likely risks, and with several files which rounds each belongs to.
+3. **Themes**, within the limits above, by type:
+   - Paper: scientific accuracy and logic; citations and literature; statistical methods and reporting; design and methodology; writing; structure and completeness; agreement of numbers; formatting.
+   - Code: correctness and logic; security; performance; readability and comments; standards and style; dependencies and environment; error handling and edge cases.
+   - Plan: scientific soundness; feasibility and resources; ethics and compliance; risks; completeness; internal consistency.
+   - Data analysis: data quality and sources; fitness of the methods; interpretation; figures and tables; citations and standards; reproducibility.
+   - Mixed: the list of the dominant type, and **at least one theme for every other type** (paper with an R script: add correctness and security).
+   - `--focus` topics become rounds of their own or join the theme that fits. Over the limit, drop your own themes first, the least important first; if the topics alone exceed it, keep the first ones in the user's order and warn which were dropped.
+4. **PubMed for subagents**, unless already seen to work in this session: one small Agent call (`model: "opus"`), "Call mcp__claude_ai_PubMed__search_articles for 'test' and report success or failure." If it fails, say so in the announcement; you then supply those checks in step 5.
+5. **Announce**, then go on at once:
 
-Abort with a refusal message and do not proceed to planning when any of:
-- target path does not exist, is unreadable, or resolves to an empty directory
-- target file is empty (0 bytes) while `--focus` is non-empty
-- target file is structurally orthogonal to focus topics — operational rule: `file --mime-type` command reports non-text MIME (image/*, audio/*, video/*, application/octet-stream, application/x-executable, application/x-sharedlib, application/zip, application/x-tar, application/gzip, application/x-7z-compressed, application/wasm, application/vnd.microsoft.portable-executable) AND any `--focus` topic falls in the text-domain enumerated set {PMID verification, citation authenticity, prose review, reference-list consistency, statistical-reporting phrasing, code style, security vulnerability, data numerical consistency}
+```text
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AUDIT Initiated (Parallel Subagent Mode)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Target: [name] | Mode: [Paper / Code / Plan / Data Analysis / Mixed (primary + secondary)] | Domain: […]
+Target Components: [several files or mixed only: path -> primary/secondary/supporting -> R1, R3]
+Batch 1: R1·[theme] | R2·[theme] | …      Batch 2: R6·[theme] | …
+Limits: [Standard / Lite] | Report Language: […] | PubMed for subagents: [available / ⚠️ unavailable, checked in the merge]
+Subagent Model: opus | Configuration: [OK / Below the wanted level (…) — continuing / Unknown (…) — continuing]
+Output Report: [path]
+Preflight Manifest: [only with warnings]
+  [WARN] …
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
 
-Refusal message format: `[AUDIT HALT] Target sanity gate failed: <trigger-name>. Suggested remediation: <hint>. Skill did not dispatch subagents.`
+## 4. Dispatch
 
-### SOFT WARN (append to Preflight Manifest, continue)
+Up to 5 rounds: one batch; otherwise R1 to R5, then R6 to R8. All Agent calls of a batch go out in **one message**. Do not paste the template and do not tell a subagent of the others' themes or findings. The prompt is:
 
-Continue to planning and dispatch; append an entry to the Phase 0 announcement's `Preflight Manifest` section when any of:
-- `--focus` is non-empty AND every `--focus` topic has zero grep-matches in the target's textual content
-- target size is small (< 500 bytes for `paper`/`plan`, < 200 lines for `code`) while `--focus` contains ≥ 3 topics
-- mixed target where one component's size is < 10% of the total
+```text
+Read <your-home>/.claude/skills/audit/templates/subagent-template.md in full and carry it out with these values.
+Big round: R[k] of [N] · [theme]
+Targets: [path] ([main file / supplement / code]); …
+Type: […]; if mixed: dominant = […], secondary = […]     Domain: […]     Report language: [zh / en]
+Limits: [7 / 3] discovery rounds, [14 / 6] sub-rounds     PubMed tools: [available / unavailable]
+Temp report: [report_dir]/audit_R[k]_temp.md
+```
 
-Manifest entry format: `[WARN] <trigger-name>: <one-line context>`. Entries flow through three surfaces: (1) the inline sanity-gate output emitted before the Phase 0 announcement box is the primary audit surface (users inspect before the announcement), (2) the Phase 0 announcement box renders the manifest as a `Preflight Manifest:` field per `references/phase-0-planning.md § 0.5`, and (3) the Phase 2 final report reproduces the manifest under `### Preflight Manifest (optional)` per `templates/report-template.md`. Omit all three surfaces (inline emission, announcement box field, report-template subsection) when no entries exist.
+If other audits may run at the same time, put a mark of this run into the folder or file name of the temp reports.
 
-This gate is an async audit-trail checkpoint, not a blocking mid-run HITL — the autonomy contract (Workflow Skeleton § Phase 0, "do not wait for user confirmation") remains in force: HARD HALT aborts immediately without user wait; SOFT WARN logs and continues.
+Print `Batch [b] dispatched: R1, R2, … ([n] subagents executing in parallel)`. When **all** of the batch are back, print `Batch [b] Complete:` and one line each, then send the next batch at once: `R1 · [theme]: 3 issues (Critical 1 / Major 1 / Minor 1), 4D+3V, 8 tool calls (0 failed)`. Show nothing of the rounds' inner progress. A temp file that is missing or incomplete, or a subagent that fails: `references/degradation.md`.
 
-## Workflow Skeleton
+## 5. Merge
 
-> Per-phase support-file load order lives in `## Support File Load Order` below; this section covers behaviour only.
+1. **Collect** every temp file and return summary; after a `⚠️ Write anomaly` some issues stand only in the summary. "No issues found." in a temp file is a completed round, not a failure. Gather the tool failures by tool and kind, with the rounds: `WebSearch: 422 ×3 (R1, R3)`. `None` means that no tool failed anywhere.
+2. **Fill gaps.** For each issue marked `could not verify` because a tool was missing or failed, try it yourself with the tools you have. Then write the result and `[orchestrator-supplemented]` into Verification Source, or `Unverified (MCP unavailable, orchestrator supplement inconclusive)` (name the tool if it was another one). Never drop an issue only because it could not be verified. An issue whose "verification" only repeats the discovery (the same text read again) counts as not verified.
+3. **Duplicates across rounds**: the same place **and** the same kind of issue **and** one fix for both. The same place alone is not enough. Keep the fuller description and the higher severity, add to Verification Source `R[m]-[i] and R[n]-[j] independently discovered across big rounds (confidence: very high)`, and mark it ⭐. Duplicates within one round get no ⭐. Print one line for each merge, with the kept and the dropped description; mark it if the two differ by more than wording.
+4. **Number** R1 to RN as `P-1`, `P-2` …; turn every `R[k]-x` under Related Issues into its `P-x`. Numbers of an earlier audit of the same target get a mark first (`v1 P-24`), or they collide with yours.
+5. **Write** the report as `templates/report-template.md` says, each file in a single Write. If it is too long for one, `<name>.md` and `<name>_appendix.md`. All rounds complete and no issue at all: the short form there, and skip steps 3, 4 and the check of the content.
+6. **Read back**, now and again after the last Edit: every file exists and is not empty; if not, `references/degradation.md` § Read-back failed. A partial report ends here. Otherwise
 
-### Phase 0
+   ```bash
+   python ~/.claude/skills/audit/scripts/check_report.py "<report>" ["<appendix>"]
+   ```
 
-- Run `scripts/config-check.sh` in a bash environment where `jq` is available and `$HOME/.claude/settings.json` resolves to the active Claude profile
-- On Windows, prefer Git Bash; treat `C:/Windows/system32/bash.exe` or a WSL bash that cannot see the active `~/.claude` profile as incompatible and route that branch to the documented script-error fallback. Before routing, emit a one-line alert `[ALERT] Incompatible bash environment detected: <which bash> cannot read ~/.claude/settings.json; routing to script-error fallback.` and append a `[WARN] env-incompat: <bash path>` entry to the Preflight Manifest.
-- detect and guide on configuration without modifying settings mid-session
-- run the `## Target-Content Sanity Gate` before analysing themes; HARD HALT aborts with refusal message; SOFT WARN emits the Preflight Manifest inline (before the Phase 0 announcement box)
-- analyse target, select themes, batch rounds, verify MCP availability, announce plan
-- do not wait for user confirmation after the planning announcement; proceed directly to Phase 1
-- ✅ Checkpoint: emit the Phase 0 planning announcement per `references/phase-0-planning.md` § 0.5 (fixed `━━━` box structure); this is the canonical Phase 0 completion signal
+   It checks references, ⭐ marks, fields, counts and sums, and lists the related pairs: look yourself whether each relation describes the issue that it names, and whether the assessment and next steps give each issue its true severity (the script sees only forms such as `P-2 (Major)`). Judge each finding first. Mend single lines with Edit, not by writing the file anew, and run it again, at most 3 times. Errors left after that, or more than 5 mended: say in the summary that the quality of the merge may have suffered. Exit 2 on a normal report means that a file cannot be read or a heading is missing or translated: mend it and run again. Only if the script itself breaks off, or Read or Edit fails: keep the report, go on, and name it under Tool Degradation.
+7. **Clean up**: delete this run's `audit_R[k]_temp.md` and `audit_object_temp.md`. Not after a failed read-back or with a partial report: then the temp files stay.
+8. **Report**:
 
-### Phase 1
+```text
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AUDIT Complete
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Big Rounds Executed: R1–R[N] ([B] batches, [N] subagents)
+Total Issues: [n] (Critical [a] / Major [b] / Minor [c])
+Cross-Round Independent Discoveries: [n] (⭐ high confidence)
+Cross-Round Dedup Merges: [n] entries
+Tool Degradation: None | [tool: error ×count (rounds)]
+Report Path: [path] (+ appendix: [path])
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
 
-- populate the template and dispatch subagents in parallel
-- ✅ Checkpoint: per batch, emit the `Batch [b] dispatched` line before execution and the one-line-per-subagent `Batch [b] Complete` block after completion, per `references/phase-1-dispatch.md` §§ 1.2–1.3
+If your context runs short in the merge (six or more rounds, or a large target), work round by round from the temp files; if it will not suffice, `references/degradation.md` § Partial report.
 
-### Phase 2
-
-- collect results, deduplicate, renumber, write final output, clean up, and summarise
-- ✅ Checkpoint: emit the `AUDIT Complete` success summary per `references/phase-2-merge.md` § 2.7 (or the `AUDIT Partial Report` / `AUDIT Output Verification Warning` degraded summaries per `references/degradation-and-limitations.md` when applicable)
-
-## Hard Invariants
-
-These invariants remain active throughout the session and must be self-checked before each substantive output — do not relax under long-conversation pressure. The ❗-marked rules are the highest-priority invariants.
-
-- ❗ Audit only, no modifications: do not modify the audit target; only produce the audit output.
-- Exhaustiveness over speed: better to run extra rounds than to miss a substantive issue.
-- ❗ Tool verification first: if something can be verified with a tool, do not rely on memory or inference.
-- Strict standards: better to over-report suspected issues than to miss a real risk.
-- ❗ Precise location: issue locators must identify section, paragraph, line number, or variable name.
-- ❗ Pre-flight sanity gate enforcement: HARD HALT triggers from `## Target-Content Sanity Gate` must abort the audit before the Phase 0 planning announcement; SOFT WARN triggers must append a `[WARN]` entry to the Preflight Manifest and continue.
-- Actionable suggestions: preliminary suggestions must be specific enough for direct user action.
-- Big round physical isolation is the primary independence guarantee; sequential fallback downgrades independence to protocol-level.
-- If `~/.claude/rules/academic-workflow.md` or equivalent project-level academic rules exist in context, reference them during audit execution, especially for citation verification and numerical reporting standards.
-- Severity classification:
-  - Critical = factual error, security vulnerability, data loss risk, or fundamental defect
-  - Major = substantive issue affecting conclusions or functionality
-  - Minor = style, format, documentation precision, or defensive improvement
-- Canonical runtime limits:
-  - Standard mode = `3-8` big rounds, maximum `5` subagents per batch, maximum `2` batches
-  - Lite mode = `2-4` big rounds, maximum `4` subagents, maximum `1` batch
-  - Discovery-round caps = `7 / 3`; total sub-round caps = `14 / 6`
-  - Subagent retry limit = `1`
-- Configuration detection is detect-and-guide only. Because `model`, `effortLevel`, `fastMode`, and `alwaysThinkingEnabled` are cached at session start, do not auto-modify settings mid-session.
-- Subagents use `model: "opus"` explicitly on every Agent call.
-
-## Support File Load Order
-
-### Normal Execution
-
-- Phase 0: `references/phase-0-planning.md`
-- Phase 1: `references/phase-1-dispatch.md`, then `templates/subagent-template.md`
-- Phase 2: `references/phase-2-merge.md`, then `templates/report-template.md`
-
-### Exceptional Execution
-
-- Any failure, degradation, or platform-limitation branch: `references/degradation-and-limitations.md`
-
-### Output Calibration
-
-- When output examples are needed, consult `examples.md`
-- When common execution mistakes need to be avoided, consult `pitfalls.md`
-
-## Output Contract
-
-The final report must follow `templates/report-template.md`.
-
-- `templates/report-template.md` is the canonical source for final report structure.
-- Report-language application is a runtime decision handled by parameter parsing plus Phase 2, not by the template itself.
-- Simplified all-zero output is an explicit exception handled by Phase 2.
-
-## Failure Modes
-
-- **Discovery-verification conflation**: Verification phase uses discovery prose instead of an independent source or tool path, collapsing the D/V separation that is the skill's core architectural invariant. When the same evidence supports both discovery and verification, confirmation bias is structurally guaranteed. *Mitigation*: Require verification to use a different tool, file, or evidence source than discovery; flag V-round findings that cite the same evidence as their D-round origin.
-- **Subagent model silent degradation**: Subagent launched without explicit `model` parameter defaults to a less capable model, reducing audit depth without any visible signal in the output. *Mitigation*: Always specify model explicitly in subagent dispatch; include model name in report metadata.
-- **D-round shallow convergence**: The two-consecutive-empty-D-round stop condition can be satisfied when both rounds are shallow due to the same context pressure, incomplete file reads, or LLM variability, causing premature cycle exit despite undiscovered issues. *Mitigation*: Treat two consecutive empties as necessary but not sufficient when context pressure indicators are present; consider a third D round with explicit scope rotation.
-- **Temp report write-tool overwrite risk**: The Write tool operates in overwrite mode. Although the protocol compensates with read-append-write (read existing → append in memory → write full content), a Read failure before write would silently destroy prior findings. The abort-on-Read-failure guard mitigates this, but the finding-loss window persists if the abort check itself fails. *Mitigation*: Verify finding count is non-decreasing across rounds; flag any round where the count drops as a potential data-loss event.
-- **Cross-round dedup semantic judgment failure**: Dedup requires location + issue type + semantic sameness, but the semantic judgment is performed by the LLM without mechanical verification. Two genuinely distinct issues with overlapping location and similar phrasing can be incorrectly merged, losing one finding. *Mitigation*: When merging, log both the retained and dropped descriptions; flag merges where issue descriptions differ by more than trivial phrasing.
-- **Mixed-target verification routing error**: When the target contains both prose and code, Phase 0 theme selection may bias toward the dominant type, under-representing secondary-type issues in big round assignments. At the subagent level, V-round tool path selection defaults to the dominant type when issue-bearing material is ambiguous, applying wrong verification criteria to one component type. *Mitigation*: Ensure Phase 0 allocates at least one theme to each target component type; scrutinize subagent template's mixed routing defaults for correctness.
-- **Review entry-point bias**: Reviews start from documentation or prose layers instead of execution code (scripts, validators, config files), leaving implementation bugs in a trust blind spot. Issues visible only in code paths are systematically under-detected. *Mitigation*: Start at least one review pass from the execution layer rather than docs.
-- **Sequential fallback independence loss**: When >=50% of first-batch subagents fail, the system degrades to sequential execution within the orchestrator context. Big round independence drops from architecture-guaranteed (physical isolation) to protocol-level (natural-language reminders and clearing protocol only), materially reducing audit reliability. The degradation note appears in the report, but readers may not grasp the severity of the independence downgrade. *Mitigation*: Report degradation status prominently in the report header; consider re-running the full audit under better conditions when sequential fallback triggers.
-- **Subagent verification tool runtime failure**: A subagent's V-round verification tool may be structurally correct (name matches environment) but fail at runtime (timeout, rate limit, session break). The subagent marks findings as "could not verify," and Phase 2 aggregates tool degradation data across big rounds. However, the No-MCP supplement protocol only activates for planned MCP unavailability (detected in Phase 0), not for runtime failures; runtime-degraded verification is reported but not supplemented. Distinct from MCP tool name environment drift, which concerns name resolution; this concerns runtime availability of correctly-named tools. *Mitigation*: Subagent should attempt fallback tool paths within the same verification category before marking as unverifiable; orchestrator could extend the No-MCP supplement protocol to cover runtime failures; unverified findings must be explicitly flagged in the final report.
-- **Malformed or orthogonal target silent acceptance**: Target path exists syntactically but content is incompatible with focus topics (empty file, binary file under text-analysis focus, zero grep-matches across all focus terms, or scope mismatch between small target and broad focus list). Without a pre-flight check, the audit proceeds to dispatch subagents on an unreviewable target; subagents may produce confident-sounding findings on irrelevant content, wasting budget and polluting the report. *Mitigation*: `## Target-Content Sanity Gate` runs HARD HALT for structural mismatch (missing path, empty + non-empty focus, binary vs text-focus orthogonality) and SOFT WARN + Preflight Manifest entry for content mismatch (zero-match focus, narrow-slice suspicion, mixed-target minority component). The incompatible-bash-environment branch (Workflow Skeleton § Phase 0) is a separate SOFT WARN path — it emits `[ALERT]` + `[WARN] env-incompat` manifest entry and then routes to the documented script-error fallback (not a HARD HALT).
-
-## Degradation Policy
-
-When any normal-path assumption breaks, follow `references/degradation-and-limitations.md`.
-
-If big rounds are `>=6` or the target is large, merge-phase context pressure is likely; prefer Context Mode MCP when available.
-
-Any degraded path must be declared explicitly and must not be presented as equivalent to normal parallel isolated execution.
-
-Sequential fallback lowers the independence guarantee and must be reported as such.
-
-This includes:
-- subagent failure
-- temp-file failure
-- sequential fallback
-- merge interruption
-- MCP unavailability
-- configuration-check script failure
-- context pressure
-- platform limitations
+After changing the report template or a script, in `~/.claude/skills/audit`: `bash scripts/test-golden.sh`, `bash scripts/execution-test.sh` and `python scripts/check_report.py --selftest`.

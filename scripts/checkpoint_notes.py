@@ -92,8 +92,9 @@ a legacy trashed- name. Never overwrites; ambiguous names are refused.
 hold-backups --check / --apply (for /pre-compact). Considers only regular,
 non-link files directly in C:/tmp/ named pre-compact-<YYYYMMDD-HHMMSS>.md or
 pre-compact-<YYYYMMDD>.md (the command's own name and its day-level fallback;
-the hook's pre-compact-auto-*.md files never match) whose frontmatter carries
-`type: pre-compact-context-backup`. Only a frontmatter block opened by a
+the retired PreCompact hook's pre-compact-auto-*.md files never match) whose
+frontmatter carries `type: pre-compact-context-backup`. Only a frontmatter
+block opened by a
 first-line `---` and closed by an unindented `---` within the first 64 KiB
 is read, only its unindented `key:` lines are keys, and a repeated `type`,
 `status` or `created` key makes the backup stay, so text nested in a block

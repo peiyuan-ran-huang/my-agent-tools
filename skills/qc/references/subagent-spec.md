@@ -149,7 +149,7 @@ Entries marked `Path: n/a` are main-session adjudication declines, not user-cons
 
 ### Delta re-verify packet
 
-It replaces the target pointer, the findings pointer and the Cross-validation section with: (1) each gate Minor verbatim, headed `[F1]`, `[F2]`, …, with the exact edit (old → new); (2) the edited regions with their surroundings, and the places a blast-radius scan of the fixes found; (3) the whole WNF register. `## Your Task` becomes:
+It replaces the target pointer, the findings pointer and the Cross-validation section with: (1) each gate Minor verbatim, headed `[F1]`, `[F2]`, …, with the exact edit (old → new); (2) the edited regions with their surroundings, and the places a blast-radius scan of the fixes and the search for other forms found; (3) the whole WNF register. `## Your Task` becomes:
 
 ```
 ## Your Task (delta re-verify — bounded)
@@ -171,13 +171,13 @@ Invalid → `[degraded: subagent JSON invalid]`, name the field and its value, a
 
 ## Post-Dispatch Logic
 
-Run once per round, on the validated and attested verdict (for a panel, on the aggregate, which is `reopened` if any arm reopened):
+Run once per round or single review, on the validated and attested verdict (for a panel, on the aggregate, which is `reopened` if any arm reopened):
 
 1. **Resolve every `finding_ref`** to exactly one `F<n>` of the packet that verifier got (whitespace and one pair of brackets ignored). No match, or several → do not apply it; quote it in Coverage. If it proposed Critical or Major, decide it yourself before the rating is final: apply it to the finding it describes, or decline with a reason.
-2. **Apply the severity adjustments**, whatever the verdict, except on WNF items.
+2. **Check the consequence** of every C/M from a GPT arm before applying, adjudicating or rating it: trace the path to a named line, or run it (on a copy if it writes). Real but smaller → lower it and report `lowered <old> → <new severity>: <evidence>`. Holds, or cannot be checked → it stands. Then **apply the severity adjustments**, whatever the verdict, except on WNF items.
 3. **Move `new_findings` that match the register to `wnf_reidentified`**, for the record only. Exception, at gate and re-lock: a finding that matches a `Path: n/a` entry and brings evidence its reason does not answer stays, as an overrule. User-consented entries (paths 1–3) are never overruled.
-4. **`reopened`**: findings left → add them, recompute this round's rating, and go on per `sub-mode.md` § Confirmation Layer. None left → it counts as `confirmed`.
-5. **`confirmed` with `new_findings`**: verdict and rating stand; log a warning. Still decide each finding, at the panel in the same round, otherwise before the exit: adopt it as your own, decline it with a reason (`Path: n/a`, no consent needed here), or note it; never drop one silently. An adopted C/M revokes the exit and counts as a C/M of the phase that found it, so after a re-lock or delta it pauses. An adopted Minor: at the panel, fix it in that round (under `--lite`, defer it); at the gate or re-lock, the row "only Minors" of the gate table; at the delta, WNF path 4. A single review only reports either.
+4. **`reopened`**: findings left → add them, adjudicate (in a loop per `sub-mode.md` § Confirmation Layer; else list every decline or lowering with its reason), then rate the round. None left → it counts as `confirmed`.
+5. **`confirmed` with `new_findings`**: verdict and rating stand; log a warning. Still decide each finding, at the panel in the same round, otherwise before the exit: adopt it as your own, decline it with a reason (`Path: n/a`, no consent needed here), or note it; never drop one silently. An adopted C/M revokes the exit and counts as a C/M of the phase that found it, so after a re-lock or delta it pauses. An adopted Minor: at the panel, fix it in that round (under `--lite`, defer it); at the gate or re-lock, the row "only Minors" of the gate table; at the delta, WNF path 4. A single review only reports each decision.
 
 ## GPT Cross-Model Dispatch Procedure
 
